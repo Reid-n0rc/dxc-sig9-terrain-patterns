@@ -139,7 +139,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <main>
 <div class="kicker">Antenna \u00b7 Terrain \u00b7 Propagation study</div>
 <h1>Signature 9 Terrain Patterns</h1>
-<div class="byline">KC0ID \u00b7 39.013654 \u221294.840761 \u00b7 253 m ASL \u00b7 DX Commander Signature 9 + 80 m inverted-L (leg \u2192 323\u00b0) \u00b7 64 \u00d7 10 m radials \u00b7 NEC-2 + LiDAR + USGS 1\u2033 DEM \u00b7 2026-11-27</div>
+<div class="byline">N0RC \u00b7 39.013654 \u221294.840761 \u00b7 253 m ASL \u00b7 DX Commander Signature 9 + 80 m inverted-L (leg \u2192 323\u00b0) \u00b7 64 \u00d7 10 m radials \u00b7 NEC-2 + LiDAR + USGS 1\u2033 DEM \u00b7 2026-11-27</div>
 
 <div class="repo"><a href="https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns" target="_blank">◆ Source &amp; data on GitHub</a><a href="https://reid-n0rc.github.io/dxc-sig9-terrain-patterns/" target="_blank">◆ Live page</a></div>
 <h2>Why DX is hard from this QTH</h2>

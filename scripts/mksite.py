@@ -90,7 +90,7 @@ def navhtml(cur):
         cls = "item cur" if href == cur + ".html" else "item"
         items += '<a class="%s" href="%s"><b>%s</b><small>%s</small></a>' % (cls, href, name, hint)
     return ('<nav class="side"><div class="brand">Signature 9<br>Terrain Patterns</div>'
-            '<div class="call">KC0ID · Shawnee KS · 2026-11</div>' + items +
+            '<div class="call">N0RC · Shawnee KS · 2026-11</div>' + items +
             '<div class="gh"><a href="https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns">◆ GitHub repo</a></div></nav>')
 
 STORY = """

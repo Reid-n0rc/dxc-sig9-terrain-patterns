@@ -98,7 +98,7 @@ for k,azd in DXAZ.items():
     ax.axvline(azd,color=C[k],lw=1.2,ls=":"); ax.text(azd,ax.get_ylim()[1]*0.0+3.0,k,color=C[k],ha="center",fontsize=9)
 ax.set_xlim(0,355); ax.set_ylim(-0.5,3.4)
 ax.set_xlabel("compass azimuth (°)"); ax.set_ylabel("horizon angle (°)")
-ax.set_title("terrain horizon mask from LiDAR + USGS DEM (KC0ID QTH, 253 m ASL)",color=INK,fontsize=12)
+ax.set_title("terrain horizon mask from LiDAR + USGS DEM (N0RC QTH, 253 m ASL)",color=INK,fontsize=12)
 ax.grid(color=GRID,lw=0.6)
 for s in ["top","right"]: ax.spines[s].set_visible(False)
 fig.tight_layout(); fig.savefig("figs/horizon.png",dpi=110,facecolor=SUR); plt.close(fig)

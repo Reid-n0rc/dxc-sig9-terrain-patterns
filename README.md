@@ -1,4 +1,4 @@
-# DX Commander Signature 9 — Terrain Pattern Study (KC0ID)
+# DX Commander Signature 9 — Terrain Pattern Study (N0RC)
 
 NEC-2 + LiDAR terrain modeling of the DX Commander Signature 9 (with 80 m inverted-L)
 at 39.013654, -94.840761, 253 m ASL. 80 m leg bearing 323°, 64×10 m radials.
