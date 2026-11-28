@@ -22,6 +22,7 @@ PAGEMAP = [
     ("Patterns by band", "asbuilt"),
     ("Elevation cuts", "asbuilt"),
     ("Stock 10", "stock"),
+    ("Stock patterns", "stock"),
     ("The 80", "stock"),
     ("Efficiency", "asbuilt"),
     ("Current distribution", "asbuilt"),

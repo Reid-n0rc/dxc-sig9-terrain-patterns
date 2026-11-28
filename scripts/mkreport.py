@@ -60,6 +60,14 @@ for b in ["40","30","20","17","15","12","10","6"]:
 
 
 
+
+splates3=""
+for b in ["40","30","20","17","15","12","10","6"]:
+    splates3+="""<div class="figs">
+    <figure><img src="%s" alt="stock %sm elevation cuts"></figure>
+    <figure><img src="%s" alt="stock %sm 3-D pattern"></figure>
+    </div>""" % (b64("figs/spel_%s.png"%b),b,b64("figs/sp3d_%s.png"%b),b)
+
 uplates=""
 for b in ["160","80","40","30","20","17","15","10"]:
     uplates+="""<div class="figs">
@@ -190,6 +198,11 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <h2>Patterns by band</h2>
 <p>Each plate: terrain-corrected elevation cuts along the four principal DX bearings (dashed = best-case flat-ground envelope), and the azimuth pattern at 10\u00b0 elevation. North-up compass polar; radial scale \u221220\u2026+12 dBi.</p>
 %PLATES%
+
+
+<h2>Stock patterns — cuts &amp; 3-D</h2>
+<p>The stock configuration in the same views and conventions as the as-built and upgrade sets: EU plane (40°/220°) and JA plane (325°/145°) cuts with 3 dB rings, and the full hemisphere. The clean λ/4 rings on 40/30 m and the uniform bluff-fed lobes on 15/10/6 m stand in plain contrast to the as-built L-shaped patterns; 17 m and 12 m wear their harmonic-coupling quirks in every view.</p>
+%SPLATES3%
 
 <h2>The 80 m L experiment \u2014 what disconnecting it buys you</h2>
 <p>Same antenna re-modeled with the stock 30 m element restored and the L removed, every element re-pruned to CW resonance (flat-ground, 10\u00b0 elevation):</p>
@@ -456,6 +469,7 @@ html = html.replace("%ROWS%", "".join(row(b) for b in ["80","40","30","20","17",
 html = html.replace("%PLATES%", plates)
 html = html.replace("%P3PLATES%", p3plates)
 html = html.replace("%UPLATES%", uplates)
+html = html.replace("%SPLATES3%", splates3)
 html = html.replace("%NOLROWS%", "".join(nolrow(b) for b in ["30","20","17","15","12","10","6"]))
 html = html.replace("%SRCBLOCKS%", SRC)
 open("report.html","w",encoding="utf-8").write(html)
