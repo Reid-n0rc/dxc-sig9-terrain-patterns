@@ -51,7 +51,10 @@ for px in xs:
     for py in ys:
         if not ppath.contains_point((px, py)): continue
         if hpath.contains_point((px, py)): continue
-        backyard = (px <= hminx + 1.0) or (py >= hmaxy - 1.0)
+        # FRONT of the house faces EAST toward Payne St -> back yard is the
+        # creek side: west of the house, plus the north strip, but never east
+        # of the house's east wall.
+        backyard = ((px <= hminx + 1.0) or (py >= hmaxy - 1.0)) and (px <= hmaxx)
         def seg_d(p, a, b):
             ax, ay = a; bx, by = b; vx, vy = bx - ax, by - ay
             t = max(0, min(1, ((p[0]-ax)*vx + (p[1]-ay)*vy) / (vx*vx + vy*vy + 1e-9)))
@@ -86,7 +89,10 @@ ax.annotate("current", (0, 0), (6, -14), textcoords="offset points", fontsize=8.
 ax.annotate("best", (best[0], best[1]), (6, 6), textcoords="offset points", fontsize=8.5, color="#eb6834")
 ax.set_aspect("equal")
 ax.set_xlabel("east (m)"); ax.set_ylabel("north (m)")
-ax.set_title("Siting score: mean height above the JA/EU reflection zone\n(280°–030° arc, 30–100 m out) — higher is better", color=INK, fontsize=10.5)
+ax.axvline(hmaxx, color="#b23030", lw=1.1, ls=":")
+ax.text(hmaxx + 1.2, 19, "FRONT YARD\n(Payne St)\nexcluded", fontsize=8.5, color="#b23030", ha="left", va="top")
+ax.text(hminx - 1.5, 19, "BACK YARD\n(creek side)\ncandidates", fontsize=8.5, color="#0f7a3d", ha="right", va="top")
+ax.set_title("Siting score: mean height above the JA/EU reflection zone\n(280°–030° arc, 30–100 m out) — back-yard candidates only", color=INK, fontsize=10.5)
 fig.colorbar(sc, ax=ax, shrink=0.8, label="bluff benefit (m)")
 fig.tight_layout(); fig.savefig("figs/siting.png", dpi=115, facecolor=SUR); plt.close(fig)
 print("wrote figs/siting.png")

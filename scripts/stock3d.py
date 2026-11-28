@@ -10,14 +10,17 @@ BLUE="#2a78d6"; ORANGE="#eb6834"
 plt.rcParams.update({"font.size":10,"text.color":INK,"axes.edgecolor":GRID,
  "axes.labelcolor":INK2,"xtick.color":INK2,"ytick.color":INK2,"font.family":"DejaVu Sans"})
 FLOOR,TOP=-21.0,12.0; els=np.arange(90)
-def cut(g,az): return np.clip(g[:,az//5],FLOOR,None)
+def cut(g, az):
+    col = np.clip(g[:, az // 5], FLOOR, None)
+    zen = np.clip(g[89].mean(), FLOOR, None)   # zenith is single-valued
+    return np.append(col, zen)
 for b in BANDS:
     g=R["st_"+b]
     fig=plt.figure(figsize=(7.0,4.6),facecolor=SUR)
     ax=fig.add_subplot(projection="polar",facecolor=SUR)
     ax.set_theta_zero_location("E"); ax.set_theta_direction(1)
     ax.set_thetamin(0); ax.set_thetamax(180)
-    th_r=np.radians(els); th_l=np.radians(180-els)
+    th_r=np.radians(np.arange(91)); th_l=np.radians(180-np.arange(91))
     for (azf,azb),c,lab in [((40,220),BLUE,"EU plane (40/220)"),((325,145),ORANGE,"JA plane (325/145)")]:
         ax.plot(th_r,cut(g,azf),color=c,lw=2.0,label=lab)
         ax.plot(th_l,cut(g,azb),color=c,lw=2.0)
@@ -34,8 +37,9 @@ for b in BANDS:
     ax.legend(loc="lower center",bbox_to_anchor=(0.5,-0.22),frameon=False,fontsize=8,ncol=2)
     fig.tight_layout(); fig.savefig("figs/spel_%s.png"%b,dpi=110,facecolor=SUR); plt.close(fig)
     az=np.arange(0,365,5); G=np.hstack([g,g[:,:1]])
+    G=np.vstack([G,np.full((1,G.shape[1]),G[89].mean())])   # close the apex
     Gc=np.clip(G,FLOOR,None)-FLOOR
-    EL,AZ=np.meshgrid(np.radians(els),np.radians(90-az),indexing="ij")
+    EL,AZ=np.meshgrid(np.radians(np.arange(91)),np.radians(90-az),indexing="ij")
     X=Gc*np.cos(EL)*np.cos(AZ); Y=Gc*np.cos(EL)*np.sin(AZ); Z=Gc*np.sin(EL)
     fig=plt.figure(figsize=(7.4,5.8),facecolor=SUR)
     ax=fig.add_subplot(projection="3d",facecolor=SUR)

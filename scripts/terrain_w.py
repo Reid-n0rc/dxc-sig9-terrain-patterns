@@ -31,6 +31,14 @@ def _zone_drop(h_eff, lam):
     # lateral Fresnel width: smooth weights ~ +-7 deg in azimuth (two 1-2-1 passes)
     for _ in range(2):
         out = 0.25 * np.roll(out, 1, axis=1) + 0.5 * out + 0.25 * np.roll(out, -1, axis=1)
+    # As elevation -> 90 deg the specular point moves directly beneath the
+    # antenna and the Fresnel zone becomes a disc centred on it: the same ground
+    # for every azimuth. Converge the weight onto its azimuthal mean over
+    # 40-85 deg so the composite pattern is single-valued at the zenith
+    # (an azimuth-dependent weight there produced 2-4 dB seams where the two
+    # halves of a polar elevation cut met). DX angles (<40 deg) are untouched.
+    s = np.clip((_ELS - 40.0) / 45.0, 0.0, 1.0)[:, None]
+    out = (1.0 - s) * out + s * out.mean(axis=1, keepdims=True)
     return out
 
 _CACHE = {}

@@ -51,8 +51,9 @@ for b in BANDS:
     # ---------- 3D spherical surface ----------
     az = np.arange(0, 365, 5)
     G = np.hstack([g, g[:, :1]])                      # close the az loop
+    G = np.vstack([G, np.full((1, G.shape[1]), G[89].mean())])   # close the apex
     Gc = np.clip(G, FLOOR, None) - FLOOR              # radius 0..33
-    EL, AZ = np.meshgrid(np.radians(els), np.radians(90 - az), indexing="ij")  # az: compass -> math
+    EL, AZ = np.meshgrid(np.radians(np.arange(91)), np.radians(90 - az), indexing="ij")  # az: compass -> math
     X = Gc * np.cos(EL) * np.cos(AZ)
     Y = Gc * np.cos(EL) * np.sin(AZ)
     Z = Gc * np.sin(EL)
