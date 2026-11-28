@@ -202,10 +202,10 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <h2>Why DX is hard from this QTH</h2>
 <div class="cards">
 <div class="card"><span class="no">FINDING 1 \u2014 TERRAIN</span><br><b>You live on a north-facing slope</b><p>Horizon is a clean 0.4\u20130.65\u00b0 toward Europe and Japan with a ~1.4\u00b0 downslope bonus \u2014 but a ridge 1.1 km south and a close-in rise ~100 m east lift the horizon to 1.9\u20133.15\u00b0 across the entire east-through-southwest arc. Africa, South America, the Caribbean and VK/ZL arrive at exactly the 1\u201310\u00b0 angles that arc blocks.</p></div>
-<div class="card"><span class="no">FINDING 2 \u2014 THE 80 m L</span><br><b>The inverted-L contaminates the upper bands</b><p>The 19.5 m wire stays electrically connected on every band. Its 14.8 m horizontal leg at 5 m height soaks up current on 30/20/17/12/10 m, throwing power nearly straight up (30 m peaks at the zenith) and carving 7\u201315 dB azimuth notches \u2014 one of them toward Europe on 10 m.</p></div>
+<div class="card"><span class="no">FINDING 2 — THE 80 m L</span><br><b>The inverted-L contaminates most bands</b><p>The 19.5 m wire stays electrically connected on every band, carrying 52–98% of the current moment on 80/30/17/12 m. It turns 30 m into an NVIS cloud-warmer (pattern peaks at the zenith), lofts the 20 m peak to 46°, and makes 17/12/10 m lobey — some of those lobes land luckily on EU/JA thanks to the bluff, but none of it is by design.</p></div>
 <div class="card"><span class="no">FINDING 3 \u2014 GROUND PHYSICS</span><br><b>Average soil caps low-angle gain</b><p>Below ~6\u00b0 elevation, a ground-mounted vertical's gain is set by Fresnel reflection in the far field \u2014 terrain your 64 radials can't reach. Over NE Kansas soil (\u03b5r\u224813, \u03c3\u22488 mS/m) that costs ~4\u20136 dB at 5\u00b0 versus salt water. The radial field is excellent; the dirt beyond it is just dirt.</p></div>
 </div>
-<p><strong>Net effect:</strong> the station is genuinely competitive toward EU and JA on 40 m and 15 m (and 80 m at its best angles), while 30 m and 12 m are structurally poor for DX as built, and anything south of east \u2014 Africa, South America, Caribbean, long-path VK \u2014 pays a 3\u201310 dB terrain-plus-pattern tax at DX arrival angles. If your DX attempts have skewed toward AF/SA/Carib or relied on 30/20/12 m, this is why they felt deaf.</p>
+<p><strong>Net effect:</strong> the station is genuinely competitive toward Europe and Japan on 40 m and 15 m, and the bluff carries 12/10/6 m toward JA better than the antenna deserves — but 30 m is structurally lost to the L, 20 m runs 2–3 dB soft, and everything south of east (Africa, South America, Caribbean) pays a 3–10 dB terrain-plus-pattern tax at DX angles. The upgrade path is concrete: return the DXC to stock for JA/omni duty and hang one flat-top in the two 60-ft trees — doublet mode is worth +6 to +8 dBi toward EU on 20–10 m, and the same wire strapped as a T-vertical becomes the best 80/160 m antenna available on this lot. <a href="upgrades.html">The plan →</a></p>
 
 <h2>Terrain horizon</h2>
 <figure><img src="%HORIZON%" alt="horizon angle vs azimuth"></figure>
@@ -385,19 +385,6 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <figure><img src="%SITING%" alt="siting score heatmap over the parcel"></figure>
 <p><strong>No — the mast is already on the money.</strong> Scoring every point of the lot by its mean height above the JA/EU reflection zone (280°–030° arc, 30–100 m out), with ≥4 m house clearance and ≥1.5 m inside the lot line: the current spot scores 6.7 m; the best allowed back-yard spot — 5½ m to the SSE on ground 1.2 m higher — scores 7.5 m. That 0.8 m difference is worth perhaps 0.3–0.5 dB at low angles: not worth re-laying 64 radials. The whole west strip along the rim is within ~1 dB of optimal; anywhere east of the house loses the rim, and the NW corner is already over the edge and falling.</p>
 
-<h2>Alternative: stock Signature 9 + SG-230 at the NW-corner tree</h2>
-<p>The alternative plan: return the DXC to stock 10–40 m (restoring the clean 30/15/12/10/6 m patterns in the stock table above) and hand the low bands to an SG-230 autotuner at the <strong>NW lot corner</strong>, where a 60-ft tree stands right on the bluff rim. Available supports: <strong>T1</strong> — the 60-ft NW-corner tree (16 m usable); <strong>T2</strong> — a 40-ft tree due east up the hill (its top sits almost level with T1’s top, since the ground rises ~7 m); <strong>T3</strong> — a 60-ft front-yard tree (top ~273 m ASL, the highest point on the property). All wires fed against the SG-230’s own 8 × 10 m ground radials; terrain treatment identical to the main patterns.</p>
-<div class="twrap"><table>
-<tr><th>80 m @ 3.525</th><th>feed Z</th><th>EU 10°</th><th>EU 5°</th><th>JA 10°</th><th>JA 5°</th><th>SA 10°</th><th>VK 10°</th></tr>
-%SG80ROWS%
-</table></div>
-<p><strong>The NW-corner wire is a wash on 80 m — the strapped T below is the real upgrade.</strong> In the final terrain model, 16 m of vertical wire on the rim edges the DXC’s L toward Japan by only ~0.8 dB @10° while giving up ~0.5 dB toward EU. The long spans to T2/T3 remain clearly worse for DX: their high horizontal sections take the current and their endfire nulls land in the JA arc. If a standalone SG-230 wire is built at all, keep the 80 m leg short and pointed up the back tree line — but the flat-top T-mode (next section) beats every option here.</p>
-<div class="twrap"><table>
-<tr><th>160 m @ 1.820 (new band)</th><th>feed R</th><th>EU 10°</th><th>EU 5°</th><th>JA 10°</th><th>JA 5°</th><th>SA 10°</th><th>VK 10°</th></tr>
-%SG160ROWS%
-</table></div>
-<p><strong>160 m verdict: the 38 m L wins on paper, the span wins in copper.</strong> The short wire shows the best model dBi (−0.3 JA @10°), but its ~10 Ω feed hands a large share of the power to the tuner and the small radial fan; the 55–58 m spans trade ~1 dB of pattern for three times the feed resistance, so more watts actually leave. The practical build stays: the 80 m L as the primary wire, a switched extension to T2’s top engaged on 160 — or simply the flat-top in T-mode, which does both bands from one feed. <strong>Overall verdict: the stock-return plan works</strong>, with the flat-top carrying the low bands.</p>
-
 <h2>Lowering the 20 m takeoff: the tree dipole</h2>
 <p>The 20 m radiation angle cannot be tuned down at the vertical’s base — a ground-mounted vertical’s lobe is set by Fresnel reflection off the far-field soil (and as built, by the L stealing the 14 MHz current and lofting the peak toward 50°). More radials, pruning, or re-siting don’t move it. Height does — and the two 60-ft trees are 42 m apart. A λ/2 dipole (10.3 m, ~69 Ω direct coax feed) hung in the T1→T3 span at 15 m is 0.70 λ high: main lobe at <strong>13°</strong>, broadside az 36°/216° — aimed almost exactly at Europe and the VK/ZL long path.</p>
 <div class="twrap"><table>
@@ -440,6 +427,20 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <h2>Upgrade antenna patterns — cuts &amp; 3-D</h2>
 <p>The proposed flat-top system in the same two views as the main antenna: strapped T-mode on 160/80 m, doublet mode on 40–10 m (20 m is the dipole itself; 12 m and 6 m stay on the DX Commander). Each band shows the elevation cuts, the azimuth ring at 10° (with the as-built DXC vertical dashed for comparison), and the 3-D hemisphere. Same planes — EU (40°/220°) and JA (325°/145°) — same 3 dB rings, same −21 dBi floor, all terrain-refined (bluff arc and southern rise) and AGT-normalized. The T-mode hemispheres show the near-omni low-band rings; the doublet 3-Ds show the broadside EU/VK lobes sharpening with frequency and the endfire valley along the 126°/306° wire axis.</p>
 %UPLATES%
+
+<h2>Appendix: standalone SG-230 wires at the NW corner (superseded)</h2>
+<p class="note">Kept for the record — these were evaluated before the ladder-line flat-top emerged as the low-band answer. Verdict unchanged: nothing here beats the strapped T.</p>
+<p>The alternative plan: return the DXC to stock 10–40 m (restoring the clean 30/15/12/10/6 m patterns in the stock table above) and hand the low bands to an SG-230 autotuner at the <strong>NW lot corner</strong>, where a 60-ft tree stands right on the bluff rim. Available supports: <strong>T1</strong> — the 60-ft NW-corner tree (16 m usable); <strong>T2</strong> — a 40-ft tree due east up the hill (its top sits almost level with T1’s top, since the ground rises ~7 m); <strong>T3</strong> — a 60-ft front-yard tree (top ~273 m ASL, the highest point on the property). All wires fed against the SG-230’s own 8 × 10 m ground radials; terrain treatment identical to the main patterns.</p>
+<div class="twrap"><table>
+<tr><th>80 m @ 3.525</th><th>feed Z</th><th>EU 10°</th><th>EU 5°</th><th>JA 10°</th><th>JA 5°</th><th>SA 10°</th><th>VK 10°</th></tr>
+%SG80ROWS%
+</table></div>
+<p><strong>The NW-corner wire is a wash on 80 m — the strapped T below is the real upgrade.</strong> In the final terrain model, 16 m of vertical wire on the rim edges the DXC’s L toward Japan by only ~0.8 dB @10° while giving up ~0.5 dB toward EU. The long spans to T2/T3 remain clearly worse for DX: their high horizontal sections take the current and their endfire nulls land in the JA arc. If a standalone SG-230 wire is built at all, keep the 80 m leg short and pointed up the back tree line — but the flat-top T-mode (next section) beats every option here.</p>
+<div class="twrap"><table>
+<tr><th>160 m @ 1.820 (new band)</th><th>feed R</th><th>EU 10°</th><th>EU 5°</th><th>JA 10°</th><th>JA 5°</th><th>SA 10°</th><th>VK 10°</th></tr>
+%SG160ROWS%
+</table></div>
+<p><strong>160 m verdict: the 38 m L wins on paper, the span wins in copper.</strong> The short wire shows the best model dBi (−0.3 JA @10°), but its ~10 Ω feed hands a large share of the power to the tuner and the small radial fan; the 55–58 m spans trade ~1 dB of pattern for three times the feed resistance, so more watts actually leave. The practical build stays: the 80 m L as the primary wire, a switched extension to T2’s top engaged on 160 — or simply the flat-top in T-mode, which does both bands from one feed. <strong>Overall verdict: the stock-return plan works</strong>, with the flat-top carrying the low bands.</p>
 
 <h2>Recommendations, in order of payoff</h2>
 <ol class="rec">
