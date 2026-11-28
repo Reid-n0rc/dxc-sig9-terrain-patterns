@@ -255,9 +255,12 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 </div>
 <div id="expdiv" style="width:100%;height:560px;background:var(--card);border:1px solid var(--line);border-radius:6px"></div>
 <script type="application/json" id="expdata">%EXPJSON%</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.34.0/plotly.min.js"></script>
 <script>
 (function(){
+  var dv=document.getElementById('expdiv');
+  function fail(msg){dv.innerHTML='<p style="padding:30px;font-family:monospace;font-size:13px">'+msg+' — the static 3-D figures below show the same patterns.</p>';}
+  if(!window.Plotly){fail('3-D library failed to load (CDN blocked?)');return;}
   var D=JSON.parse(document.getElementById('expdata').textContent);
   var sel=document.getElementById('expsel');
   var order=Object.keys(D.names).sort(function(a,b){
@@ -286,7 +289,8 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
              camera:{eye:{x:-1.3,y:-1.3,z:0.7}}}},{displayModeBar:false,responsive:true});
   }
   sel.addEventListener('change',function(){draw(sel.value);});
-  sel.value='ab_20'; draw('ab_20');
+  sel.value='ab_20';
+  try{draw('ab_20');}catch(e){fail('3-D rendering failed ('+e.message+'). If WebGL is disabled in this browser (Firefox: check webgl.disabled / privacy.resistFingerprinting in about:config), enable it and reload');}
 })();
 </script>
 
