@@ -77,7 +77,14 @@ for b in bands:
     def wrap(a): return np.append(a,a[:1])
     ax.plot(th, wrap(np.clip(gf[10],-20,None)), color=INK2, lw=1.3, ls="--", label="flat ground")
     ax.plot(th, wrap(np.clip(g[10],-20,None)), color="#2a78d6", lw=2.2, label="with terrain")
-    ax.set_ylim(-20,12); ax.set_yticks([-20,-10,0,10])
+    ax.set_ylim(-21,12)
+    rings=list(range(-21,13,3))
+    ax.set_yticks(rings)
+    ax.set_yticklabels(["%+d"%r if r%6==0 else "" for r in rings],fontsize=6.5)
+    ax.set_rlabel_position(22.5)
+    for r in rings:
+        if r==0:
+            ax.plot(np.radians(np.arange(0,361,2)),[0]*181,color=INK2,lw=0.9,alpha=0.8,zorder=1)
     ax.set_title(f"{b} m — azimuth pattern @ 10° elevation (dBi)",color=INK,fontsize=11,pad=16)
     ax.grid(color=GRID,lw=0.6)
     ax.legend(loc="lower left",bbox_to_anchor=(-0.12,-0.12),frameon=False,fontsize=9)
