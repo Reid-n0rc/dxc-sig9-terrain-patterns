@@ -6,19 +6,27 @@ d = np.load("lidar_dem.npz")
 dem, x0, y0, res = d["dem"], float(d["x0"]), float(d["y0"]), float(d["res"])
 ny, nx = dem.shape
 src = rasterio.open("usgs1_n40w095.tif")
+src_s = rasterio.open("usgs1_n39w095.tif")
 t_inv = Transformer.from_crs("EPSG:26915", src.crs, always_xy=True)
 
 AZ = np.arange(0,360,5)              # compass bearings
 R  = np.concatenate([np.arange(30,1000,10), np.arange(1000,10000,30)])
 prof = np.zeros((len(AZ), len(R)), np.float32)
 srcband = src.read(1)
+srcband_s = src_s.read(1)
 def usgs_at(xs, ys):
     lon, lat = t_inv.transform(xs, ys)
     import numpy as _np
-    rows, cols = rasterio.transform.rowcol(src.transform, lon, lat)
-    rows = _np.clip(_np.atleast_1d(rows), 0, srcband.shape[0]-1)
-    cols = _np.clip(_np.atleast_1d(cols), 0, srcband.shape[1]-1)
-    return srcband[rows, cols]
+    lon = _np.atleast_1d(lon); lat = _np.atleast_1d(lat)
+    out = _np.empty(len(lon), dtype=srcband.dtype)
+    north = lat >= 39.0
+    for mask, sb, tr in [(north, srcband, src.transform), (~north, srcband_s, src_s.transform)]:
+        if mask.any():
+            rows, cols = rasterio.transform.rowcol(tr, lon[mask], lat[mask])
+            rows = _np.clip(_np.atleast_1d(rows), 0, sb.shape[0]-1)
+            cols = _np.clip(_np.atleast_1d(cols), 0, sb.shape[1]-1)
+            out[mask] = sb[rows, cols]
+    return out
 nl = 0
 for i, az in enumerate(AZ):
     ux, uy = np.sin(np.radians(az)), np.cos(np.radians(az))
