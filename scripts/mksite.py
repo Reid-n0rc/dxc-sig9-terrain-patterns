@@ -30,7 +30,7 @@ PAGEMAP = [
     ("The Japan problem", "asbuilt"),
     ("planning view", "terrain"),
     ("better spot", "terrain"),
-    ("SG-230 at the NW-corner", "upgrades"),
+    ("Appendix: standalone SG-230", "upgrades"),
     ("Lowering the 20", "upgrades"),
     ("Ladder line", "upgrades"),
     ("Upgrade antenna patterns", "upgrades"),
