@@ -289,6 +289,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <tr><td>80 m @ 3.525</td><td>27 + j60</td><td><strong>−0.0</strong></td><td><strong>+0.0</strong></td><td>−1.3</td><td>−0.5</td><td>1.3 dBi @ 19°</td></tr>
 <tr><td>160 m @ 1.820</td><td>4.8 − j294</td><td>+0.4</td><td>+0.6</td><td>−1.4</td><td>−0.0</td><td>2.1 dBi @ 22°</td></tr>
 </table></div>
+<figure><img src="%TMODE%" alt="diagram comparing doublet mode and strapped T-mode on the same ladder-line flat-top"></figure>
 <p><strong>The strapped T is the best low-band antenna in this study.</strong> Fifteen metres of vertical ladder line under a 10.3 m capacity hat delivers ~0 dBi @10° in <em>every</em> direction on 80 m — 2.5 dB past the NW-corner wire toward JA and 5 dB past the DXC L, omnidirectionally — and the same on 160 m with a civilised 27 Ω feed on 80 (the 4.8 Ω on 160 still costs a few real-world dB in the tuner and ground). This supersedes the NW-corner tree-L as the low-band plan.</p>
 <p class="note">Practicalities: the SG-230 does <em>not</em> feed balanced line — it is a single-ended coupler (coax in, one hot terminal + ground stud, made to drive a wire against ground). Strapped T-mode is its native habitat and needs no balun. Doublet mode needs a high-voltage 1:1 Guanella current choke (stacked #31 cores; 4:1 also workable) between the tuner output and the ladder line, selected by a small DPDT relay (strapped = 80/160, through-balun = everything else). Build the choke generously — on 10 m the wire-end impedance transforms from ~4 kΩ and the tuner terminal can swing high voltage — and expect some residual common mode from the asymmetric span (16 m vs 18 m ends); the choke keeps it manageable. Drop the ladder line from mid-span (lands just north of the house — keep it a metre off the gutters), give the SG-230 its 8 × 10 m radials there, and pick a non-resonant line length (~12–14 m of 450 Ω window) so no band presents the tuner a voltage-node extreme; window line loses under 0.5 dB even at 20:1 SWR. The 40 m doublet (17 − j1045 at the wire) is the touchiest match; everything else is easy.</p>
 
@@ -403,6 +404,7 @@ html = html.replace("%PLANPARCEL%", b64("figs/plan_parcel.png"))
 html = html.replace("%SITING%", b64("figs/siting.png"))
 html = html.replace("%CURRENTS%", b64("figs/currents.png"))
 html = html.replace("%CURRGEOM%", b64("figs/currents_geom.png"))
+html = html.replace("%TMODE%", b64("figs/tmode_diagram.png"))
 html = html.replace("%STOCKROWS%", "".join(srow(b) for b in ["40","30","20","17","15","12","10","6"]))
 html = html.replace("%STOCKPLATES%", splates)
 html = html.replace("%JAELEV%", b64("figs/ja_elev.png"))
