@@ -1,0 +1,66 @@
+"""Reflection-zone-tracking splice weights.
+
+For each (azimuth, elevation): the ground that forms the ray's reflection lies
+near d = h_eff / tan(el). Weight for the mesa (valley) model = measured drop of
+that zone below the site / 8 m, clipped 0..1; weight for the southern-rise
+model = measured rise / 5.5 m. Smooth in azimuth (profiles 3-bin smoothed) and
+smooth in elevation by construction. No arbitrary arcs or tapers remain."""
+import numpy as np
+
+_T = np.load("terrain_profiles.npz")
+_R = _T["r"].astype(float)
+_PROF = _T["prof"]
+_Z0 = float(_T["z0"])
+_ELS = np.arange(90)
+
+def _zone_drop(h_eff, lam):
+    """array [el, az72]: site elevation minus mean ground over [0.5d, 1.5d].
+    d = max(specular point h/tan(el), Fresnel-zone scale lam/(4 sin^2 el))."""
+    out = np.zeros((90, 72))
+    prof_s = ( np.roll(_PROF, 1, axis=0) + _PROF + np.roll(_PROF, -1, axis=0) ) / 3.0
+    for ie, el in enumerate(_ELS):
+        e = np.radians(max(el, 1))
+        d = max(h_eff / np.tan(e), lam / (4 * np.sin(e) ** 2))
+        lo, hi = np.clip(0.5 * d, 30, 2000), np.clip(1.5 * d, 60, 3000)
+        m = (_R >= lo) & (_R <= hi)
+        if not m.any(): m = np.array([np.argmin(np.abs(_R - d))])
+        nearfade = float(np.clip(d / 60.0, 0, 1))   # rays landing <60 m see the mesa top
+        for ia in range(72):
+            k = int(np.argmin(np.abs(((_T["az"] - ia * 5) + 180) % 360 - 180)))
+            out[ie, ia] = (_Z0 - float(np.mean(prof_s[k][m]))) * nearfade
+    # lateral Fresnel width: smooth weights ~ +-7 deg in azimuth (two 1-2-1 passes)
+    for _ in range(2):
+        out = 0.25 * np.roll(out, 1, axis=1) + 0.5 * out + 0.25 * np.roll(out, -1, axis=1)
+    return out
+
+_CACHE = {}
+_HOR = _T["hor_s"]; _DHOR = _T["dhor_s"]; _AZT = _T["az"]
+
+def kedge(lam):
+    """Knife-edge loss grid [el, az72] from the smoothed horizon mask, with
+    lateral (azimuth) Fresnel smoothing — real diffraction has beam width."""
+    key = ("k", round(lam, 2))
+    if key in _CACHE: return _CACHE[key]
+    L = np.zeros((90, 72))
+    for ia in range(72):
+        k = int(np.argmin(np.abs(((_AZT - ia * 5) + 180) % 360 - 180)))
+        nu = np.radians(_HOR[k] - _ELS) * np.sqrt(2 * _DHOR[k] / lam)
+        m = nu > -0.78
+        li = np.zeros(90)
+        li[m] = 6.9 + 20 * np.log10(np.sqrt((nu[m] - 0.1) ** 2 + 1) + nu[m] - 0.1)
+        L[:, ia] = np.clip(li, 0, 25)
+    for _ in range(2):
+        L = 0.25 * np.roll(L, 1, axis=1) + 0.5 * L + 0.25 * np.roll(L, -1, axis=1)
+    _CACHE[key] = L
+    return L
+def w_mesa(h_eff, lam, full_drop=8.0):
+    key = ("m", round(h_eff, 1), round(lam, 2))
+    if key not in _CACHE:
+        _CACHE[key] = np.clip(_zone_drop(h_eff, lam) / full_drop, 0, 1)
+    return _CACHE[key]
+
+def w_rise(h_eff, lam, full_rise=5.5):
+    key = ("r", round(h_eff, 1), round(lam, 2))
+    if key not in _CACHE:
+        _CACHE[key] = np.clip(-_zone_drop(h_eff, lam) / full_rise, 0, 1)
+    return _CACHE[key]

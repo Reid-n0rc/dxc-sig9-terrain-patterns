@@ -24,29 +24,29 @@ def Jk(nu):
     L[m] = 6.9 + 20*np.log10(np.sqrt((nu[m]-0.1)**2 + 1) + nu[m] - 0.1)
     return np.clip(L, 0, 25)
 
-def wbluff(az):
-    """weight 1 inside 280..030 arc, linear blend 20 deg each side."""
-    a = az % 360
-    def ang(a, b): return ((a - b + 180) % 360) - 180
-    if a >= 280 or a <= 30: return 1.0
-    if 260 <= a < 280: return (a - 260) / 20.0
-    if 30 < a <= 50: return (50 - a) / 20.0
-    return 0.0
+def welev(els_):
+    """mesa correction applies to low angles only: the valley floor is the
+    reflection zone below ~35 deg; near zenith the mesa top (all azimuths
+    identical) is the ground that matters. Fade 35..65 deg."""
+    w = np.ones_like(els_, dtype=float)
+    w[els_ > 35] = np.clip((65 - els_[els_ > 35]) / 30.0, 0, 1)
+    return w
+
+from terrain_w import w_mesa, kedge
 
 def refine(cfg_prefix, Cbase, bands):
     out = {}
     for b in bands:
         lam = 299.792458 / F[b]
+        WM = w_mesa(4.0, lam); K = kedge(lam)
         mesa = tocomp(M[cfg_prefix + b])
         base = Cbase[b + "_corr"]
         ref = np.array(base)
         for ia in range(72):
-            az = ia * 5; w = wbluff(az)
-            if w <= 0: continue
-            k = int(np.argmin(np.abs(((AZT - az) + 180) % 360 - 180)))
-            nu = np.radians(hor[k] - els) * np.sqrt(2 * dhor[k] / lam)
-            mk = mesa[:, ia] - Jk(nu)
-            ref[:, ia] = w * mk + (1 - w) * base[:, ia]
+            az = ia * 5
+            mk = mesa[:, ia] - K[:, ia]
+            we = WM[:, ia]
+            ref[:, ia] = we * mk + (1 - we) * base[:, ia]
         out[b] = ref
     return out
 

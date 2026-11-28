@@ -63,14 +63,14 @@ def Jk(nu):
     Lo = np.zeros_like(nu); mm = nu>-0.78
     Lo[mm] = 6.9+20*np.log10(np.sqrt((nu[mm]-0.1)**2+1)+nu[mm]-0.1)
     return np.clip(Lo,0,25)
-def wb(az):
-    a = az%360
-    if a>=280 or a<=30: return 1.0
-    if 260<=a<280: return (a-260)/20.0
-    if 30<a<=50: return (50-a)/20.0
-    return 0.0
-def pipeline(tag, deckfn, f):
+def welev(e):
+    w = np.ones_like(e, dtype=float)
+    w[e > 35] = np.clip((65 - e[e > 35]) / 30.0, 0, 1)
+    return w
+from terrain_w import w_mesa, kedge
+def pipeline(tag, deckfn, f, h_eff=15.0):
     lam = 299.792458/f
+    WM = w_mesa(h_eff, lam); K = kedge(lam)
     gs = {}
     zres = None
     for m_ in [False, True]:
@@ -84,22 +84,21 @@ def pipeline(tag, deckfn, f):
     ref = np.empty((90,72))
     for ia in range(72):
         az = ia*5; k = int(np.argmin(np.abs(((AZT-az)+180)%360-180)))
-        nu = np.radians(hor[k]-els)*np.sqrt(2*dhor[k]/lam)
-        base = np.interp(np.clip(els+shift[k],0,89), els, gn[:,ia]) - Jk(nu)
-        mk = gm[:,ia] - Jk(nu); w = wb(az)
+        base = np.interp(np.clip(els+shift[k],0,89), els, gn[:,ia]) - K[:, ia]
+        mk = gm[:,ia] - K[:, ia]; w = WM[:, ia]
         ref[:,ia] = w*mk + (1-w)*base
     return ref, zres
 
 OUT = {}
 print("mode      band  Z at antenna feed     EU10  EU5   JA10  SA10  VK10 | peak@el")
-for b, f in [("40",7.025),("30",10.110),("17",18.080),("15",21.025),("10",28.025)]:
+for b, f in [("40",7.025),("30",10.110),("20",14.025),("17",18.080),("15",21.025),("10",28.025)]:
     ref, z = pipeline("db"+b, doublet_deck, f)
     OUT["db_"+b] = ref
     pk = np.unravel_index(np.argmax(ref), ref.shape)
     print("doublet   %4s  %8.1f%+9.1fj  %5.1f %5.1f %5.1f %5.1f %5.1f | %.1f@%d" % (
         b, z[0], z[1], ref[10,8], ref[5,8], ref[10,65], ref[10,30], ref[10,50], ref[pk], pk[0]))
 for b, f in [("80",3.525),("160",1.820)]:
-    ref, z = pipeline("tm"+b, tmode_deck, f)
+    ref, z = pipeline("tm"+b, tmode_deck, f, h_eff=8.0)
     OUT["tm_"+b] = ref
     pk = np.unravel_index(np.argmax(ref), ref.shape)
     print("T-strap   %4s  %8.1f%+9.1fj  %5.1f %5.1f %5.1f %5.1f %5.1f | %.1f@%d" % (

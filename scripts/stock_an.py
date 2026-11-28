@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 G=np.load("stock_grids.npz"); T=np.load("terrain_profiles.npz")
 bands=["40","30","20","17","15","12","10","6"]
 F={"40":7.025,"30":10.110,"20":14.025,"17":18.080,"15":21.025,"12":24.895,"10":28.025,"6":50.095}
-AZT=T["az"]; R=T["r"]; prof=T["prof"]; hor=T["hor"]; dhor=T["dhor"]; z0=float(T["z0"])
+AZT=T["az"]; R=T["r"]; prof=T["prof"]; hor=T["hor_s"]; dhor=T["dhor_s"]; z0=float(T["z0"])
 m=R<=500
 slope=np.degrees(np.arctan((prof[:,m]-z0)@R[m]/(R[m]@R[m])))
 shift=np.clip(-slope,0,3.0); els=np.arange(90)
@@ -14,17 +14,18 @@ def tocomp(g):
         e=min(90-it,89)
         for ip in range(72): o[e,(90-5*ip)%360//5]=g[it,ip]
     return o
+from terrain_w import kedge
 def Jk(nu):
     L=np.zeros_like(nu); mm=nu>-0.78
     L[mm]=6.9+20*np.log10(np.sqrt((nu[mm]-0.1)**2+1)+nu[mm]-0.1)
     return np.clip(L,0,25)
 corr={}; flat={}
 for b in bands:
-    lam=299.792458/F[b]; g=tocomp(G[b]); gc=np.empty_like(g)
+    lam=299.792458/F[b]; K=kedge(lam); g=tocomp(G[b]); gc=np.empty_like(g)
     for ia in range(72):
         az=ia*5; k=int(np.argmin(np.abs(((AZT-az)+180)%360-180)))
         gt=np.interp(np.clip(els+shift[k],0,89),els,g[:,ia])
-        gc[:,ia]=gt-Jk(np.radians(hor[k]-els)*np.sqrt(2*dhor[k]/lam))
+        gc[:,ia]=gt-K[:, ia]
     corr[b]=gc; flat[b]=g
 np.savez("stock_corrected.npz",**{b+"_corr":corr[b] for b in bands},**{b+"_flat":flat[b] for b in bands})
 SUR="#fcfcfb"; INK="#0b0b0b"; INK2="#52514e"; GRID="#dddcd7"

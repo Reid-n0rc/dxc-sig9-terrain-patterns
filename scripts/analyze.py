@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt, json
 P = np.load("patterns_final.npz"); T = np.load("terrain_profiles.npz")
 bands=["80","40","30","20","17","15","12","10","6"]
 freqs={"80":3.525,"40":7.025,"30":10.110,"20":14.025,"17":18.080,"15":21.025,"12":24.895,"10":28.025,"6":50.095}
-AZT=T["az"]; R=T["r"]; prof=T["prof"]; hor=T["hor"]; dhor=T["dhor"]; z0=float(T["z0"])
+AZT=T["az"]; R=T["r"]; prof=T["prof"]; hor=T["hor_s"]; dhor=T["dhor_s"]; z0=float(T["z0"])
 
 # foreground slope (30-500m) per azimuth
 m = R<=500
@@ -24,6 +24,7 @@ def to_compass(g):
             out[el, az//5] = g[it, ip]
     return out
 
+from terrain_w import kedge
 def Jknife(nu):
     L = np.zeros_like(nu)
     m = nu > -0.78
@@ -34,6 +35,7 @@ els = np.arange(90)   # elevation degrees
 corr = {}
 for b in bands:
     lam = 299.792458/freqs[b]
+    K = kedge(lam)
     g = to_compass(P["t"+b])
     gv = to_compass(P["v"+b]); gh = to_compass(P["h"+b])
     gc = np.empty_like(g)
