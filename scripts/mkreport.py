@@ -261,12 +261,23 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 </table></div>
 <p><strong>160 m verdict: the 38 m L wins on paper, the span wins in copper.</strong> The short wire shows the best model dBi (−0.2 JA @10°), but its ~10 Ω feed hands a large share of the power to the tuner and the small radial fan; the 55–58 m spans trade ~1.3 dB of pattern for three times the feed resistance, so more watts actually leave. The practical build stays: the 80 m L as the primary wire, a switched extension to T2’s top engaged on 160. <strong>Overall verdict: the stock-return plan works.</strong> Stock Signature 9 for 40–6 m, SG-230 at the NW corner with the L for 80 m (+2.9 dB JA over today) and the extension for 160 m — a band the Signature 9 can’t offer at all.</p>
 
+<h2>Lowering the 20 m takeoff: the tree dipole</h2>
+<p>The 20 m radiation angle cannot be tuned down at the vertical’s base — a ground-mounted vertical’s lobe is set by Fresnel reflection off the far-field soil (and as built, by the L stealing the 14 MHz current and lofting the peak toward 50°). More radials, pruning, or re-siting don’t move it. Height does — and the two 60-ft trees are 42 m apart. A λ/2 dipole (10.3 m, ~69 Ω direct coax feed) hung in the T1→T3 span at 15 m is 0.70 λ high: main lobe at <strong>13°</strong>, broadside az 36°/216° — aimed almost exactly at Europe and the VK/ZL long path.</p>
+<div class="twrap"><table>
+<tr><th>20 m @ 14.025 (terrain + bluff, AGT-normalized)</th><th>EU 10°</th><th>EU 5°</th><th>JA 10°</th><th>JA 5°</th><th>SA 10°</th><th>VK 10°</th><th>main lobe</th></tr>
+<tr><td>Vertical, as built</td><td>−2.4</td><td>−6.0</td><td>−3.3</td><td>−6.7</td><td>−6.5</td><td>−3.8</td><td>~50°</td></tr>
+<tr><td>Vertical, stock</td><td>−3.4</td><td>−6.7</td><td>−4.4</td><td>−7.7</td><td>−4.2</td><td>−3.2</td><td>~50°</td></tr>
+<tr><td><strong>Dipole @ 15 m in the T1→T3 span</strong></td><td><strong>+6.4</strong></td><td><strong>+2.3</strong></td><td>−4.0</td><td>−8.1</td><td>−4.2</td><td>+2.8</td><td><strong>13°</strong></td></tr>
+</table></div>
+<p><strong>Nine to ten decibels toward Europe at DX angles</strong> — the single largest improvement available on this property for any band, because a high horizontal antenna escapes the vertical-polarization Brewster loss entirely and the 15 m height (0.70 λ) puts the first lobe right in the DX window. The trade: the dipole’s endfire nulls lie near az 126°/306°, so JA stays the vertical’s job (19° off the null axis, −4 dBi). Run both: dipole for EU/VK on 20 m, vertical for JA and the omni duties. The same span can later carry 17 m and 15 m fan elements off the same feed point — each would land similar low-angle gains broadside.</p>
+
 <h2>Recommendations, in order of payoff</h2>
 <ol class="rec">
 <li><b>Make the 80 m L switchable.</b> A small relay (or a manual knife switch / Anderson disconnect) at the driven plate that disconnects the L except when you're on 80 m is the single highest-value change \u2014 it buys back 30 m entirely and cleans up 10/15/6 m. Restore the 6.74 m element for 30 m duty (there's a spare plate hole).</li>
 <li><b>Point your effort north of east.</b> The site wants to work EU (35\u201345\u00b0), JA (320\u2013330\u00b0), and polar paths. Your terrain actively helps there (\u22121.4\u00b0 effective slope). Africa and South America face 2\u20133\u00b0 of rock at 1\u201310\u00b0 arrival; on those paths favor 40/80 m (diffraction loss is smallest at long wavelengths) and the higher-angle openings, or accept the handicap.</li>
 <li><b>Best CW DX bands as built: 40 m and 15 m.</b> 40 m is the antenna's cleanest band; 15 m rides the 40 m element as a \u00be-wave and is your best high-band tool. Schedule serious DX hunting there first.</li>
 <li><b>Skip 12 m until the L is switchable</b> \u2014 as built it is the one band where the antenna genuinely fights you (\u22126\u2026\u22129 dBi at DX angles, horizontally polarized skew).</li>
+<li><b>Hang the 20 m dipole in the T1→T3 span.</b> λ/2 at 15 m, broadside on Europe: +6.4 dBi @10° EU — roughly 9 dB over the vertical at DX angles, the biggest single improvement available on the lot (see the tree-dipole section).</li>
 <li><b>Leave the base where it is.</b> The siting sweep says the current spot is within half a dB of the best legal point on the lot — the bluff rim through the back yard is already under the mast.</li>
 <li><b>Go stock + SG-230 L at the NW corner.</b> 16 m of vertical wire on the rim beats the DXC’s L by ~3 dB toward JA on 80 m; a switched extension to the east tree adds 160 m; returning the DXC to stock repairs 30/15/12/10/6 m without relay surgery. Keep the 80 m horizontal leg short — the full tree spans go NVIS and null the JA arc.</li>
 <li><b>Nothing to fix in the radial field.</b> 64 \u00d7 10 m is already past the point of diminishing returns; more copper won't change the far-field reflection zone that sets low-angle gain.</li>
@@ -337,6 +348,9 @@ ALSO PRODUCE:
   subtract 10*log10(hemisphere-average gain) from all patterns (NEC-2's
   parallel-feed junctions under-report input power by 0.6-3.1 dB here);
   report ground efficiency = avg gain over real ground / avg over PEC.
+- A 20 m half-wave dipole at 15 m in the T1->T3 tree span (axis az 126,
+  broadside 36/216): main lobe 13 deg, ~+6 dBi at 10 deg toward EU - compare
+  against both vertical configs.
 - Loss ledger: far-field ground absorption (from the efficiency table),
   tuner loss on ATU bands, radial near-field loss, and the 20 ft LMR-400
   feed line (matched + SWR-multiplied; it is negligible).
