@@ -3,9 +3,19 @@
 NEC-2 + LiDAR terrain modeling of the DX Commander Signature 9 (with 80 m inverted-L)
 at 39.013654, -94.840761, 253 m ASL. 80 m leg bearing 323°, 64×10 m radials.
 
-Open **report.html** in a browser for the full write-up (az/el patterns for all bands,
-both as-built and stock 10–40 m configs, the Japan analysis, and recommendations).
-Every NEC deck and script is also embedded inside report.html itself.
+Live site: https://reid-n0rc.github.io/dxc-sig9-terrain-patterns/
+
+The study is organized as a multi-page site with left-hand navigation:
+- **index.html** — the story and band-summary verdicts
+- **terrain.html** — horizon, bluff edge, planning maps, siting sweep
+- **asbuilt.html** — per-band patterns, currents, efficiency, the Japan problem
+- **stock.html** — the antenna without the 80 m L
+- **upgrades.html** — recommendations, SG-230 wires, the tree dipole, the ladder-line doublet
+- **method.html** — model, AGT normalization, embedded sources, reproduction prompt
+- **report.html** — everything on one page
+
+All gains are Average-Gain-Test normalized; terrain-corrected with the bluff
+(mesa) refinement in the 280–030° arc.
 
 ## Layout
 - `report.html`     — the deliverable (self-contained; same content as the published artifact)
