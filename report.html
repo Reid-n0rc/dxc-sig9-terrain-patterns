@@ -239,7 +239,32 @@ details pre{margin:0;padding:10px 14px;border-top:1px solid var(--line);overflow
       }
       X.push(xr);Y.push(yr);Z.push(zr);C.push(cr);
     }
-    var data=[{type:'surface',x:X,y:Y,z:Z,surfacecolor:C,colorscale:'Viridis',cmin:FLOOR,cmax:12,
+    // ground-plane polar grid: rings every 6 dBi, spokes every 30 deg
+    var gx=[],gy=[],gz=[];
+    [9,15,21,27,33].forEach(function(r){
+      for(var t=0;t<=72;t++){var a=t*5*Math.PI/180;gx.push(r*Math.cos(a));gy.push(r*Math.sin(a));gz.push(0);}
+      gx.push(null);gy.push(null);gz.push(null);
+    });
+    for(var sa=0;sa<360;sa+=30){
+      var ar=(90-sa)*Math.PI/180;
+      gx.push(9*Math.cos(ar));gy.push(9*Math.sin(ar));gz.push(0);
+      gx.push(36*Math.cos(ar));gy.push(36*Math.sin(ar));gz.push(0);
+      gx.push(null);gy.push(null);gz.push(null);
+    }
+    var lx=[],ly=[],lz=[],lt=[];
+    [[9,'-12'],[15,'-6'],[21,'0'],[27,'+6'],[33,'+12']].forEach(function(p){
+      var a=(90-150)*Math.PI/180;
+      lx.push(p[0]*Math.cos(a));ly.push(p[0]*Math.sin(a));lz.push(0);lt.push(p[1]);
+    });
+    for(var la=30;la<360;la+=30){
+      if(la===90) continue;
+      var aa=(90-la)*Math.PI/180;
+      lx.push(39*Math.cos(aa));ly.push(39*Math.sin(aa));lz.push(0);lt.push(la+'°');
+    }
+    var data=[
+      {type:'scatter3d',mode:'lines',x:gx,y:gy,z:gz,line:{color:'#d0cec7',width:2},showlegend:false,hoverinfo:'skip'},
+      {type:'scatter3d',mode:'text',x:lx,y:ly,z:lz,text:lt,textfont:{size:9,color:'#9a978e'},showlegend:false,hoverinfo:'skip'},
+      {type:'surface',x:X,y:Y,z:Z,surfacecolor:C,colorscale:'Viridis',cmin:FLOOR,cmax:12,
                colorbar:{title:{text:'dBi'},len:0.6,thickness:14},lighting:{ambient:0.9,diffuse:0.4,specular:0.1}},
       {type:'scatter3d',mode:'lines',x:[0,36,null,0,0],y:[0,0,null,0,36],z:[0.2,0.2,null,0.2,0.2],line:{color:'#52514e',width:5},showlegend:false,hoverinfo:'skip'},
       {type:'cone',x:[36,0],y:[0,36],z:[0.2,0.2],u:[5,0],v:[0,5],w:[0,0],anchor:'tip',showscale:false,colorscale:[[0,'#52514e'],[1,'#52514e']],sizemode:'absolute',sizeref:2.5,hoverinfo:'skip'},
