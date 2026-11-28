@@ -13,10 +13,10 @@ F = {"80":3.525,"40":7.025,"30":10.110,"20":14.025,"17":18.080,"15":21.025,"12":
 els = np.arange(90)
 
 def tocomp(g):
-    o = np.full((90,72), -99.)
+    o = np.full((90,360), -99.)
     for it in range(90):
         e = min(90-it, 89)
-        for ip in range(72): o[e, (90-5*ip) % 360 // 5] = g[it, ip]
+        for ip in range(360): o[e, (90-ip) % 360] = g[it, ip]
     return o
 
 def Jk(nu):
@@ -42,8 +42,8 @@ def refine(cfg_prefix, Cbase, bands):
         mesa = tocomp(M[cfg_prefix + b])
         base = Cbase[b + "_corr"]
         ref = np.array(base)
-        for ia in range(72):
-            az = ia * 5
+        for ia in range(360):
+            az = ia
             mk = mesa[:, ia] - K[:, ia]
             we = WM[:, ia]
             ref[:, ia] = we * mk + (1 - we) * base[:, ia]
@@ -67,7 +67,7 @@ def figs(tag, G, Gflat, title_extra):
         fig,ax=plt.subplots(figsize=(7.2,4.4),facecolor=SUR); ax.set_facecolor(SUR)
         ax.plot(els,np.max(gf,axis=1),color=INK2,lw=1.4,ls="--",label="flat-ground (best az)")
         for k,azd in DXAZ.items():
-            ax.plot(els,g[:,azd//5],color=C[k],lw=2,label=f"{k} path (az {azd}°)")
+            ax.plot(els,g[:,azd],color=C[k],lw=2,label=f"{k} path (az {azd}°)")
         ax.set_xlim(0,60); ax.set_ylim(-20,12)
         ax.set_xlabel("elevation angle (°)"); ax.set_ylabel("gain (dBi)")
         ax.set_title(f"{b} m — {F[b]:.3f} MHz   {title_extra} elevation (terrain + bluff refined)",color=INK,fontsize=11.5)
@@ -77,7 +77,7 @@ def figs(tag, G, Gflat, title_extra):
         fig=plt.figure(figsize=(5.6,5.6),facecolor=SUR)
         ax=fig.add_subplot(projection="polar",facecolor=SUR)
         ax.set_theta_zero_location("N"); ax.set_theta_direction(-1)
-        th=np.radians(np.arange(0,365,5))
+        th=np.radians(np.arange(0,361,1))
         w=lambda a: np.append(a,a[:1])
         ax.plot(th,w(np.clip(gf[10],-21,None)),color=INK2,lw=1.3,ls="--",label="flat ground")
         ax.plot(th,w(np.clip(g[10],-21,None)),color="#2a78d6",lw=2.2,label="terrain + bluff")
@@ -93,7 +93,7 @@ def figs(tag, G, Gflat, title_extra):
         pk=np.unravel_index(np.argmax(gf),gf.shape)
         r={"band":b,"pk":round(float(gf[pk]),1),"pkel":int(pk[0])}
         for k,azd in DXAZ.items():
-            r[k+"10"]=round(float(g[10,azd//5]),1); r[k+"5"]=round(float(g[5,azd//5]),1)
+            r[k+"10"]=round(float(g[10,azd]),1); r[k+"5"]=round(float(g[5,azd]),1)
         rows.append(r); print(tag,r)
     return rows
 

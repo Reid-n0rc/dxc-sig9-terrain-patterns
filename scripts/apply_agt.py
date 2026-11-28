@@ -8,7 +8,7 @@ def c(tag): return 10 * np.log10(AGT[tag])
 def avg_gain(g):
     th = np.radians(np.arange(90))
     G = 10 ** (g / 10.0)
-    return float((G * np.sin(th)[:, None]).sum() * np.radians(1) * np.radians(5) / (4 * np.pi))
+    return float((G * np.sin(th)[:, None]).sum() * np.radians(1) * np.radians(1) / (4 * np.pi))
 
 bands = ["80", "40", "30", "20", "17", "15", "12", "10", "6"]
 

@@ -8,10 +8,10 @@ gen = r'''
 import numpy as _np
 _RF = _np.load("refined.npz"); _DB = _np.load("doublet_refined.npz"); _SG = _np.load("sg230_refined.npz")
 def _cells(g, el5too=True):
-    c = [g[10,8], g[5,8], g[10,65], g[5,65], g[10,30], g[10,50]]
+    c = [g[10,40], g[5,40], g[10,325], g[5,325], g[10,150], g[10,250]]
     return "".join("<td>%+.1f</td>" % v for v in c)
 def _lobe(g, az=40):
-    col = g[:, az//5]; return int(_np.argmax(col))
+    col = g[:, az]; return int(_np.argmax(col))
 def wire_row(label, key, z):
     return "<tr><td>%s</td><td>%s</td>%s</tr>" % (label, z, _cells(_SG[key]))
 def grid_row(label, g, extra=""):

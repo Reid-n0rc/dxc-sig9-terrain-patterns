@@ -23,17 +23,17 @@ def deck_nol(f, el):
         ns=1 if i==1 else segs(ln,f)
         L.append("GW %d %d %.4f %.4f %.4f %.4f %.4f %.4f %.5f"%(i,ns,p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],rr))
     L+=["GE 1","EK 0","GN 0 64 0 0 13.0 0.008 10.0 0.0005","EX 0 1 1 0 1.0 0.0",
-        "FR 0 1 0 0 %.4f 0"%f,"RP 0 90 72 1000 0.0 0.0 1.0 5.0","EN"]
+        "FR 0 1 0 0 %.4f 0"%f,"RP 0 90 360 1000 0.0 0.0 1.0 1.0","EN"]
     return "\n".join(L)+"\n"
 if __name__=="__main__":
     el=json.load(open("final_el.json")); el["30"]=6.74
     res={}
     for b,f in [("30",10.110),("20",14.025),("17",18.080),("15",21.025),("12",24.895),("10",28.025),("6",50.095)]:
         txt=run("nol"+b,deck_nol(f,el)); r,x=getZ(txt)
-        g=np.full((90,72),-99.)
+        g=np.full((90,360),-99.)
         for mm in re.finditer(r"^\s+(\d+\.\d\d)\s+(\d+\.\d\d)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+",txt,re.M):
-            it=int(round(float(mm.group(1)))); ip=int(round(float(mm.group(2))/5))
-            if 0<=it<90 and 0<=ip<72: g[it,ip]=float(mm.group(5))
+            it=int(round(float(mm.group(1)))); ip=int(round(float(mm.group(2))))
+            if 0<=it<90 and 0<=ip<360: g[it,ip]=float(mm.group(5))
         # gain at 10 deg el (theta=80), average + max over az; and at az EU(40deg->phi=50/5=10)
         g10=g[80]
         res[b]=dict(Z=(r,x), g10max=float(g10.max()), g10min=float(g10.min()))

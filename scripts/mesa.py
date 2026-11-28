@@ -37,10 +37,10 @@ def mesa_deck(base_deck_text, f):
     return "\n".join(out) + "\n"
 
 def parse_grid(txt):
-    g = np.full((90, 72), -99.)
+    g = np.full((90, 360), -99.)
     for mm in re.finditer(r"^\s+(\d+\.\d\d)\s+(\d+\.\d\d)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+", txt, re.M):
-        it = int(round(float(mm.group(1)))); ip = int(round(float(mm.group(2)) / 5))
-        if 0 <= it < 90 and 0 <= ip < 72:
+        it = int(round(float(mm.group(1)))); ip = int(round(float(mm.group(2))))
+        if 0 <= it < 90 and 0 <= ip < 360:
             g[it, ip] = float(mm.group(5))
     return g
 

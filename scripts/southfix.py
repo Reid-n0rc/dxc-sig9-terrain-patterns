@@ -16,7 +16,7 @@ def deck(f, H):
          "GW 1 %d %.4f %.4f %.4f %.4f %.4f %.4f 0.0008" % (ns, -h*ux, -h*uy, H, h*ux, h*uy, H),
          "GE 1", "EK 0", "GN 0 0 0 0 13.0 0.008",
          "EX 0 1 %d 0 1.0 0.0" % ((ns+1)//2),
-         "FR 0 1 0 0 %.4f 0" % f, "RP 0 90 72 1000 0.0 0.0 1.0 5.0", "EN"]
+         "FR 0 1 0 0 %.4f 0" % f, "RP 0 90 360 1000 0.0 0.0 1.0 1.0", "EN"]
     return "\n".join(L) + "\n"
 
 from terrain_w import w_rise, kedge
@@ -32,12 +32,12 @@ for b, f in [("40",7.025),("30",10.110),("20",14.025),("17",18.080),("15",21.025
     gs = tocomp(g - 10 * np.log10(a))
     base = D["db_" + b]
     ref = np.array(base)
-    for ia in range(72):
-        az = ia * 5
+    for ia in range(360):
+        az = ia
         south = gs[:, ia] - K[:, ia]
         we = WS[:, ia]
         ref[:, ia] = we * south + (1 - we) * base[:, ia]
-    print("%4s  %5.1f -> %5.1f" % (b, base[10, 30], ref[10, 30]))
+    print("%4s  %5.1f -> %5.1f" % (b, base[10, 150], ref[10, 150]))
     D["db_" + b] = ref
 np.savez("doublet_refined.npz", **D)
 np.save("dip20_refined.npy", D["db_20"])

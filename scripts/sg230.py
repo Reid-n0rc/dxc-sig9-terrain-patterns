@@ -21,7 +21,7 @@ def wire_deck(f, path, mesa=False):
                  (i, ns, p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], rr))
     L += ["GE 1", "EK 0", "GN 0 8 0 0 13.0 0.008 10.0 0.0008",
           "EX 0 1 1 0 1.0 0.0", "FR 0 1 0 0 %.4f 0" % f,
-          "RP 0 90 72 1000 0.0 0.0 1.0 5.0", "EN"]
+          "RP 0 90 360 1000 0.0 0.0 1.0 1.0", "EN"]
     txt = "\n".join(L) + "\n"
     return mesa_deck(txt, f) if mesa else txt
 

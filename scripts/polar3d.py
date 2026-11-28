@@ -18,7 +18,7 @@ FLOOR, TOP = -21.0, 12.0
 els = np.arange(90)
 
 def cut(g, az):
-    return np.clip(g[:, az // 5], FLOOR, None)
+    return np.clip(g[:, az], FLOOR, None)
 
 for b in BANDS:
     g = R["ab_" + b]
@@ -49,7 +49,7 @@ for b in BANDS:
     fig.savefig("figs/pel_%s.png" % b, dpi=110, facecolor=SUR); plt.close(fig)
 
     # ---------- 3D spherical surface ----------
-    az = np.arange(0, 365, 5)
+    az = np.arange(0, 361, 1)
     G = np.hstack([g, g[:, :1]])                      # close the az loop
     G = np.vstack([G, np.full((1, G.shape[1]), G[89].mean())])   # close the apex
     Gc = np.clip(G, FLOOR, None) - FLOOR              # radius 0..33

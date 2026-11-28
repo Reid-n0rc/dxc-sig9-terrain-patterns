@@ -13,11 +13,11 @@ for b in bands:
     nums = re.findall(r"-?\d\.\d+E[+-]\d+", line)
     zre, zim = float(nums[4]), float(nums[5])
     Z[b] = (zre, zim)
-    g = np.full((90,72), -99.0)
+    g = np.full((90,360), -99.0)
     for mm in re.finditer(r"^\s+(\d+\.\d\d)\s+(\d+\.\d\d)\s+(-?\d+\.\d\d|-999.99)\s+(-?\d+\.\d\d|-999.99)\s+(-?\d+\.\d\d|-999.99)\s+", txt, re.M):
         th = float(mm.group(1)); ph = float(mm.group(2)); tot = float(mm.group(5))
         it = int(round(th)); ip = int(round(ph/5.0))
-        if 0 <= it < 90 and 0 <= ip < 72: g[it,ip] = tot
+        if 0 <= it < 90 and 0 <= ip < 360: g[it,ip] = tot
     G[b] = g
     el = 90.0 - np.arange(90)           # elevation angle per row
     pk = np.unravel_index(np.argmax(g), g.shape)

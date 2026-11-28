@@ -11,7 +11,7 @@ plt.rcParams.update({"font.size":10,"text.color":INK,"axes.edgecolor":GRID,
  "axes.labelcolor":INK2,"xtick.color":INK2,"ytick.color":INK2,"font.family":"DejaVu Sans"})
 FLOOR,TOP=-21.0,12.0; els=np.arange(90)
 def cut(g, az):
-    col = np.clip(g[:, az // 5], FLOOR, None)
+    col = np.clip(g[:, az], FLOOR, None)
     zen = np.clip(g[89].mean(), FLOOR, None)   # zenith is single-valued
     return np.append(col, zen)
 for b in BANDS:
@@ -36,7 +36,7 @@ for b in BANDS:
     ax.grid(color=GRID,lw=0.6)
     ax.legend(loc="lower center",bbox_to_anchor=(0.5,-0.22),frameon=False,fontsize=8,ncol=2)
     fig.tight_layout(); fig.savefig("figs/spel_%s.png"%b,dpi=110,facecolor=SUR); plt.close(fig)
-    az=np.arange(0,365,5); G=np.hstack([g,g[:,:1]])
+    az=np.arange(0,361,1); G=np.hstack([g,g[:,:1]])
     G=np.vstack([G,np.full((1,G.shape[1]),G[89].mean())])   # close the apex
     Gc=np.clip(G,FLOOR,None)-FLOOR
     EL,AZ=np.meshgrid(np.radians(np.arange(91)),np.radians(90-az),indexing="ij")

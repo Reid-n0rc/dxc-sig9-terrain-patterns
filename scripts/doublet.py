@@ -6,10 +6,10 @@ from model2 import run, segs
 import mesa
 
 def parse_grid(txt):
-    g = np.full((90,72), -99.)
+    g = np.full((90,360), -99.)
     for mm in re.finditer(r"^\s+(\d+\.\d\d)\s+(\d+\.\d\d)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+", txt, re.M):
-        it = int(round(float(mm.group(1)))); ip = int(round(float(mm.group(2))/5))
-        if 0 <= it < 90 and 0 <= ip < 72: g[it,ip] = float(mm.group(5))
+        it = int(round(float(mm.group(1)))); ip = int(round(float(mm.group(2))))
+        if 0 <= it < 90 and 0 <= ip < 360: g[it,ip] = float(mm.group(5))
     return g
 def getZ2(txt):
     m = re.search(r"ANTENNA INPUT PARAMETERS.*?\n(?:.*\n){3}\s*\d+\s+\d+\s+(.*)", txt)
@@ -17,7 +17,7 @@ def getZ2(txt):
     return float(n[4]), float(n[5])
 def avg_gain(g):
     th = np.radians(np.arange(90)); G = 10**(g/10.0)
-    return float((G*np.sin(th)[:,None]).sum()*np.radians(1)*np.radians(5)/(4*np.pi))
+    return float((G*np.sin(th)[:,None]).sum()*np.radians(1)*np.radians(1)/(4*np.pi))
 def to_pec(t): return re.sub(r"^GN .*$", "GN 1", t, flags=re.M)
 
 B = math.radians(126.4); ux, uy = math.sin(B), math.cos(B)
@@ -29,7 +29,7 @@ def doublet_deck(f, mesa_=False):
          "GW 1 %d %.4f %.4f %.4f %.4f %.4f %.4f 0.0008" % (ns,-h*ux,-h*uy,H,h*ux,h*uy,H),
          "GE 1","EK 0","GN 0 0 0 0 13.0 0.008",
          "EX 0 1 %d 0 1.0 0.0" % ((ns+1)//2),
-         "FR 0 1 0 0 %.4f 0" % f,"RP 0 90 72 1000 0.0 0.0 1.0 5.0","EN"]
+         "FR 0 1 0 0 %.4f 0" % f,"RP 0 90 360 1000 0.0 0.0 1.0 1.0","EN"]
     t = "\n".join(L)+"\n"
     return mesa.mesa_deck(t, f) if mesa_ else t
 
@@ -43,7 +43,7 @@ def tmode_deck(f, mesa_=False):
          "GW 4 %d 0 0 %.2f %.4f %.4f %.2f 0.0008" % (nh, H, -h*ux, -h*uy, H),
          "GE 1","EK 0","GN 0 8 0 0 13.0 0.008 10.0 0.0008",
          "EX 0 1 1 0 1.0 0.0",
-         "FR 0 1 0 0 %.4f 0" % f,"RP 0 90 72 1000 0.0 0.0 1.0 5.0","EN"]
+         "FR 0 1 0 0 %.4f 0" % f,"RP 0 90 360 1000 0.0 0.0 1.0 1.0","EN"]
     t = "\n".join(L)+"\n"
     return mesa.mesa_deck(t, f) if mesa_ else t
 
@@ -53,11 +53,21 @@ AZT,R,prof,hor,dhor,z0 = T["az"],T["r"],T["prof"],T["hor"],T["dhor"],float(T["z0
 msk = R<=500
 slope = np.degrees(np.arctan((prof[:,msk]-z0)@R[msk]/(R[msk]@R[msk])))
 shift = np.clip(-slope,0,3.0); els = np.arange(90)
+def _shift360(sh72):
+    """interpolate the 5-deg downslope tilt credit onto 1-deg bins and smooth,
+    so it cannot introduce azimuthal steps (it is a smooth terrain quantity)."""
+    import numpy as _np
+    f = _np.arange(360) / 5.0
+    i0 = _np.floor(f).astype(int) % 72; i1 = (i0 + 1) % 72; w = f - _np.floor(f)
+    out = (1 - w) * sh72[i0] + w * sh72[i1]
+    k = _np.exp(-0.5 * (_np.arange(-10, 11) / 3.5) ** 2); k /= k.sum()
+    return _np.convolve(_np.concatenate([out[-10:], out, out[:10]]), k, mode="valid")
+shift = _shift360(shift)
 def tocomp(g):
-    o = np.full((90,72),-99.)
+    o = np.full((90,360),-99.)
     for it in range(90):
         e = min(90-it,89)
-        for ip in range(72): o[e,(90-5*ip)%360//5] = g[it,ip]
+        for ip in range(360): o[e,(90-ip)%360] = g[it,ip]
     return o
 def Jk(nu):
     Lo = np.zeros_like(nu); mm = nu>-0.78
@@ -81,10 +91,9 @@ def pipeline(tag, deckfn, f, h_eff=15.0):
         a = avg_gain(parse_grid(run("agtq", to_pec(dk))))
         gs["m" if m_ else "n"] = g - 10*np.log10(a)
     gn = tocomp(gs["n"]); gm = tocomp(gs["m"])
-    ref = np.empty((90,72))
-    for ia in range(72):
-        az = ia*5; k = int(np.argmin(np.abs(((AZT-az)+180)%360-180)))
-        base = np.interp(np.clip(els+shift[k],0,89), els, gn[:,ia]) - K[:, ia]
+    ref = np.empty((90,360))
+    for ia in range(360):
+        base = np.interp(np.clip(els+shift[ia],0,89), els, gn[:,ia]) - K[:, ia]
         mk = gm[:,ia] - K[:, ia]; w = WM[:, ia]
         ref[:,ia] = w*mk + (1-w)*base
     return ref, zres
@@ -96,12 +105,12 @@ for b, f in [("40",7.025),("30",10.110),("20",14.025),("17",18.080),("15",21.025
     OUT["db_"+b] = ref
     pk = np.unravel_index(np.argmax(ref), ref.shape)
     print("doublet   %4s  %8.1f%+9.1fj  %5.1f %5.1f %5.1f %5.1f %5.1f | %.1f@%d" % (
-        b, z[0], z[1], ref[10,8], ref[5,8], ref[10,65], ref[10,30], ref[10,50], ref[pk], pk[0]))
+        b, z[0], z[1], ref[10,40], ref[5,40], ref[10,325], ref[10,150], ref[10,250], ref[pk], pk[0]))
 for b, f in [("80",3.525),("160",1.820)]:
     ref, z = pipeline("tm"+b, tmode_deck, f, h_eff=8.0)
     OUT["tm_"+b] = ref
     pk = np.unravel_index(np.argmax(ref), ref.shape)
     print("T-strap   %4s  %8.1f%+9.1fj  %5.1f %5.1f %5.1f %5.1f %5.1f | %.1f@%d" % (
-        b, z[0], z[1], ref[10,8], ref[5,8], ref[10,65], ref[10,30], ref[10,50], ref[pk], pk[0]))
+        b, z[0], z[1], ref[10,40], ref[5,40], ref[10,325], ref[10,150], ref[10,250], ref[pk], pk[0]))
 np.savez("doublet_refined.npz", **OUT)
 print("saved doublet_refined.npz")

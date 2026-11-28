@@ -26,7 +26,7 @@ FLOOR, TOP = -21.0, 12.0
 els = np.arange(90)
 
 def cut(g, az):
-    col = np.clip(g[:, az // 5], FLOOR, None)
+    col = np.clip(g[:, az], FLOOR, None)
     zen = np.clip(g[89].mean(), FLOOR, None)   # zenith is single-valued
     return np.append(col, zen)
 
@@ -54,7 +54,7 @@ for b, g, f, kind in SETS:
     fig.tight_layout()
     fig.savefig("figs/upel_%s.png" % b, dpi=110, facecolor=SUR); plt.close(fig)
 
-    az = np.arange(0, 365, 5)
+    az = np.arange(0, 361, 1)
     G = np.hstack([g, g[:, :1]])
     G = np.vstack([G, np.full((1, G.shape[1]), G[89].mean())])   # close the apex
     Gc = np.clip(G, FLOOR, None) - FLOOR

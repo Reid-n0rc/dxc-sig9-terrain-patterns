@@ -49,7 +49,7 @@ def deck(f):
     lines.append("GN 0 64 0 0 13.0 0.008 10.0 0.0005")
     lines.append("EX 0 1 1 0 1.0 0.0")
     lines.append("FR 0 1 0 0 %.4f 0" % f)
-    lines.append("RP 0 90 72 1000 0.0 0.0 1.0 5.0")
+    lines.append("RP 0 90 360 1000 0.0 0.0 1.0 1.0")
     lines.append("EN")
     return "\n".join(lines)+"\n"
 

@@ -38,7 +38,7 @@ def deck(f, el):
         L.append("GW %d %d %.4f %.4f %.4f %.4f %.4f %.4f %.5f"%(i,ns,x1,y1,z1,x2,y2,z2,rr))
     L+=["GE 1","EK 0","GN 0 64 0 0 13.0 0.008 10.0 0.0005",
         "EX 0 1 1 0 1.0 0.0","FR 0 1 0 0 %.4f 0"%f,
-        "RP 0 90 72 1000 0.0 0.0 1.0 5.0","EN"]
+        "RP 0 90 360 1000 0.0 0.0 1.0 1.0","EN"]
     return "\n".join(L)+"\n"
 
 def run(name, text):

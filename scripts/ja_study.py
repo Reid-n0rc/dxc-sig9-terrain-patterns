@@ -3,10 +3,10 @@ from model2 import *
 el=json.load(open("final_el.json"))
 
 def parse_grid(txt):
-    g=np.full((90,72),-99.); gh=np.full((90,72),-99.)
+    g=np.full((90,360),-99.); gh=np.full((90,360),-99.)
     for mm in re.finditer(r"^\s+(\d+\.\d\d)\s+(\d+\.\d\d)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+",txt,re.M):
-        it=int(round(float(mm.group(1)))); ip=int(round(float(mm.group(2))/5))
-        if 0<=it<90 and 0<=ip<72:
+        it=int(round(float(mm.group(1)))); ip=int(round(float(mm.group(2))))
+        if 0<=it<90 and 0<=ip<360:
             g[it,ip]=float(mm.group(5)); gh[it,ip]=float(mm.group(4))
     return g,gh
 
@@ -24,11 +24,11 @@ slope=np.degrees(np.arctan((prof[:,m]-z0)@R[m]/(R[m]@R[m])))
 shift=np.clip(-slope,0,3.0)
 els=np.arange(90)
 def tocomp(g):
-    o=np.full((90,72),-99.)
+    o=np.full((90,360),-99.)
     for it in range(90):
         elv=90-it
         if elv>89: elv=89
-        for ip in range(72): o[elv,(90-5*ip)%360//5]=g[it,ip]
+        for ip in range(360): o[elv,(90-ip)%360]=g[it,ip]
     return o
 def corr_at(gc, azdeg, fMHz):
     lam=299.792458/fMHz; ia=azdeg//5
@@ -47,7 +47,7 @@ for b in ["30","20","17","15","12","10"]:
     C=np.load("corrected.npz")
     for tag,grid in [("asbuilt",None),("noL",tocomp(gn)),("legS",tocomp(gs))]:
         if tag=="asbuilt":
-            g325=C[b+"_corr"][:,325//5]; g40=C[b+"_corr"][:,40//5]
+            g325=C[b+"_corr"][:,325]; g40=C[b+"_corr"][:,40]
         else:
             g325=corr_at(grid,325,F[b]); g40=corr_at(grid,40,F[b])
         res.setdefault(b,{})[tag]=dict(ja5=float(g325[5]),ja10=float(g325[10]),eu5=float(g40[5]),eu10=float(g40[10]))

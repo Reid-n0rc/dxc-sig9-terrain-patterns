@@ -13,16 +13,16 @@ el = json.load(open("final_el.json"))
 els = json.load(open("stock_el.json"))
 
 def parse_grid(txt):
-    g = np.full((90, 72), -99.)
+    g = np.full((90, 360), -99.)
     for mm in re.finditer(r"^\s+(\d+\.\d\d)\s+(\d+\.\d\d)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+", txt, re.M):
-        it = int(round(float(mm.group(1)))); ip = int(round(float(mm.group(2)) / 5))
-        if 0 <= it < 90 and 0 <= ip < 72: g[it, ip] = float(mm.group(5))
+        it = int(round(float(mm.group(1)))); ip = int(round(float(mm.group(2))))
+        if 0 <= it < 90 and 0 <= ip < 360: g[it, ip] = float(mm.group(5))
     return g
 
 def avg_gain(g):
     th = np.radians(np.arange(90))
     G = 10 ** (g / 10.0)
-    return float((G * np.sin(th)[:, None]).sum() * np.radians(1) * np.radians(5) / (4 * np.pi))
+    return float((G * np.sin(th)[:, None]).sum() * np.radians(1) * np.radians(1) / (4 * np.pi))
 
 def to_pec(txt):
     return re.sub(r"^GN .*$", "GN 1", txt, flags=re.M)

@@ -13,10 +13,10 @@ for b,f in [("30",10.110),("20",14.025),("17",18.080),("12",24.895),("10",28.025
 out={}
 for b,f in [("30",10.110),("20",14.025),("17",18.080),("15",21.025),("12",24.895),("10",28.025),("6",50.095)]:
     txt=run("nol"+b,deck_nol(f,el)); r,x=getZ(txt)
-    g=np.full((90,72),-99.)
+    g=np.full((90,360),-99.)
     for mm in re.finditer(r"^\s+(\d+\.\d\d)\s+(\d+\.\d\d)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+",txt,re.M):
-        it=int(round(float(mm.group(1)))); ip=int(round(float(mm.group(2))/5))
-        if 0<=it<90 and 0<=ip<72: g[it,ip]=float(mm.group(5))
+        it=int(round(float(mm.group(1)))); ip=int(round(float(mm.group(2))))
+        if 0<=it<90 and 0<=ip<360: g[it,ip]=float(mm.group(5))
     pk=np.unravel_index(np.argmax(g),g.shape)
     print("no-L FINAL %3sm Z=%7.1f%+7.1fj  g@10el %5.1f..%5.1f  peak %4.1f dBi @el%d"%(
         b,r,x,g[80].min(),g[80].max(),g[pk],90-pk[0]))

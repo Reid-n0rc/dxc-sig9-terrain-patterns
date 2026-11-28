@@ -4,7 +4,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrow, Rectangle
 import os
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
 
 SUR="#fcfcfb"; INK="#0b0b0b"; INK2="#52514e"; GRID="#dddcd7"
 BLUE="#2a78d6"; ORANGE="#eb6834"; VIOLET="#4a3aa7"; GREEN="#0f7a3d"; GRAY="#b9b7b0"

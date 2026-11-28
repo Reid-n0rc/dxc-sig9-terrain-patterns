@@ -3,10 +3,10 @@ bands=["80","40","30","20","17","15","12","10","6"]
 GT={}; GV={}; GH={}
 for b in bands:
     txt=open(r"C:\4nec2\out\dxc%s.out"%b).read()
-    gt=np.full((90,72),-99.); gv=np.full((90,72),-99.); gh=np.full((90,72),-99.)
+    gt=np.full((90,360),-99.); gv=np.full((90,360),-99.); gh=np.full((90,360),-99.)
     for mm in re.finditer(r"^\s+(\d+\.\d\d)\s+(\d+\.\d\d)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+",txt,re.M):
-        it=int(round(float(mm.group(1)))); ip=int(round(float(mm.group(2))/5))
-        if 0<=it<90 and 0<=ip<72:
+        it=int(round(float(mm.group(1)))); ip=int(round(float(mm.group(2))))
+        if 0<=it<90 and 0<=ip<360:
             gv[it,ip]=float(mm.group(3)); gh[it,ip]=float(mm.group(4)); gt[it,ip]=float(mm.group(5))
     GT[b]=gt; GV[b]=gv; GH[b]=gh
     el=90-np.arange(90)
