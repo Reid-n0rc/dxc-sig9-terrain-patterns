@@ -218,20 +218,22 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <p><strong>No — the mast is already on the money.</strong> Scoring every point of the lot by its mean height above the JA/EU reflection zone (280°–030° arc, 30–100 m out), with ≥4 m house clearance and ≥1.5 m inside the lot line: the current spot scores 6.7 m; the best allowed back-yard spot — 5½ m to the SSE on ground 1.2 m higher — scores 7.5 m. That 0.8 m difference is worth perhaps 0.3–0.5 dB at low angles: not worth re-laying 64 radials. The whole west strip along the rim is within ~1 dB of optimal; anywhere east of the house loses the rim, and the NW corner is already over the edge and falling.</p>
 
 <h2>Alternative: stock Signature 9 + SG-230 at the NW-corner tree</h2>
-<p>The alternative plan: return the DXC to stock 10–40 m (restoring the clean 30/15/12/10/6 m patterns in the stock table above) and hand the low bands to an SG-230 autotuner at the <strong>NW lot corner</strong>, where a 60-ft tree stands right on the bluff rim. Two candidate wires, each fed against the SG-230’s own 8 × 10 m ground radials, terrain treatment identical to the main patterns: <strong>A — “tree L”:</strong> 16 m straight up the tree, then 22 m at az 30° along the back tree line. <strong>B — “over the house”:</strong> 16 m up, then a 36 m sloper at az 118° descending to 9 m at a front-yard tree.</p>
+<p>The alternative plan: return the DXC to stock 10–40 m (restoring the clean 30/15/12/10/6 m patterns in the stock table above) and hand the low bands to an SG-230 autotuner at the <strong>NW lot corner</strong>, where a 60-ft tree stands right on the bluff rim. Available supports: <strong>T1</strong> — the 60-ft NW-corner tree (16 m usable); <strong>T2</strong> — a 40-ft tree due east up the hill (its top sits almost level with T1’s top, since the ground rises ~7 m); <strong>T3</strong> — a 60-ft front-yard tree (top ~273 m ASL, the highest point on the property). All wires fed against the SG-230’s own 8 × 10 m ground radials; terrain treatment identical to the main patterns.</p>
 <div class="twrap"><table>
 <tr><th>80 m @ 3.525</th><th>EU 10°</th><th>EU 5°</th><th>JA 10°</th><th>JA 5°</th><th>SA 10°</th><th>VK 10°</th></tr>
 <tr><td>DXC 80 m inverted-L (as built)</td><td>−1.5</td><td>−7.0</td><td>−3.9</td><td>−9.1</td><td>+0.9</td><td>−0.1</td></tr>
-<tr><td>SG-230 A — tree L, 16 m vertical</td><td>−2.6</td><td>−7.8</td><td><strong>−1.1</strong></td><td><strong>−6.9</strong></td><td>−1.4</td><td>−0.4</td></tr>
-<tr><td>SG-230 B — over-house sloper</td><td>−1.4</td><td>−7.9</td><td>−8.8</td><td>−15.0</td><td>−5.7</td><td>−5.3</td></tr>
+<tr><td><strong>Short tree-L</strong>: 16 m up T1 + 22 m @ az 30°</td><td>−2.6</td><td>−7.8</td><td><strong>−1.1</strong></td><td><strong>−6.9</strong></td><td>−1.4</td><td>−0.4</td></tr>
+<tr><td>Long rim-L: T1 → T2 top (55 m total)</td><td>−1.9</td><td>−8.3</td><td>−6.0</td><td>−12.6</td><td>−4.7</td><td>−8.0</td></tr>
+<tr><td>Front span: T1 → T3 top (58 m total)</td><td>−0.6</td><td>−7.5</td><td>−9.4</td><td>−14.1</td><td>−7.6</td><td>−4.2</td></tr>
 </table></div>
-<p><strong>The 60-ft tree changes the answer.</strong> Sixteen metres of vertical wire standing on the rim beats the DXC’s 4.7 m vertical section where it hurts most: <strong>+2.8 dB toward Japan</strong> at 10° (and +2.2 dB at 5°), while giving up only ~1 dB toward EU. The over-house sloper (B) is the trap: its vertical is shadowed and the slope fires SE — 5–7 dB down on every DX path except EU. And the same tree L opens a band the Signature 9 cannot touch:</p>
+<p><strong>The 60-ft tree changes the 80 m answer — but only with a short leg.</strong> Sixteen metres of vertical wire on the rim beats the DXC’s 4.7 m vertical section by <strong>+2.8 dB toward Japan</strong> at 10° while giving up ~1 dB toward EU. The seductive long spans to T2/T3 backfire on 80 m: their high 39–42 m horizontal sections take over the current (pattern peaks at el 83–87°) and their endfire nulls at az ~283/306° land inside the JA arc — 2–8 dB worse than the simple L everywhere that matters. Keep the 80 m leg short and pointed up the back tree line.</p>
 <div class="twrap"><table>
-<tr><th>160 m @ 1.820 (new band)</th><th>EU 10°</th><th>EU 5°</th><th>JA 10°</th><th>JA 5°</th><th>SA 10°</th><th>VK 10°</th></tr>
-<tr><td>SG-230 A — tree L</td><td>+0.9</td><td>−4.3</td><td>+1.6</td><td>−4.1</td><td>−0.4</td><td>+1.1</td></tr>
-<tr><td>SG-230 B — over-house sloper</td><td>−1.6</td><td>−7.0</td><td>+0.5</td><td>−5.3</td><td>−3.5</td><td>−0.8</td></tr>
+<tr><th>160 m @ 1.820 (new band)</th><th>EU 10°</th><th>JA 10°</th><th>SA 10°</th><th>VK 10°</th><th>feed R</th></tr>
+<tr><td>Short tree-L (38 m)</td><td>+0.9</td><td>+1.6</td><td>−0.4</td><td>+1.1</td><td>~8 Ω (lossy)</td></tr>
+<tr><td>Long rim-L T1 → T2 (55 m)</td><td>−1.6</td><td>+0.3</td><td>−3.6</td><td>−0.4</td><td>~21 Ω</td></tr>
+<tr><td>Front span T1 → T3 (58 m)</td><td>−0.7</td><td>+0.4</td><td>−3.4</td><td>−0.5</td><td>~32 Ω</td></tr>
 </table></div>
-<p><strong>Verdict: the stock-return plan works.</strong> Stock Signature 9 for 40–6 m (every band clean except the design’s own 17/12 m quirks) + SG-230 tree L at the NW corner for 80 and 160 m. Versus today’s as-built antenna that trades ~1 dB of 80 m EU for +3 dB of 80 m JA, all-new 160 m, and five repaired upper bands — no relay surgery on the DXC needed. Model caveats: the SG-230 matching a ~550+j1400 Ω load on 80 m is fine (high-Z is its happy place); on 160 m the ~10 Ω capacitive load plus the small radial fan will eat an extra ~3–6 dB the NEC numbers don’t show.</p>
+<p><strong>160 m verdict: run the long span — with a relay or clip.</strong> The short L shows prettier model dBi, but its ~8 Ω feed means the tuner and the small radial fan eat a large share of the power in real life; the 55–58 m spans put three to four times the resistance at the feed, so more of your watts actually leave. The practical build: the short 80 m L as the primary wire, with a switched extension continuing from its far end across to T2’s top engaged only on 160. <strong>Overall verdict: the stock-return plan works.</strong> Stock Signature 9 for 40–6 m, SG-230 at the NW corner with the short L for 80 m (+2.8 dB JA over today) and the extension for 160 m — a new band the Signature 9 can’t offer, with no relay surgery on the DXC itself.</p>
 
 <h2>Recommendations, in order of payoff</h2>
 <ol class="rec">
@@ -240,7 +242,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <li><b>Best CW DX bands as built: 40 m and 15 m.</b> 40 m is the antenna's cleanest band; 15 m rides the 40 m element as a \u00be-wave and is your best high-band tool. Schedule serious DX hunting there first.</li>
 <li><b>Skip 12 m until the L is switchable</b> \u2014 as built it is the one band where the antenna genuinely fights you (\u22126\u2026\u22129 dBi at DX angles, horizontally polarized skew).</li>
 <li><b>Leave the base where it is.</b> The siting sweep says the current spot is within half a dB of the best legal point on the lot — the bluff rim through the back yard is already under the mast.</li>
-<li><b>Go stock + SG-230 tree L at the NW corner.</b> With the 60-ft tree on the rim, 16 m of vertical wire beats the DXC’s L by ~3 dB toward JA on 80 m and adds 160 m outright — while returning the DXC to stock repairs 30/15/12/10/6 m without relay surgery. This supersedes the standalone relay mod as the cleanest overall plan.</li>
+<li><b>Go stock + SG-230 short tree-L at the NW corner.</b> 16 m of vertical wire on the rim beats the DXC’s L by ~3 dB toward JA on 80 m; a switched extension to the east tree adds 160 m; returning the DXC to stock repairs 30/15/12/10/6 m without relay surgery. Keep the 80 m leg short — the long tree spans go NVIS and null the JA arc.</li>
 <li><b>Nothing to fix in the radial field.</b> 64 \u00d7 10 m is already past the point of diminishing returns; more copper won't change the far-field reflection zone that sets low-angle gain.</li>
 <li><b>Re-prune for the CW segments.</b> Model-converged element lengths (with L attached, bend at the 5 m spreader): 80 m L \u2248 21.0 m, 40 m \u2248 10.96 m, 20 m \u2248 5.25 m, 17 m \u2248 3.89 m, 12 m \u2248 2.78 m, 10 m \u2248 2.19 m. Treat these as directions of adjustment (longer than the SSB cut chart on 80/20), not gospel \u2014 verify with your analyzer.</li>
 </ol>
@@ -299,9 +301,12 @@ ALSO PRODUCE:
   constraints: back yard only, >=4 m from the house, >=1.5 m inside lot line.
 - SG-230 long-wire alternative on 80 and 160 m (3.525 / 1.820), fed at the NW
   lot corner where a 60 ft tree stands on the bluff rim, against the tuner's
-  own 8 x 10 m radials: wire A 16 m up the tree + 22 m at az 30; wire B 16 m up
-  + 36 m sloper at az 118 over the house to 9 m; same terrain treatment;
-  compare to the DXC 80 m L.
+  own 8 x 10 m radials. Supports: T1 NW 60ft (16 m usable), T2 40ft due east
+  up the hill (NE corner, top ASL-level with T1), T3 60ft front-yard tree.
+  Candidates: short L 16 m up + 22 m at az 30; long rim-L T1->T2 top (55 m);
+  front span T1->T3 top (58 m). Same terrain treatment; compare to the DXC
+  80 m L. Expected: short L wins 80 m (long spans go NVIS and null the JA
+  arc); long spans win 160 m on feed-R/efficiency.
 - Plots: polar azimuth cuts at 10 deg elevation with 3 dB rings; elevation cuts
   at az 40/325/150/250 (EU/JA/SA/VK); horizon mask; LiDAR cross-sections,
   relief map, planning maps; one self-contained HTML report.

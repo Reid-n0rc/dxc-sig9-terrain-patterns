@@ -27,13 +27,16 @@ def wire_deck(f, path, mesa=False):
 
 def bu(b): r = math.radians(b); return (math.sin(r), math.cos(r))
 
-# Feed at the NW lot corner (60 ft tree there); SG-230 with its own 8x10m ground radials.
-# Candidate A: "tree L" — 16 m up the 60 ft tree, 22 m horizontal at az 30 along the back tree line
-ux, uy = bu(30)
-A = [(0.3 * ux, 0.3 * uy, 16.0), (0.3 * ux + 22 * ux, 0.3 * uy + 22 * uy, 16.0)]
-# Candidate B: "over the house" — up 16 m, then 36 m sloping to 9 m at a front-yard tree (az 118 from NW corner)
-ux2, uy2 = bu(118)
-B = [(0.3 * ux2, 0.3 * uy2, 16.0), (0.3 * ux2 + 36 * ux2, 0.3 * uy2 + 36 * uy2, 9.0)]
+# Feed at the NW lot corner 60 ft tree; SG-230 with its own 8x10m ground radials.
+# Real supports: T1 = NW 60ft (16 m usable); T2 = 40ft due-east up the hill
+# (NE corner, 38.8 m away at az 103, 12 m AGL but ground +7 m so top is ASL-level
+# with T1); T3 = 60ft front-yard tree (42 m away at az 126, 18 m AGL, ground +8 m).
+# Candidate A: "rim L east"  — 16 m up T1, 38.8 m span to T2 top (12 m AGL).
+ux, uy = bu(103.4)
+A = [(0.3 * ux, 0.3 * uy, 16.0), (38.8 * ux, 38.8 * uy, 12.0)]
+# Candidate B: "rim to front-yard" — 16 m up T1, 42 m rising span to T3 top (18 m AGL).
+ux2, uy2 = bu(126.4)
+B = [(0.3 * ux2, 0.3 * uy2, 16.0), (42.0 * ux2, 42.0 * uy2, 18.0)]
 
 OUT = {}
 for name, path in [("A", A), ("B", B)]:
