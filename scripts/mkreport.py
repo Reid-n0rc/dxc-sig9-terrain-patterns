@@ -193,7 +193,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 
 
 <h2>Elevation cuts &amp; 3-D patterns</h2>
-<p>The same as-built, terrain-and-bluff-refined patterns in two more views: classic polar elevation cuts through the two planes that matter — the EU plane (az 40°, solid; back-azimuth 220° dashed) and the JA plane (az 325° solid / 145° dashed) — with 3 dB rings and the 0 dBi circle emphasized; and the full 3-D hemisphere, radius and color both carrying gain (floor −21 dBi), viewed from the south-west with north and east marked. The bluff-side lobes toward the north-west arc are plainly visible on the high bands.</p>
+<p>The same as-built, terrain-and-bluff-refined patterns in two more views: classic polar elevation cuts through the two planes that matter — the EU plane (az 40° on the right half, its reciprocal 220° on the left) and the JA plane (325° right / 145° left), directions labeled on the rim — with 3 dB rings and the 0 dBi circle emphasized; and the full 3-D hemisphere, radius and color both carrying gain (floor −21 dBi), viewed from the south-west with north and east marked. The bluff-side lobes toward the north-west arc are plainly visible on the high bands.</p>
 %P3PLATES%
 
 <h2>Stock 10–40 m configuration</h2>

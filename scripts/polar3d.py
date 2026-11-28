@@ -29,10 +29,14 @@ for b in BANDS:
     ax.set_thetamin(0); ax.set_thetamax(180)
     th_r = np.radians(els)            # right half: forward azimuth
     th_l = np.radians(180 - els)      # left half: back azimuth
-    for (azf, azb), c, lab in [((40, 220), BLUE, "EU plane (az 40° → / ← 220°)"),
-                               ((325, 145), ORANGE, "JA plane (az 325° → / ← 145°)")]:
+    for (azf, azb), c, lab in [((40, 220), BLUE, "EU plane (40°/220°)"),
+                               ((325, 145), ORANGE, "JA plane (325°/145°)")]:
         ax.plot(th_r, cut(g, azf), color=c, lw=2.0, label=lab)
-        ax.plot(th_l, cut(g, azb), color=c, lw=2.0, ls=(0, (4, 2)))
+        ax.plot(th_l, cut(g, azb), color=c, lw=2.0)
+    ax.text(np.radians(8), TOP + 5.5, "→ az 40° (EU)", fontsize=7.5, color=BLUE)
+    ax.text(np.radians(172), TOP + 5.5, "az 220° ←", fontsize=7.5, color=BLUE, ha="right")
+    ax.text(np.radians(24), TOP + 5.5, "→ az 325° (JA)", fontsize=7.5, color=ORANGE)
+    ax.text(np.radians(156), TOP + 5.5, "az 145° ←", fontsize=7.5, color=ORANGE, ha="right")
     rings = list(range(-21, 13, 3))
     ax.set_rlim(FLOOR, TOP); ax.set_rgrids(rings, ["%+d" % r if r % 6 == 0 else "" for r in rings], fontsize=6.5)
     ax.plot(np.radians(np.linspace(0, 180, 91)), [0]*91, color=INK2, lw=0.9, alpha=0.8)
