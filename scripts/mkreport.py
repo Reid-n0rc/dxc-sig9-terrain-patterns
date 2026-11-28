@@ -89,6 +89,25 @@ def wire_row(label, key, z):
 def grid_row(label, g, extra=""):
     return "<tr><td>%s</td>%s%s</tr>" % (label, _cells(g), extra)
 
+
+def _expjson():
+    import json as _j
+    E = {}
+    names = {}
+    for k in _RF.files:
+        cfg, b = k.split("_")
+        tag = ("As built " if cfg=="ab" else "Stock ") + b + " m"
+        E[k] = _RF[k]; names[k] = tag
+    for k in _DB.files:
+        cfg, b = k.split("_")
+        tag = ("Doublet " if cfg=="db" else "Strapped T ") + b + " m"
+        E[k] = _DB[k]; names[k] = tag
+    out = {}
+    for k, g in E.items():
+        gg = _np.clip(_np.asarray(g)[::2, :], -21, 12)
+        out[k] = [[float("%.1f" % v) for v in row] for row in gg]
+    return _j.dumps({"grids": out, "names": names}, separators=(",", ":"))
+
 p3plates=""
 for b in ["80","40","30","20","17","15","12","10","6"]:
     p3plates+="""<div class="figs">
@@ -200,7 +219,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <figure><img src="%BLARC%" alt="ground drop at 60 m by bearing"></figure>
 </div>
 <figure><img src="%BLMAP%" alt="LiDAR relief map around the antenna"></figure>
-<p class="note"><strong>Terrain model (applied to every number and plot on this page):</strong> each band is solved twice — over local ground (64-radial screen) and as a mesa model (structure raised 8 m over the valley floor with 8 explicit base-level radials) — and the two are blended per (azimuth, elevation) cell by a reflection-zone-tracking weight: the zone each ray actually uses sits at d = max(h/tanθ, λ/4sin²θ) (specular point or Fresnel-zone scale, whichever dominates), the LiDAR profile is read there, and the weight is the measured drop toward the valley over the full 8 m bluff height — faded for zones under 60 m (the mesa top) and smoothed ±7° in azimuth for the reflection zone’s lateral width. Horizontal wires get the mirror treatment for the southern rise (re-solved at 9.5 m effective height, rise/5.5 m weight). The horizon knife-edge (ITU-R P.526) uses a 3-bin smoothed horizon and the same lateral smoothing. All patterns Average-Gain-Test normalized. A quantitative seam audit (azimuthal first-differences vs raw-component gradients) verifies no splice artifacts beyond ~2 dB residuals at genuine terrain transitions.</p>
+<p class="note"><strong>Terrain model (applied to every number and plot on this page):</strong> each band is solved twice — over local ground (64-radial screen) and as a mesa model (structure raised 8 m over the valley floor with 8 explicit base-level radials) — and the two are blended per (azimuth, elevation) cell by a reflection-zone-tracking weight: the zone each ray actually uses sits at d = max(h/tanθ, λ/4sin²θ) (specular point or Fresnel-zone scale, whichever dominates), the LiDAR profile is read there, and the weight is the measured drop toward the valley over the full 8 m bluff height — faded for zones under 60 m (the mesa top) and smoothed ±7° in azimuth for the reflection zone’s lateral width. Horizontal wires get the mirror treatment for the southern rise (re-solved at 9.5 m effective height, rise/5.5 m weight). The horizon knife-edge (ITU-R P.526) uses a 3-bin smoothed horizon and the same lateral smoothing. All patterns Average-Gain-Test normalized. All gains are dBi — referenced to an isotropic radiator (subtract 2.15 dB for dBd vs a free-space half-wave dipole); configurations are compared against each other rather than an abstract reference because any real reference antenna over this ground would carry its own terrain gains and losses. A quantitative seam audit (azimuthal first-differences vs raw-component gradients) verifies no splice artifacts beyond ~2 dB residuals at genuine terrain transitions.</p>
 
 <h2>Band summary \u2014 terrain-corrected gain at 10\u00b0 elevation (dBi)</h2>
 <div class="twrap"><table>
@@ -226,6 +245,50 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 </table></div>
 <p><strong>Read:</strong> 30 m transforms from an NVIS cloud-warmer into a clean omni DX vertical; 10 m gains a uniform +2 dBi ring instead of \u00b15 dB lumps; 15 m and 6 m each pick up ~2 dB. 12 m and 17 m keep some inherent multi-element quirkiness, but lose their worst notches.</p>
 
+
+
+<h2>Interactive 3-D pattern explorer</h2>
+<p>Every final pattern in the study — as built, stock, doublet and strapped-T — as a live 3-D surface: drag to rotate, scroll to zoom, double-click to reset. Radius and color both carry gain (floor −21 dBi); north is marked.</p>
+<div style="display:flex;gap:12px;margin:10px 0;flex-wrap:wrap;align-items:center">
+<label style="font-family:'JetBrains Mono',monospace;font-size:.8rem">pattern&nbsp;
+<select id="expsel" style="font:inherit;padding:4px 8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px"></select></label>
+</div>
+<div id="expdiv" style="width:100%;height:560px;background:var(--card);border:1px solid var(--line);border-radius:6px"></div>
+<script type="application/json" id="expdata">%EXPJSON%</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<script>
+(function(){
+  var D=JSON.parse(document.getElementById('expdata').textContent);
+  var sel=document.getElementById('expsel');
+  var order=Object.keys(D.names).sort(function(a,b){
+    var r={ab:0,st:1,db:2,tm:3};
+    var pa=r[a.split('_')[0]], pb=r[b.split('_')[0]];
+    if(pa!==pb) return pa-pb;
+    return parseFloat(b.split('_')[1])-parseFloat(a.split('_')[1]);
+  });
+  order.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=D.names[k];sel.appendChild(o);});
+  function draw(k){
+    var g=D.grids[k], FLOOR=-21, X=[],Y=[],Z=[],C=[];
+    for(var ie=0;ie<g.length;ie++){
+      var el=ie*2*Math.PI/180, xr=[],yr=[],zr=[],cr=[];
+      for(var ia=0;ia<=72;ia++){
+        var j=ia%72, az=(90-ia*5)*Math.PI/180, r=g[ie][j]-FLOOR;
+        xr.push(r*Math.cos(el)*Math.cos(az)); yr.push(r*Math.cos(el)*Math.sin(az)); zr.push(r*Math.sin(el)); cr.push(g[ie][j]);
+      }
+      X.push(xr);Y.push(yr);Z.push(zr);C.push(cr);
+    }
+    var data=[{type:'surface',x:X,y:Y,z:Z,surfacecolor:C,colorscale:'Viridis',cmin:FLOOR,cmax:12,
+               colorbar:{title:{text:'dBi'},len:0.6,thickness:14},lighting:{ambient:0.9,diffuse:0.4,specular:0.1}},
+      {type:'scatter3d',mode:'text',x:[0,38],y:[38,0],z:[0,0],text:['N','E'],textfont:{size:16,color:'#52514e'},showlegend:false,hoverinfo:'skip'}];
+    Plotly.react('expdiv',data,{margin:{l:0,r:0,t:10,b:0},paper_bgcolor:'rgba(0,0,0,0)',
+      scene:{xaxis:{visible:false},yaxis:{visible:false},zaxis:{visible:false},
+             aspectmode:'manual',aspectratio:{x:1,y:1,z:0.5},
+             camera:{eye:{x:-1.3,y:-1.3,z:0.7}}}},{displayModeBar:false,responsive:true});
+  }
+  sel.addEventListener('change',function(){draw(sel.value);});
+  sel.value='ab_20'; draw('ab_20');
+})();
+</script>
 
 <h2>Elevation cuts &amp; 3-D patterns</h2>
 <p>The same as-built, terrain-and-bluff-refined patterns in two more views: classic polar elevation cuts through the two planes that matter — the EU plane (az 40° on the right half, its reciprocal 220° on the left) and the JA plane (325° right / 145° left), directions labeled on the rim — with 3 dB rings and the 0 dBi circle emphasized; and the full 3-D hemisphere, radius and color both carrying gain (floor −21 dBi), viewed from the south-west with north and east marked. The bluff-side lobes toward the north-west arc are plainly visible on the high bands.</p>
@@ -474,6 +537,7 @@ html = html.replace("%JAHPOL%", b64("figs/ja_hpol.png"))
 html = html.replace("%JAFIX%", b64("figs/ja_fix.png"))
 html = html.replace("%ROWS%", "".join(row(b) for b in ["80","40","30","20","17","15","12","10","6"]))
 html = html.replace("%PLATES%", plates)
+html = html.replace("%EXPJSON%", _expjson())
 html = html.replace("%P3PLATES%", p3plates)
 
 html = html.replace("%DIPROWS%",

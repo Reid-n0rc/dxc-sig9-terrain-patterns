@@ -20,6 +20,7 @@ PAGEMAP = [
     ("The bluff edge", "terrain"),
     ("Band summary", "index"),
     ("Patterns by band", "asbuilt"),
+    ("Interactive 3-D", "explorer"),
     ("Elevation cuts", "asbuilt"),
     ("Stock 10", "stock"),
     ("Stock patterns", "stock"),
@@ -38,7 +39,7 @@ PAGEMAP = [
     ("Method", "method"),
     ("Reproduce", "method"),
 ]
-pages = {p: [] for p in ["index", "terrain", "asbuilt", "stock", "upgrades", "method"]}
+pages = {p: [] for p in ["index", "terrain", "asbuilt", "stock", "upgrades", "method", "explorer"]}
 up_top = []
 for sec in sections:
     t = title_of(sec)
@@ -57,6 +58,7 @@ NAV = [
     ("stock.html",   "Stock Config",    "the antenna without the L"),
     ("upgrades.html","Upgrades",        "recommendations & new antennas"),
     ("method.html",  "Method & Repro",  "model, files, prompt"),
+    ("explorer.html", "3-D Explorer",   "rotate every pattern live"),
     ("report.html",  "Full Report",     "everything on one page"),
 ]
 TITLES = {
@@ -66,6 +68,7 @@ TITLES = {
     "stock":   ("Stock Configuration", "What the Signature 9 does with the L removed"),
     "upgrades":("Upgrades", "Recommendations and the antennas worth building"),
     "method":  ("Method & Reproducibility", "The model, the corrections, the files, and the prompt to recreate it all"),
+    "explorer":("3-D Pattern Explorer", "Drag to rotate any pattern in the study — as built, stock, doublet and strapped T"),
 }
 
 NAVCSS = """
@@ -108,7 +111,7 @@ and the best 80/160 m antenna of the study when its ladder line is strapped as a
 plus returning the DXC to stock for Japan duty. <a href="upgrades.html">Start with the upgrade plan →</a></p>
 """
 
-ORDER = ["index", "terrain", "asbuilt", "stock", "upgrades", "method"]
+ORDER = ["index", "terrain", "asbuilt", "stock", "upgrades", "method", "explorer"]
 for i, pg in enumerate(ORDER):
     t, sub = TITLES[pg]
     if pg == "index":
