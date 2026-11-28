@@ -209,7 +209,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 
 <h2>Terrain horizon</h2>
 <figure><img src="%HORIZON%" alt="horizon angle vs azimuth"></figure>
-<p class="note"><strong>Horizon mask reach and data sources.</strong> Profiles run to <strong>10 km</strong> on 72 azimuths with 4/3-earth refraction — not 1 km; the LiDAR supplies 2 m bare-earth detail inside its coverage (~1 km plus the NE block), and the USGS 1-arc-second (30 m) DEM carries everything beyond. Because the QTH sits only ~1.5 km north of the n40w095 tile boundary, the study now samples <em>two</em> DEM tiles (n40w095 + n39w095); before that fix the southern profile was clamped past 1.5 km. What sets the horizon, by sector: the close rise 70–110 m east (the 2.2–3.15° wall at az 80–120°); the ridge at 0.95–1.3 km south-southwest (289–299 m, giving 1.9–2.3°); and toward the north half, low rises at 1.5–1.8 km that leave only 0.4–0.5°. Two larger hills confirmed in the data but <em>not</em> horizon-setting: the big hill 1.5–1.9 km south (303–312 m) is masked by the closer ridge in front of it (1.94° vs 2.26°), and the hills 3.9–4.2 km ENE (300–312 m) do set the horizon at az 50–60° (0.61–0.65°) but sit below the near rise farther east. Adding more LiDAR would change nothing — 30 m posts resolve distant ridgelines to well under 0.05°; LiDAR only matters in the first few hundred metres, where the bluff geometry lives.</p>
+<p class="note"><strong>Elevation data, reach, and validation.</strong> Profiles run to <strong>10 km</strong> on 72 azimuths with 4/3-earth refraction. The bare-earth DEM is a 2 m grid built from <strong>three USGS 3DEP LiDAR surveys</strong> — KS Statewide 2018 (92 M ground points, the primary source), AREA3 NE-A 2012 (4.3 M) and Johnson County 2006 (0.9 M) — merged after <strong>vertical-datum harmonisation</strong>: the two older surveys read 0.30–0.34 m low against 2018 (a GEOID03-vs-GEOID12B-class offset measured over 0.4–2.0 M shared cells) and were shifted onto the 2018 datum before merging. Coverage is 90% of a 5 × 10 km area; remaining gaps are nearest-filled where a real post lies within 20 m, and only beyond that does the profile fall back to the USGS 1-arc-second DEM — sampled from <em>both</em> the n40w095 and n39w095 tiles, since the QTH sits 1.5 km north of their boundary. Site elevation 253.19 m, from the LiDAR 7×7 median and confirmed to the centimetre by the independent USGS DEM; a phone GNSS fix at the base read 250.4 m (2.8 m low — normal handheld vertical error) and placed the mast within 1.4 m horizontally of the modelled position. Absolute elevation barely matters in any case: every terrain effect here depends on the <em>difference</em> between the site and its surroundings, which comes from one internally consistent surface. What sets the horizon, by sector: the close rise 70–110 m east (2.2–3.1° at az 80–140°); the ridge 0.95–1.3 km south-southwest (289–299 m, 1.9–2.6°); and low rises at 1.5–1.8 km across the north half, leaving only 0.4–0.5° toward EU and JA. Two larger hills are in the data but do not set the horizon: the 303–312 m hill 1.5–1.9 km south is masked by the closer ridge in front of it, and the 300–312 m hills 3.9–4.2 km ENE govern only az 50–60°. More LiDAR would change nothing — 30 m posts resolve distant ridgelines to under 0.05° of horizon angle; LiDAR earns its keep only in the first few hundred metres, where the bluff geometry lives.</p>
 
 
 <h2>The bluff edge</h2>
@@ -486,8 +486,14 @@ ANTENNA (as built):
 
 TERRAIN:
 - Build a 2 m bare-earth DEM from USGS 3DEP LiDAR LAZ (ground class 2):
-  KS_JohnsonCo_2006 tiles 626/627 + KS_AREA3_NORTHEASTA_2012 tiles 337/338
-  (UTM 15N). Merge with USGS 1-arcsec DEM n40w095 beyond LiDAR coverage.
+  KS_Statewide_2018 tiles A18_15S_UD_3915/3920 (primary, 92M pts) +
+  KS_AREA3_NORTHEASTA_2012 tiles 337/338 + KS_JohnsonCo_2006 tiles 626/627,
+  all UTM 15N. HARMONISE VERTICAL DATUMS FIRST: the 2006 and 2012 surveys read
+  ~0.3 m low against 2018 (geoid-model vintage); measure the median difference
+  over shared cells and shift the older surveys before merging, else the bluff
+  drop carries a ~4% bias. Fill gaps from the nearest real post within 20 m and
+  only then fall back to the 30 m DEM - a 30 m post is meaningless at the 70 m
+  range where the east horizon is set. Merge with USGS 1-arcsec DEM n40w095 beyond LiDAR coverage.
 - 72 azimuth profiles to 10 km, 4/3-earth refraction; per-azimuth corrections:
   downslope tilt credit (max 3 deg, downhill only) + ITU-R P.526 single
   knife-edge at each azimuth's horizon (cap 25 dB).

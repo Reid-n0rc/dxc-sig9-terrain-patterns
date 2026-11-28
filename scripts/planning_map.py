@@ -5,8 +5,8 @@ from matplotlib.patches import Polygon as MPoly
 from scipy.ndimage import distance_transform_edt
 from pyproj import Transformer
 import os
-os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),".."))
-d=np.load("data/lidar_dem.npz")
+
+d=np.load("lidar_dem.npz")
 dem,x0,y0,res=d["dem"],float(d["x0"]),float(d["y0"]),float(d["res"])
 ny,nx=dem.shape; SX,SY=340630.2,4319903.7
 idx=distance_transform_edt(~np.isfinite(dem),return_distances=False,return_indices=True)
@@ -17,10 +17,10 @@ plt.rcParams.update({"font.size":10,"text.color":INK,"axes.edgecolor":GRID,
 t=Transformer.from_crs("EPSG:4326","EPSG:26915",always_xy=True)
 def loc(x,y): return x-SX, y-SY
 # geometry
-mine=json.load(open("data/parcel_mine.geojson"))["features"][0]["geometry"]
-nb=json.load(open("data/parcels_nearby.geojson"))["features"]
-bl=json.load(open("data/buildings_nearby.geojson"))["features"]
-streets=json.load(open("data/streets_osm.json"))
+mine=json.load(open(r"C:\Users\kc0id\Documents\DXC-Sig9-model\data\parcel_mine.geojson"))["features"][0]["geometry"]
+nb=json.load(open(r"C:\Users\kc0id\Documents\DXC-Sig9-model\data\parcels_nearby.geojson"))["features"]
+bl=json.load(open(r"C:\Users\kc0id\Documents\DXC-Sig9-model\data\buildings_nearby.geojson"))["features"]
+streets=json.load(open(r"C:\Users\kc0id\Documents\DXC-Sig9-model\data\streets_osm.json"))
 def rings(geom):
     if geom["type"]=="Polygon": return geom["coordinates"]
     out=[]

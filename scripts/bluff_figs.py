@@ -3,8 +3,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.ndimage import distance_transform_edt
 import os
-os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),".."))
-d=np.load("data/lidar_dem.npz")
+
+d=np.load("lidar_dem.npz")
 dem,x0,y0,res=d["dem"],float(d["x0"]),float(d["y0"]),float(d["res"])
 ny,nx=dem.shape; SX,SY=340630.2,4319903.7
 idx=distance_transform_edt(~np.isfinite(dem),return_distances=False,return_indices=True)

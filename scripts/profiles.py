@@ -4,6 +4,12 @@ SX, SY = 340630.2, 4319903.7   # UTM 15N
 SLAT, SLON = 39.013654, -94.840761
 d = np.load("lidar_dem.npz")
 dem, x0, y0, res = d["dem"], float(d["x0"]), float(d["y0"]), float(d["res"])
+from scipy.ndimage import distance_transform_edt as _edt
+_valid = np.isfinite(dem)
+_dist, _idx = _edt(~_valid, return_distances=True, return_indices=True)
+demfill = dem[tuple(_idx)]          # nearest real LiDAR post
+fillm = _dist * res                 # how far that post is, in metres
+MAXFILL = 20.0                      # beyond this, trust the 30 m DEM instead
 ny, nx = dem.shape
 src = rasterio.open("usgs1_n40w095.tif")
 src_s = rasterio.open("usgs1_n39w095.tif")
@@ -36,14 +42,17 @@ for i, az in enumerate(AZ):
     z = np.full(len(R), np.nan, np.float32)
     zi = np.full(len(R), np.nan, np.float32)
     ok = inside.copy()
-    zi[inside] = dem[iy[inside], ix[inside]]
+    usable = inside.copy()
+    usable[inside] = fillm[iy[inside], ix[inside]] <= MAXFILL
+    zi[usable] = demfill[iy[usable], ix[usable]]
     z = np.where(np.isfinite(zi), zi, np.nan)
     miss = ~np.isfinite(z)
-    z[miss] = usgs_at(xs[miss], ys[miss])
-    nl += np.isfinite(zi).sum()
+    if miss.any(): z[miss] = usgs_at(xs[miss], ys[miss])
+    nl += usable.sum()
     prof[i] = z
 # site elevation from lidar
-z0 = 253.2
+import json as _json
+z0 = float(_json.load(open("site_z.json"))["z0"])
 # horizon angle per azimuth (antenna current center ~ few m; use 2m ref height)
 href = 2.0
 ang = np.degrees(np.arctan2(prof - (z0+href), R[None,:]))  # ignore earth curvature (<0.07deg at 10km... include)
