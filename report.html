@@ -264,7 +264,7 @@ details pre{margin:0;padding:10px 14px;border-top:1px solid var(--line);overflow
     var data=[
       {type:'scatter3d',mode:'lines',x:gx,y:gy,z:gz,line:{color:'#d0cec7',width:2},showlegend:false,hoverinfo:'skip'},
       {type:'scatter3d',mode:'text',x:lx,y:ly,z:lz,text:lt,textfont:{size:9,color:'#9a978e'},showlegend:false,hoverinfo:'skip'},
-      {type:'surface',x:X,y:Y,z:Z,surfacecolor:C,colorscale:'Viridis',cmin:FLOOR,cmax:12,
+      {type:'surface',x:X,y:Y,z:Z,surfacecolor:C,colorscale:'Jet',cmin:FLOOR,cmax:12,
                colorbar:{title:{text:'dBi'},len:0.6,thickness:14},lighting:{ambient:0.9,diffuse:0.4,specular:0.1}},
       {type:'scatter3d',mode:'lines',x:[0,36,null,0,0],y:[0,0,null,0,36],z:[0.2,0.2,null,0.2,0.2],line:{color:'#52514e',width:5},showlegend:false,hoverinfo:'skip'},
       {type:'cone',x:[36,0],y:[0,36],z:[0.2,0.2],u:[5,0],v:[0,5],w:[0,0],anchor:'tip',showscale:false,colorscale:[[0,'#52514e'],[1,'#52514e']],sizemode:'absolute',sizeref:2.5,hoverinfo:'skip'},
