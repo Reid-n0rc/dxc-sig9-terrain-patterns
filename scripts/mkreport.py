@@ -201,7 +201,21 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 </table></div>
 <p class="note">These are far-field ground-absorption efficiencies for lossless wire over εr = 13, σ = 8 mS/m soil — 30–67%, i.e. 1.7–5 dB, exactly the range verticals over average land are known for. They exclude conductor loss (negligible), near-field radial loss (~0.5–1 dB with 64 radials, per the literature), and ATU/feed losses on the far-off-resonance bands (30/15/6 m as built: expect another 0.5–2 dB in the tuner). The SG-230 wires model at 59–77% on 80 m and ~49–54% on 160 m before tuner loss. Low efficiency on 15 m as-built (32%) vs stock (41%) is another fingerprint of the L stealing current.</p>
 <figure><img src="%CURRENTS%" alt="current distribution along each element for all nine bands"></figure>
-<p>The current plots say in one picture what the whole study keeps finding: on 80 m the L carries 98% of the current moment, as designed — but it never lets go. It holds 52% on 30 m (the NVIS pattern), 64% on 17 m, 66% on 12 m, and fat standing waves on 10 m and 6 m. Even 15 m turns out to ride the 17 m element (48%) nearly as much as the 40 m ¾-wave it nominally uses. A multi-element parallel vertical is always an ensemble radiator; the L is simply its loudest member on most bands.</p>
+<figure><img src="%CURRGEOM%" alt="current envelopes drawn on the antenna geometry, per band"></figure>
+<h3 class="srch">The loss ledger — where the decibels actually go</h3>
+<p>Ranked budget for one watt leaving the radio (as built, typical band):</p>
+<div class="twrap"><table>
+<tr><th>Loss mechanism</th><th>Size</th><th>Comment</th></tr>
+<tr><td>Far-field ground absorption</td><td><strong>1.7 – 5 dB</strong></td><td>The dominant term — the efficiency table above. Low-angle vertical-pol energy grazing εr=13 soil near the pseudo-Brewster angle. Fixed by geography, softened by the bluff; only salt water removes it.</td></tr>
+<tr><td>Pattern misplacement (L bands)</td><td>effectively 3 – 10 dB toward DX</td><td>Not ohmic loss, but power sent to 40–90° elevation on 30/20 m is spent, not delivered. This is why the as-built antenna “measures efficient” on 30 m yet can’t work DX there.</td></tr>
+<tr><td>Tuner loss (ATU bands: 30/15/6 m as built; SG-230 on 160 m)</td><td>0.5 – 2 dB (160 m: 1 – 3 dB)</td><td>L-networks matching reactive loads; worst on 160 m into ~10 Ω.</td></tr>
+<tr><td>Near-field / radial ground loss</td><td>~0.5 – 1 dB</td><td>Already minimized: 64 × 10 m radials is past diminishing returns (literature values for dense screens).</td></tr>
+<tr><td>20 ft LMR-400 feed line</td><td><strong>0.05 – 0.18 dB matched</strong>; 0.2 – 0.8 dB even at 10:1 SWR</td><td>Innocent. Matched loss at 3.5/28/50 MHz is 0.05/0.13/0.18 dB; SWR multiplication barely registers on a run this short. On the tuned bands (SWR ≤ 2) the whole line costs less than 0.2 dB.</td></tr>
+<tr><td>Conductor loss (elements, radials)</td><td>&lt; 0.1 dB</td><td>Negligible at HF wire gauges.</td></tr>
+</table></div>
+<p class="note">Takeaway: nothing in the shack or the feed system is worth chasing — the budget is dominated by dirt physics and, on the L-polluted bands, by pattern shape. The levers that move real decibels are the ones already in the recommendations: put the power at low angles (stock + the NW-corner wire) and let the bluff do the rest.</p>
+<p><strong>Why does the stock antenna read <em>less</em> efficient on several bands?</strong> Because this metric measures far-field ground absorption, and DX-shaped patterns get punished by it. Low-angle, vertically polarized energy — exactly what works DX — grazes the lossy soil near the pseudo-Brewster angle and is partly absorbed; high-angle NVIS energy reflects almost loss-free. As built, 30 m scores 59% <em>because</em> the L fires its power nearly straight up — an efficient cloud-warmer; stock 30 m scores 31% <em>because</em> it is a proper λ/4 vertical putting its power at low angles where the dirt taxes it 3–6 dB. Same story on 10 m (67% vs 36%) and 12 m. For a ground-mounted vertical, efficiency and DX capability pull in opposite directions — judge the antenna by its gain at 5–10°, which the stock configuration wins. The 30–50% low-band numbers are the physics of average Kansas soil, not a defect: the stations that see 80% have salt water under the pattern, not a better vertical.</p>
+<p>The first figure plots |I| against distance along each element; the second draws the same currents on the antenna itself — EZNEC-style envelopes, viewed side-on in the plane of the L. Together they say in one picture what the whole study keeps finding: on 80 m the L carries 98% of the current moment, as designed — but it never lets go. It holds 52% on 30 m (the NVIS pattern), 64% on 17 m, 66% on 12 m, and fat standing waves on 10 m and 6 m. Even 15 m turns out to ride the 17 m element (48%) nearly as much as the 40 m ¾-wave it nominally uses. A multi-element parallel vertical is always an ensemble radiator; the L is simply its loudest member on most bands.</p>
 
 <h2>The Japan problem</h2>
 <p>JA is the station's hardest mainstream DX target as built, and the model shows it is not bad luck. Three things stack up, and two of them are self-inflicted:</p>
@@ -322,8 +336,12 @@ ALSO PRODUCE:
   subtract 10*log10(hemisphere-average gain) from all patterns (NEC-2's
   parallel-feed junctions under-report input power by 0.6-3.1 dB here);
   report ground efficiency = avg gain over real ground / avg over PEC.
+- Loss ledger: far-field ground absorption (from the efficiency table),
+  tuner loss on ATU bands, radial near-field loss, and the 20 ft LMR-400
+  feed line (matched + SWR-multiplied; it is negligible).
 - Current distribution plots per band (NEC segment currents, scaled by
-  wavelength, grouped per element, dominant element by current moment).
+  wavelength, grouped per element, dominant element by current moment) plus
+  EZNEC-style current-on-geometry envelopes in the plane of the L.
 - Plots: polar azimuth cuts at 10 deg elevation with 3 dB rings; elevation cuts
   at az 40/325/150/250 (EU/JA/SA/VK); horizon mask; LiDAR cross-sections,
   relief map, planning maps; one self-contained HTML report.
@@ -343,6 +361,7 @@ html = html.replace("%PLANAREA%", b64("figs/plan_area.png"))
 html = html.replace("%PLANPARCEL%", b64("figs/plan_parcel.png"))
 html = html.replace("%SITING%", b64("figs/siting.png"))
 html = html.replace("%CURRENTS%", b64("figs/currents.png"))
+html = html.replace("%CURRGEOM%", b64("figs/currents_geom.png"))
 html = html.replace("%STOCKROWS%", "".join(srow(b) for b in ["40","30","20","17","15","12","10","6"]))
 html = html.replace("%STOCKPLATES%", splates)
 html = html.replace("%JAELEV%", b64("figs/ja_elev.png"))
