@@ -69,6 +69,18 @@ html = """<title>The Bluff Edge</title>
 <tr><td>150° (SA)</td><td>+2.0 m</td><td>+2.9 m</td><td>rising</td><td>0°</td><td>rising</td></tr>
 </table></div>
 
+
+<h2>Property planning map</h2>
+<figure><img src="%PLANAREA%" alt="neighborhood planning map with parcels, streets, buildings on LiDAR relief"></figure>
+<p>Parcel lines (white) and building footprints from Johnson County AIMS; streets and the Clear Creek Trail from OpenStreetMap; relief from your LiDAR. The red boundary is 6362 Payne St (0.23 ac, platted, parcel QP91700006 0009). The creek valley behind the back fence is Clear Creek — the bluff the antenna fires over toward JA and EU.</p>
+<figure><img src="%PLANPARCEL%" alt="close-up of the lot with 1 m contours"></figure>
+<h2>What the lot offers for alternate plans</h2>
+<div class="cards">
+<div class="card"><span class="no">PLAN — 1</span><br><b>The rim runs through the yard</b><p>The lot itself drops ~8 m corner to corner: ~255 m ASL at the SE (street) corner to ~247 m at the NW (creek) corner, with the 249–253 m contours bunched right behind the house. The antenna already stands on the most valuable radio real estate — the brink.</p></div>
+<div class="card"><span class="no">PLAN — 2</span><br><b>Current spot is on the west lot line</b><p>The base sits essentially on the western boundary, and as drawn the 14.8 m horizontal leg on 323° crosses into the neighbor&rsquo;s airspace (within GPS accuracy of the given coordinates). Re-routing the leg — or re-anchoring the bend — may be part of any re-plan anyway.</p></div>
+<div class="card"><span class="no">PLAN — 3</span><br><b>Moving uphill buys little, moving downhill costs</b><p>Re-siting ~30 m SE gains only ~4 m of local elevation while pulling the antenna back from the rim, turning the brink into foreground clutter at the lowest angles toward JA/EU. Re-siting NW (down the slope) gives up the mesa advantage. The productive variables are the L leg&rsquo;s routing and switchability — not the base location.</p></div>
+</div>
+<p class="note">Parcel and building geometry: Johnson County AIMS public viewer services (maps.jocogov.org), queried with the viewer&rsquo;s own public visitor token; parcel attributes carry no owner information here. Streets &copy; OpenStreetMap contributors. Fetch script: <code>scripts/planning_map.py</code>.</p>
 <h2>What it means physically</h2>
 <p>The 64 radials lie <strong>on the ground at the top of the bluff</strong> — they collect the near-field return currents on the local ground plane, and nothing about the bluff changes that; the main report models the screen correctly. What the bluff changes is the <em>far-zone reflection</em>: for takeoff angles of 1–10°, a vertical’s downward ray meets the ground roughly 20–150 m out, and across the whole 280°–030° arc that ground is 7–10 m <em>below</em> the antenna base. Toward JA, EU and the polar paths, the Signature 9 behaves like a vertical mounted on a small mesa — effectively gaining ~¼ λ of height on 10 m (proportionally less on the lower bands) over the ground that forms its low-angle lobes. The published pattern tilt (≤1.5° credit) captures only a fraction of this.</p>
 <p class="note">Proposed refinement, not yet applied: re-solve each band with the far ground plane set ~8 m below the antenna (radial screen kept at the antenna’s local ground, on the mesa top) and splice those elevation patterns into the 280°–030° arc, keeping the existing horizon mask. Expected effect: several dB more gain at 3–6° toward JA and EU, zero change toward the south-through-east arc. The main report’s conclusions are unchanged in direction — the bluff makes its “point your effort north of east” recommendation stronger.</p>
@@ -76,6 +88,7 @@ html = """<title>The Bluff Edge</title>
 <p class="note">Data: USGS 3DEP LiDAR (KS JohnsonCo 2006 + KS AREA3 NE-A 2012), ground-classified points gridded at 2 m; gaps nearest-filled for profiling. Scripts: <code>scripts/bluff_figs.py</code> in the repo. Main study: <a href="https://reid-n0rc.github.io/dxc-sig9-terrain-patterns/" target="_blank">Signature 9 Terrain Patterns</a>.</p>
 </main>
 """
+html = html.replace("%PLANAREA%", b64("figs/plan_area.png")).replace("%PLANPARCEL%", b64("figs/plan_parcel.png"))
 html = html.replace("%SECT%", b64("figs/bluff_sections.png")).replace("%MAP%", b64("figs/bluff_map.png")).replace("%ARC%", b64("figs/bluff_arc.png"))
 open("bluff.html", "w", encoding="utf-8").write(html)
 print("bluff.html", os.path.getsize("bluff.html") // 1024, "KB")
