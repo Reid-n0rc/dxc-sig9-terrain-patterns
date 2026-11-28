@@ -193,13 +193,14 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 %STOCKPLATES%
 
 
-<h2>Efficiency — and where the current actually flows</h2>
+<h2>Efficiency</h2>
 <p>Every gain figure on this page is <strong>Average-Gain-Test normalized</strong>: each model was re-solved over lossless perfect ground, where a correct model must average exactly 0 dB over the hemisphere; the deviation (0.6–3.1 dB depending on band and model — a known NEC-2 artifact of junction-dense parallel feeds under-reporting input power) was subtracted from every pattern. With that done, the hemisphere-average over the real ground becomes a true <em>ground efficiency</em>: the fraction of transmitter power that reaches the sky instead of warming Johnson County.</p>
 <div class="twrap"><table>
 <tr><th>Band</th><th>As built</th><th>Stock</th></tr>
 <tr><td>80 m</td><td>49% (-3.1 dB)</td><td>—</td></tr><tr><td>40 m</td><td>35% (-4.6 dB)</td><td>35% (-4.6 dB)</td></tr><tr><td>30 m</td><td>59% (-2.3 dB)</td><td>31% (-5.1 dB)</td></tr><tr><td>20 m</td><td>42% (-3.8 dB)</td><td>35% (-4.6 dB)</td></tr><tr><td>17 m</td><td>61% (-2.1 dB)</td><td>52% (-2.8 dB)</td></tr><tr><td>15 m</td><td>32% (-5.0 dB)</td><td>41% (-3.8 dB)</td></tr><tr><td>12 m</td><td>62% (-2.1 dB)</td><td>44% (-3.5 dB)</td></tr><tr><td>10 m</td><td>67% (-1.8 dB)</td><td>36% (-4.5 dB)</td></tr><tr><td>6 m</td><td>46% (-3.4 dB)</td><td>45% (-3.5 dB)</td></tr>
 </table></div>
 <p class="note">These are far-field ground-absorption efficiencies for lossless wire over εr = 13, σ = 8 mS/m soil — 30–67%, i.e. 1.7–5 dB, exactly the range verticals over average land are known for. They exclude conductor loss (negligible), near-field radial loss (~0.5–1 dB with 64 radials, per the literature), and ATU/feed losses on the far-off-resonance bands (30/15/6 m as built: expect another 0.5–2 dB in the tuner). The SG-230 wires model at 59–77% on 80 m and ~49–54% on 160 m before tuner loss. Low efficiency on 15 m as-built (32%) vs stock (41%) is another fingerprint of the L stealing current.</p>
+<h2>Current distribution on the wires</h2>
 <figure><img src="%CURRENTS%" alt="current distribution along each element for all nine bands"></figure>
 <figure><img src="%CURRGEOM%" alt="current envelopes drawn on the antenna geometry, per band"></figure>
 <h3 class="srch">The loss ledger — where the decibels actually go</h3>
