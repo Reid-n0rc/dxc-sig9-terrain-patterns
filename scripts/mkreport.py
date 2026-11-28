@@ -70,10 +70,11 @@ for b in ["40","30","20","17","15","12","10","6"]:
 
 uplates=""
 for b in ["160","80","40","30","20","17","15","10"]:
-    uplates+="""<div class="figs">
+    uplates+="""<div class="figs" style="grid-template-columns:1fr 1fr 1fr">
     <figure><img src="%s" alt="upgrade %sm elevation cuts"></figure>
+    <figure><img src="%s" alt="upgrade %sm azimuth pattern at 10 deg"></figure>
     <figure><img src="%s" alt="upgrade %sm 3-D pattern"></figure>
-    </div>""" % (b64("figs/upel_%s.png"%b),b,b64("figs/up3d_%s.png"%b),b)
+    </div>""" % (b64("figs/upel_%s.png"%b),b,b64("figs/uaz_%s.png"%b),b,b64("figs/up3d_%s.png"%b),b)
 
 p3plates=""
 for b in ["80","40","30","20","17","15","12","10","6"]:
@@ -343,7 +344,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 
 
 <h2>Upgrade antenna patterns — cuts &amp; 3-D</h2>
-<p>The proposed flat-top system in the same two views as the main antenna: strapped T-mode on 160/80 m, doublet mode on 40–10 m (20 m is the dipole itself; 12 m and 6 m stay on the DX Commander). Same planes — EU (40°/220°) and JA (325°/145°) — same 3 dB rings, same −21 dBi floor, all terrain-refined (bluff arc and southern rise) and AGT-normalized. The T-mode hemispheres show the near-omni low-band rings; the doublet 3-Ds show the broadside EU/VK lobes sharpening with frequency and the endfire valley along the 126°/306° wire axis.</p>
+<p>The proposed flat-top system in the same two views as the main antenna: strapped T-mode on 160/80 m, doublet mode on 40–10 m (20 m is the dipole itself; 12 m and 6 m stay on the DX Commander). Each band shows the elevation cuts, the azimuth ring at 10° (with the as-built DXC vertical dashed for comparison), and the 3-D hemisphere. Same planes — EU (40°/220°) and JA (325°/145°) — same 3 dB rings, same −21 dBi floor, all terrain-refined (bluff arc and southern rise) and AGT-normalized. The T-mode hemispheres show the near-omni low-band rings; the doublet 3-Ds show the broadside EU/VK lobes sharpening with frequency and the endfire valley along the 126°/306° wire axis.</p>
 %UPLATES%
 
 <h2>Recommendations, in order of payoff</h2>
