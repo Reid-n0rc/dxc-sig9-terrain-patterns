@@ -104,8 +104,7 @@ STORY = """
 (with the 80 m inverted-L option) on a bluff-edge lot above Clear Creek: NEC-2 models of every band at the CW
 frequencies, 2 m LiDAR terrain folded into every pattern, Average-Gain-Test-normalized gains, current
 distributions, efficiency, and a tested path to a dramatically better station.
-<strong>The short version:</strong> the site is a gift — the back yard ends at an 8 m bluff facing Japan and Europe —
-and the antenna underuses it. The 80 m L contaminates most bands, the south-through-east arc is terrain-blocked,
+<strong>The short version:</strong> the site is a directional gift — an 8 m bluff spans the entire Japan-polar-Europe arc, the hard half of the world from Kansas, while the south-east quadrant pays for it with a 2–3° ridge — and the antenna underuses the good half. The 80 m L contaminates most bands, the south-through-east arc is terrain-blocked,
 and the biggest wins available are a flat-top in the two 60-ft trees (6–9 dB toward EU on 20–10 m,
 and the best 80/160 m antenna of the study when its ladder line is strapped as a T-vertical)
 plus returning the DXC to stock for Japan duty. <a href="upgrades.html">Start with the upgrade plan →</a></p>
