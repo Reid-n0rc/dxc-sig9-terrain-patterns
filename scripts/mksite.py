@@ -31,6 +31,7 @@ PAGEMAP = [
     ("SG-230 at the NW-corner", "upgrades"),
     ("Lowering the 20", "upgrades"),
     ("Ladder line", "upgrades"),
+    ("Upgrade antenna patterns", "upgrades"),
     ("Recommendations", "upgrades_top"),
     ("Files", "method"),
     ("Method", "method"),

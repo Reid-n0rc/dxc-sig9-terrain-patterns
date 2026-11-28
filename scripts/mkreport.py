@@ -59,6 +59,14 @@ for b in ["40","30","20","17","15","12","10","6"]:
 </section>""" % (b,F[b],c[0],c[1],c[2],v[1],v[2],b64("figs/sel_%s.png"%b),b,b64("figs/saz_%s.png"%b),b)
 
 
+
+uplates=""
+for b in ["160","80","40","30","20","17","15","10"]:
+    uplates+="""<div class="figs">
+    <figure><img src="%s" alt="upgrade %sm elevation cuts"></figure>
+    <figure><img src="%s" alt="upgrade %sm 3-D pattern"></figure>
+    </div>""" % (b64("figs/upel_%s.png"%b),b,b64("figs/up3d_%s.png"%b),b)
+
 p3plates=""
 for b in ["80","40","30","20","17","15","12","10","6"]:
     p3plates+="""<div class="figs">
@@ -320,6 +328,11 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 </table></div>
 <p class="note">Whichever you pick: flyback diode across the coil, 10 nF + ferrite bead on the control pair at the enclosure wall, contacts wired with short, well-spaced bus bar or 14 AWG solid, and the relay frame bonded to the single-point ground with the SG-230 stud and radial plate.</p>
 
+
+<h2>Upgrade antenna patterns — cuts &amp; 3-D</h2>
+<p>The proposed flat-top system in the same two views as the main antenna: strapped T-mode on 160/80 m, doublet mode on 40–10 m (20 m is the dipole itself; 12 m and 6 m stay on the DX Commander). Same planes — EU (40°/220°) and JA (325°/145°) — same 3 dB rings, same −21 dBi floor, all terrain-refined (bluff arc and southern rise) and AGT-normalized. The T-mode hemispheres show the near-omni low-band rings; the doublet 3-Ds show the broadside EU/VK lobes sharpening with frequency and the endfire valley along the 126°/306° wire axis.</p>
+%UPLATES%
+
 <h2>Recommendations, in order of payoff</h2>
 <ol class="rec">
 <li><b>Make the 80 m L switchable.</b> A small relay (or a manual knife switch / Anderson disconnect) at the driven plate that disconnects the L except when you're on 80 m is the single highest-value change \u2014 it buys back 30 m entirely and cleans up 10/15/6 m. Restore the 6.74 m element for 30 m duty (there's a spare plate hole).</li>
@@ -442,6 +455,7 @@ html = html.replace("%JAFIX%", b64("figs/ja_fix.png"))
 html = html.replace("%ROWS%", "".join(row(b) for b in ["80","40","30","20","17","15","12","10","6"]))
 html = html.replace("%PLATES%", plates)
 html = html.replace("%P3PLATES%", p3plates)
+html = html.replace("%UPLATES%", uplates)
 html = html.replace("%NOLROWS%", "".join(nolrow(b) for b in ["30","20","17","15","12","10","6"]))
 html = html.replace("%SRCBLOCKS%", SRC)
 open("report.html","w",encoding="utf-8").write(html)
