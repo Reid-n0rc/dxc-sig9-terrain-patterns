@@ -5,15 +5,15 @@ S=json.load(open("summary.json")); NOL=json.load(open("nol.json"))
 SM={r["band"]:r for r in S}
 F={"80":3.525,"40":7.025,"30":10.110,"20":14.025,"17":18.080,"15":21.025,"12":24.895,"10":28.025,"6":50.095}
 VERDICT={
- "80":("ok","Workable DX","~0 dBi @10° toward SA/VK, −1.5 EU; JA reads −3.9 where the leg null bites. The L itself peaks at 36° — fine for short skip."),
- "40":("good","Cleanest DX band","Pure quarter-wave behavior: +1.2 dBi @10\u00b0 toward EU with downslope credit, near-omni. This is the band the antenna is best at."),
- "30":("bad","NVIS, not DX","The L takes the 10.1 MHz current and fires it at the zenith (peak el 85°). −4.2 JA, −10 SA @10°; only the bluff props EU up to −0.6."),
- "20":("warn","Compromised","Peak pushed to el 46° by the L; −1…−4 dBi @10° on the DX bearings — ~3 dB behind a clean vertical everywhere that matters."),
- "17":("warn","Asymmetric","EU rides a lobe at +3.3 dBi @10°; JA sits in a −1.1 notch and SA/VK run −2…−4. Which side of the lobe you need decides the band."),
- "15":("good","Best all-round DX band","¾-wave on the 40 m element plus the bluff: +3.7 EU, +4.9 JA @10°, positive everywhere. The antenna’s honest workhorse."),
- "12":("bad","Worst band","The L (1.7 \u03bb) dominates: energy goes to 38\u00b0 in horizontal pol; \u22126\u2026\u22129 dBi at 10\u00b0 everywhere. CW DX on 12m is fighting the antenna."),
- "10":("ok","Lumpy but strong","EU +2.5, JA +4.6 @10° riding the bluff; nulls to −11 dBi still lurk between lobes toward the south half."),
- "6":("good","Spectacular toward JA","+8.4 dBi @10° toward JA, +4.6 EU — at 50 MHz the bluff behaves like a 1.3 λ tower."),
+ "80":("ok","Workable DX","−1.2 dBi @10° toward SA, −2.2 VK, −3.4 EU; JA reads −5.4 where the leg null bites. The L itself peaks at 36° — fine for short skip."),
+ "40":("good","Cleanest DX band","Quarter-wave behavior: −0.7 EU / −1.1 JA @10°, near-omni — as even as a compromise vertical gets over this soil."),
+ "30":("bad","NVIS, not DX","The L takes the 10.1 MHz current (52% of the current moment) and fires it at the zenith (peak el 85°). −5.7 JA, −12.5 SA @10°."),
+ "20":("warn","Compromised","Peak pushed to el 46° by the L; −2.4 EU / −3.3 JA / −6.5 SA @10° — roughly 2–3 dB behind a clean vertical everywhere that matters."),
+ "17":("warn","Asymmetric","EU rides a lobe at +1.5 dBi @10°; JA sits in a −2.2 notch, SA/VK run −5…−6. The L carries 64% of the current moment here."),
+ "15":("good","Best all-round DX band","¾-wave behavior plus the bluff: +1.4 EU, +2.7 JA @10°, nothing worse than −1.1 on the DX bearings."),
+ "12":("ok","Bluff-blessed lobes","The L (66% of current moment) makes a four-leaf pattern whose lobes land on the money paths: +2.2 EU, +2.9 JA @10° — but SA (−7.7) and the S/SW arc fall in the nulls."),
+ "10":("ok","Lumpy but strong","EU +0.3, JA +2.7 @10° riding the bluff; deep inter-lobe nulls remain toward the south half."),
+ "6":("good","Spectacular toward JA","+5.9 dBi @10° toward JA, +2.1 EU — at 50 MHz the bluff behaves like a 1.3 λ tower. VK pays the terrain tax (−4.7)."),
 }
 CHIP={"good":("#0f7a3d","#e4f3ea","\u25b2 good"),"ok":("#2a6fc4","#e8eff9","\u25cf ok"),
       "warn":("#9a6a00","#f7efdc","\u25c6 compromised"),"bad":("#b23030","#f9e7e7","\u25bc poor")}
@@ -22,7 +22,7 @@ def row(b):
     return ("<tr><td>%s m</td><td>%.3f</td><td>%.1f @ %d\u00b0</td><td>%+.1f</td><td>%+.1f</td><td>%+.1f</td><td>%+.1f</td>"
             "<td><span class='chip' style='--cfg:%s;--cbg:%s'>%s</span></td></tr>") % (
             b,F[b],r['pk'],r['pkel'],r['EU10'],r['JA10'],r['SA10'],r['VK10'],c[0],c[1],c[2])
-WITHL={"30":"\u22129.7 \u2026 \u22121.9 (peak at zenith)","20":"\u22124.1 \u2026 +0.4","17":"\u22124.2 \u2026 +2.6","15":"+0.9 \u2026 +1.9","12":"\u22128.7 \u2026 \u22126.2","10":"\u22123.9 \u2026 \u22120.7","6":"\u22122.4 \u2026 +2.2"}
+WITHL={"30": "-13.3 … -4.5 (peak at zenith)","20": "-6.5 … -2.0","17": "-7.3 … +0.0","15": "-1.6 … -0.8","12": "-12.3 … +1.6","10": "-13.7 … +2.1","6": "-5.5 … +1.8"}
 def nolrow(b):
     n=NOL.get(b)
     if not n: return ""
@@ -30,14 +30,14 @@ def nolrow(b):
         b, WITHL[b], n['g10min'], n['g10max'], n['peak'], n['pkel'])
 SS=json.load(open("stock_summary.json")); SSM={r["band"]:r for r in SS}
 SVERDICT={
- "40":("good","Clean omni","Quarter-wave behavior, ~+0.9 dBi @10° EU/JA."),
- "30":("good","Restored to a DX band","The stock 6.74 m element (pruned ~7.3 m for CW) is a textbook λ/4 vertical: +0.4 dBi @10°, omni. Night-and-day versus the NVIS pattern the 80 m L forces."),
- "20":("ok","Soft","−2.0 EU / −3.8 JA @10° — the 20 m element couples into the 17 m and 40 m wires even stock; usable, not sparkling."),
- "17":("warn","Still the quirky band","Even stock, coupling to the 40 m element (0.67 λ at 18 MHz) lumps the pattern: −6.6 dBi toward EU, −1 toward JA. A DXC family trait, not an 80 m L artifact."),
- "15":("good","Standout","+4.5 EU, +5.2 JA @10° with the bluff — the best DX numbers on the stock antenna."),
- "12":("bad","Weakest stock band","Pattern peaks at el 63°; −3…−6 dBi at 10° across EU/JA/SA. The 12 m resonance couples into the near-λ/2 20 m and near-λ 40 m elements. Known weak spot of the parallel-vertical design."),
- "10":("good","Fixed","+4.3 EU, +5.4 JA @10°, uniform lobes — the EU notch was entirely the 80 m L."),
- "6":("good","Best of all","+6.1 EU, +6.9 JA @10°."),
+ "40":("good","Clean omni","−1.0 EU / −0.5 JA @10°, even ring."),
+ "30":("good","Restored to a DX band","The stock element is a textbook λ/4 vertical: −1.5 EU / −0.9 JA @10°, omni — night-and-day versus the NVIS pattern the 80 m L forces."),
+ "20":("ok","Soft","−3.4 EU / −4.4 JA @10° — the 20 m element couples into the 17 m and 40 m wires even stock; usable, not sparkling."),
+ "17":("warn","Still the quirky band","−7.7 EU / −5.7 JA @10° — harmonic coupling into the 40 m element, a DXC family trait, not an 80 m L artifact."),
+ "15":("good","Standout","+2.0 EU, +2.9 JA @10° with the bluff — the best DX numbers on the stock antenna."),
+ "12":("bad","Weakest stock band","−13.5 EU / −2.1 JA @10°, peak at el 63° — the 12 m resonance couples into the near-λ/2 20 m and near-λ 40 m elements."),
+ "10":("good","Fixed","+1.8 EU / +3.2 JA @10°, uniform lobes — the EU notch was entirely the 80 m L."),
+ "6":("good","Best of all","+3.0 EU / +3.8 JA @10°."),
 }
 def srow(b):
     r=SSM[b]; c=CHIP[SVERDICT[b][0]]
@@ -169,7 +169,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <tr><th>Band</th><th>Freq MHz</th><th>Peak dBi @ el</th><th>EU (40\u00b0)</th><th>JA (325\u00b0)</th><th>SA (150\u00b0)</th><th>VK (250\u00b0)</th><th>Verdict</th></tr>
 %ROWS%
 </table></div>
-<p class="note">DX arrival angles on these paths concentrate between 1\u00b0 and 12\u00b0 (lower at solar maximum, on longer paths, and on higher bands). Gain at 5\u00b0 runs a further 3\u20137 dB below the 10\u00b0 column on every band \u2014 that differential is the ground-physics tax of Finding 3.</p>
+<p class="note">All values include the bluff refinement described above and Average-Gain-Test normalization (see the efficiency section). DX arrival angles on these paths concentrate between 1\u00b0 and 12\u00b0 (lower at solar maximum, on longer paths, and on higher bands). Gain at 5\u00b0 runs a further 3\u20137 dB below the 10\u00b0 column on every band \u2014 that differential is the ground-physics tax of Finding 3.</p>
 
 <h2>Patterns by band</h2>
 <p>Each plate: terrain-corrected elevation cuts along the four principal DX bearings (dashed = best-case flat-ground envelope), and the azimuth pattern at 10\u00b0 elevation. North-up compass polar; radial scale \u221220\u2026+12 dBi.</p>
@@ -192,11 +192,22 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <p><strong>Read:</strong> stock, this is a genuinely good DX vertical on 40/30/20/15/10/6 m — uniform rings near or above 0 dBi at 10°, with 15 m and 6 m outstanding. The two soft spots that remain, 17 m and 12 m, are inherent to the parallel-vertical design (harmonic coupling into the 40 m and 20 m elements), not the L. Comparing this table against the as-built one above is the clearest statement of what the 80 m L costs: it converts five of these bands into compromised ones and leaves only 40 m and 15 m intact.</p>
 %STOCKPLATES%
 
+
+<h2>Efficiency — and where the current actually flows</h2>
+<p>Every gain figure on this page is <strong>Average-Gain-Test normalized</strong>: each model was re-solved over lossless perfect ground, where a correct model must average exactly 0 dB over the hemisphere; the deviation (0.6–3.1 dB depending on band and model — a known NEC-2 artifact of junction-dense parallel feeds under-reporting input power) was subtracted from every pattern. With that done, the hemisphere-average over the real ground becomes a true <em>ground efficiency</em>: the fraction of transmitter power that reaches the sky instead of warming Johnson County.</p>
+<div class="twrap"><table>
+<tr><th>Band</th><th>As built</th><th>Stock</th></tr>
+<tr><td>80 m</td><td>49% (-3.1 dB)</td><td>—</td></tr><tr><td>40 m</td><td>35% (-4.6 dB)</td><td>35% (-4.6 dB)</td></tr><tr><td>30 m</td><td>59% (-2.3 dB)</td><td>31% (-5.1 dB)</td></tr><tr><td>20 m</td><td>42% (-3.8 dB)</td><td>35% (-4.6 dB)</td></tr><tr><td>17 m</td><td>61% (-2.1 dB)</td><td>52% (-2.8 dB)</td></tr><tr><td>15 m</td><td>32% (-5.0 dB)</td><td>41% (-3.8 dB)</td></tr><tr><td>12 m</td><td>62% (-2.1 dB)</td><td>44% (-3.5 dB)</td></tr><tr><td>10 m</td><td>67% (-1.8 dB)</td><td>36% (-4.5 dB)</td></tr><tr><td>6 m</td><td>46% (-3.4 dB)</td><td>45% (-3.5 dB)</td></tr>
+</table></div>
+<p class="note">These are far-field ground-absorption efficiencies for lossless wire over εr = 13, σ = 8 mS/m soil — 30–67%, i.e. 1.7–5 dB, exactly the range verticals over average land are known for. They exclude conductor loss (negligible), near-field radial loss (~0.5–1 dB with 64 radials, per the literature), and ATU/feed losses on the far-off-resonance bands (30/15/6 m as built: expect another 0.5–2 dB in the tuner). The SG-230 wires model at 59–77% on 80 m and ~49–54% on 160 m before tuner loss. Low efficiency on 15 m as-built (32%) vs stock (41%) is another fingerprint of the L stealing current.</p>
+<figure><img src="%CURRENTS%" alt="current distribution along each element for all nine bands"></figure>
+<p>The current plots say in one picture what the whole study keeps finding: on 80 m the L carries 98% of the current moment, as designed — but it never lets go. It holds 52% on 30 m (the NVIS pattern), 64% on 17 m, 66% on 12 m, and fat standing waves on 10 m and 6 m. Even 15 m turns out to ride the 17 m element (48%) nearly as much as the 40 m ¾-wave it nominally uses. A multi-element parallel vertical is always an ensemble radiator; the L is simply its loudest member on most bands.</p>
+
 <h2>The Japan problem</h2>
 <p>JA is the station's hardest mainstream DX target as built, and the model shows it is not bad luck. Three things stack up, and two of them are self-inflicted:</p>
 <div class="cards">
-<div class="card"><span class="no">JA — 1</span><br><b>The 80 m leg sits 16° off the Japan line</b><p>The horizontal leg runs on bearing 341° (to the NW lot corner); Kansas→JA is 322–330°. On bands where the L carries current it behaves as a 0.7–1.5 λ long-wire whose deepest nulls hug its own axis — JA sits near the edge of that null trough: shallower than a dead-center hit, but still 3–8 dB of deficit on 30/17/12 m at DX angles.</p></div>
-<div class="card"><span class="no">JA — 2</span><br><b>It's your longest path, so the window is lowest</b><p>KC→JA is ~10,000 km of multi-hop Pacific — arrival angles concentrate at 1–8°. At 5°, even the viable bands only manage −1.5 to −2.7 dBi, and the L-poisoned bands sit at −6 to −9 dBi: one to two S-units below a clean vertical, before anyone else calls in the pileup.</p></div>
+<div class="card"><span class="no">JA — 1</span><br><b>The 80 m leg sits 16° off the Japan line</b><p>The horizontal leg runs on bearing 341° (to the NW lot corner); Kansas→JA is 322–330°. On bands where the L carries current it behaves as a 0.7–1.5 λ long-wire whose deepest nulls hug its own axis. JA sits near the edge of that trough: 30 m −5.7, 20 m −3.3, 17 m −2.2 dBi @10° — while on 12/10 m the bluff hoists the L’s lobes into positive territory (+2.9/+2.7).</p></div>
+<div class="card"><span class="no">JA — 2</span><br><b>It's your longest path, so the window is lowest</b><p>KC→JA is ~10,000 km of multi-hop Pacific — arrival angles concentrate at 1–8°. At 5°, the best bands (15/12/10 m) manage 0 to −1.5 dBi and the rest sit at −4.5 to −10.7: one to two S-units of handicap before anyone else calls in the pileup.</p></div>
 <div class="card"><span class="no">JA — 3</span><br><b>The hill is actually on your side</b><p>Az 325° is your single best terrain sector: 0.37° horizon and a ~1.4° downslope assist. The JA deficit is entirely the antenna — which is good news, because antennas can be fixed and ridges can't.</p></div>
 </div>
 <div class="figs">
@@ -205,7 +216,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 </div>
 <p>Tested fixes — the same model re-run with the L disconnected (elements re-pruned) and with the leg re-aimed south into the terrain-dead sector (as-built lengths):</p>
 <figure><img src="%JAFIX%" alt="JA gain at 5 degrees for three configurations"></figure>
-<p><strong>Read:</strong> disconnecting the L is still the decisive JA fix where it matters most: +5.4 dB on 30 m, +3.8 dB on 10 m, +2.6 dB on 15 m at a 5° arrival angle — and it repairs 17 m’s EU side too. The exceptions prove the mechanism: on 12 m the stock config is actually <em>worse</em> toward JA (the 12 m element couples into the other verticals regardless), and re-aiming the leg south trades 30 m away for a 12 m gain. With the L switched out, your JA toolkit is 30 m gray-line CW, 15 m daytime, 10 m on openings — plus 6 m, already the strongest JA performer at +1.4 dBi @5°.</p>
+<p><strong>Read:</strong> with the bluff refinement and AGT normalization in, removing the L is no longer a uniform win toward Japan — it is a trade. 30 m gains a decisive +6.2 dB @5° (−10.3 → −4.1) and 10 m gains +2.7; 15 m is a wash; but 12 m and 17 m actually <em>lose</em> their bluff-hoisted L-lobes (12 m: −1.0 → −7.1). The clean resolution is the SG-230 plan below: stock DXC for the upper bands, the NW-corner wire for 80/160 — and accept that 12 m is quirky in every configuration this antenna offers.</p>
 
 
 <h2>The property — planning view</h2>
@@ -221,19 +232,19 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <p>The alternative plan: return the DXC to stock 10–40 m (restoring the clean 30/15/12/10/6 m patterns in the stock table above) and hand the low bands to an SG-230 autotuner at the <strong>NW lot corner</strong>, where a 60-ft tree stands right on the bluff rim. Available supports: <strong>T1</strong> — the 60-ft NW-corner tree (16 m usable); <strong>T2</strong> — a 40-ft tree due east up the hill (its top sits almost level with T1’s top, since the ground rises ~7 m); <strong>T3</strong> — a 60-ft front-yard tree (top ~273 m ASL, the highest point on the property). All wires fed against the SG-230’s own 8 × 10 m ground radials; terrain treatment identical to the main patterns.</p>
 <div class="twrap"><table>
 <tr><th>80 m @ 3.525</th><th>EU 10°</th><th>EU 5°</th><th>JA 10°</th><th>JA 5°</th><th>SA 10°</th><th>VK 10°</th></tr>
-<tr><td>DXC 80 m inverted-L (as built)</td><td>−1.5</td><td>−7.0</td><td>−3.9</td><td>−9.1</td><td>+0.9</td><td>−0.1</td></tr>
-<tr><td>SG-230 L — 16 m up T1 + 22 m @ az 30°</td><td>−2.6</td><td>−7.8</td><td><strong>−1.1</strong></td><td><strong>−6.9</strong></td><td>−1.4</td><td>−0.4</td></tr>
-<tr><td>T1 → T2 span (55 m total)</td><td>−1.9</td><td>−8.3</td><td>−6.0</td><td>−12.6</td><td>−4.7</td><td>−8.0</td></tr>
-<tr><td>T1 → T3 span (58 m total)</td><td>−0.6</td><td>−7.5</td><td>−9.4</td><td>−14.1</td><td>−7.6</td><td>−4.2</td></tr>
+<tr><td>DXC 80 m inverted-L (as built)</td><td>−3.4</td><td>−8.8</td><td>−5.4</td><td>−10.7</td><td>−1.2</td><td>−2.2</td></tr>
+<tr><td>SG-230 L — 16 m up T1 + 22 m @ az 30°</td><td>−4.0</td><td>−9.3</td><td><strong>−2.5</strong></td><td><strong>−8.3</strong></td><td>−2.8</td><td>−1.9</td></tr>
+<tr><td>T1 → T2 span (55 m total)</td><td>−3.3</td><td>−9.8</td><td>−7.4</td><td>−14.0</td><td>−6.2</td><td>−9.4</td></tr>
+<tr><td>T1 → T3 span (58 m total)</td><td>−2.1</td><td>−8.9</td><td>−10.7</td><td>−15.5</td><td>−9.1</td><td>−5.7</td></tr>
 </table></div>
-<p><strong>The NW tree changes the 80 m answer — but only with a short horizontal leg.</strong> Sixteen metres of vertical wire on the rim beats the DXC’s 4.7 m vertical section by <strong>+2.8 dB toward Japan</strong> at 10° while giving up ~1 dB toward EU. The seductive long spans to T2/T3 backfire on 80 m: their high 39–42 m horizontal sections take over the current (pattern peaks at el 83–87°) and their endfire nulls at az ~283/306° land inside the JA arc — 2–8 dB worse than the simple L everywhere that matters. Keep the 80 m leg short and pointed up the back tree line.</p>
+<p><strong>The NW tree changes the 80 m answer — but only with a short horizontal leg.</strong> Sixteen metres of vertical wire on the rim beats the DXC’s 4.7 m vertical section by <strong>+2.9 dB toward Japan</strong> at 10° (+2.4 dB at 5°) while giving up ~0.6 dB toward EU. The seductive long spans to T2/T3 backfire on 80 m: their high 39–42 m horizontal sections take over the current (pattern peaks at el 83–87°) and their endfire nulls at az ~283/306° land inside the JA arc — 2–8 dB worse than the simple L everywhere that matters. Keep the 80 m leg short and pointed up the back tree line.</p>
 <div class="twrap"><table>
 <tr><th>160 m @ 1.820 (new band)</th><th>EU 10°</th><th>JA 10°</th><th>SA 10°</th><th>VK 10°</th><th>feed R</th></tr>
-<tr><td>L, 16 m + 22 m (38 m total)</td><td>+0.9</td><td>+1.6</td><td>−0.4</td><td>+1.1</td><td>~8 Ω (lossy)</td></tr>
-<tr><td>T1 → T2 span (55 m)</td><td>−1.6</td><td>+0.3</td><td>−3.6</td><td>−0.4</td><td>~21 Ω</td></tr>
-<tr><td>T1 → T3 span (58 m)</td><td>−0.7</td><td>+0.4</td><td>−3.4</td><td>−0.5</td><td>~32 Ω</td></tr>
+<tr><td>L, 16 m + 22 m (38 m total)</td><td>−0.8</td><td>−0.2</td><td>−2.0</td><td>−0.5</td><td>~10 Ω (lossy)</td></tr>
+<tr><td>T1 → T2 span (55 m)</td><td>−3.3</td><td>−1.5</td><td>−5.2</td><td>−2.0</td><td>~21 Ω</td></tr>
+<tr><td>T1 → T3 span (58 m)</td><td>−2.4</td><td>−1.4</td><td>−5.0</td><td>−2.1</td><td>~32 Ω</td></tr>
 </table></div>
-<p><strong>160 m verdict: run the long span — with a relay or clip.</strong> The 38 m L shows prettier model dBi, but its ~8 Ω feed means the tuner and the small radial fan eat a large share of the power in real life; the 55–58 m spans put three to four times the resistance at the feed, so more of your watts actually leave. The practical build: the 80 m L as the primary wire, with a switched extension continuing from its far end across to T2’s top engaged only on 160. <strong>Overall verdict: the stock-return plan works.</strong> Stock Signature 9 for 40–6 m, SG-230 at the NW corner with the short L for 80 m (+2.8 dB JA over today) and the extension for 160 m — a new band the Signature 9 can’t offer, with no relay surgery on the DXC itself.</p>
+<p><strong>160 m verdict: the 38 m L wins on paper, the span wins in copper.</strong> The short wire shows the best model dBi (−0.2 JA @10°), but its ~10 Ω feed hands a large share of the power to the tuner and the small radial fan; the 55–58 m spans trade ~1.3 dB of pattern for three times the feed resistance, so more watts actually leave. The practical build stays: the 80 m L as the primary wire, a switched extension to T2’s top engaged on 160. <strong>Overall verdict: the stock-return plan works.</strong> Stock Signature 9 for 40–6 m, SG-230 at the NW corner with the L for 80 m (+2.9 dB JA over today) and the extension for 160 m — a band the Signature 9 can’t offer at all.</p>
 
 <h2>Recommendations, in order of payoff</h2>
 <ol class="rec">
@@ -307,6 +318,12 @@ ALSO PRODUCE:
   front span T1->T3 top (58 m). Same terrain treatment; compare to the DXC
   80 m L. Expected: the 38 m L wins 80 m (full spans go NVIS and null the JA
   arc); the longer spans win 160 m on feed-R/efficiency.
+- Average Gain Test: re-solve every deck over lossless perfect ground and
+  subtract 10*log10(hemisphere-average gain) from all patterns (NEC-2's
+  parallel-feed junctions under-report input power by 0.6-3.1 dB here);
+  report ground efficiency = avg gain over real ground / avg over PEC.
+- Current distribution plots per band (NEC segment currents, scaled by
+  wavelength, grouped per element, dominant element by current moment).
 - Plots: polar azimuth cuts at 10 deg elevation with 3 dB rings; elevation cuts
   at az 40/325/150/250 (EU/JA/SA/VK); horizon mask; LiDAR cross-sections,
   relief map, planning maps; one self-contained HTML report.
@@ -325,6 +342,7 @@ html = html.replace("%BLMAP%", b64("figs/bluff_map.png"))
 html = html.replace("%PLANAREA%", b64("figs/plan_area.png"))
 html = html.replace("%PLANPARCEL%", b64("figs/plan_parcel.png"))
 html = html.replace("%SITING%", b64("figs/siting.png"))
+html = html.replace("%CURRENTS%", b64("figs/currents.png"))
 html = html.replace("%STOCKROWS%", "".join(srow(b) for b in ["40","30","20","17","15","12","10","6"]))
 html = html.replace("%STOCKPLATES%", splates)
 html = html.replace("%JAELEV%", b64("figs/ja_elev.png"))
