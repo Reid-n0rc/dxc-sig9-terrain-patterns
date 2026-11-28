@@ -1,0 +1,108 @@
+"""Ladder-line doublet study: 10.3 m flat-top at 15 m (T1-T3 span, axis az 126).
+Differential mode (doublet) on 40/30/17/15/10 m; strapped T-mode (ladder line
+as 15 m vertical + flat-top hat) on 160/80 m. Full AGT + terrain + bluff pipeline."""
+import numpy as np, re, json, math
+from model2 import run, segs
+import mesa
+
+def parse_grid(txt):
+    g = np.full((90,72), -99.)
+    for mm in re.finditer(r"^\s+(\d+\.\d\d)\s+(\d+\.\d\d)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+", txt, re.M):
+        it = int(round(float(mm.group(1)))); ip = int(round(float(mm.group(2))/5))
+        if 0 <= it < 90 and 0 <= ip < 72: g[it,ip] = float(mm.group(5))
+    return g
+def getZ2(txt):
+    m = re.search(r"ANTENNA INPUT PARAMETERS.*?\n(?:.*\n){3}\s*\d+\s+\d+\s+(.*)", txt)
+    n = re.findall(r"-?\d\.\d+E[+-]\d+", m.group(1))
+    return float(n[4]), float(n[5])
+def avg_gain(g):
+    th = np.radians(np.arange(90)); G = 10**(g/10.0)
+    return float((G*np.sin(th)[:,None]).sum()*np.radians(1)*np.radians(5)/(4*np.pi))
+def to_pec(t): return re.sub(r"^GN .*$", "GN 1", t, flags=re.M)
+
+B = math.radians(126.4); ux, uy = math.sin(B), math.cos(B)
+H = 15.0; LD = 10.30
+
+def doublet_deck(f, mesa_=False):
+    h = LD/2; ns = segs(LD, f, per=21) | 1
+    L = ["CM doublet 10.3m @15m","CE",
+         "GW 1 %d %.4f %.4f %.4f %.4f %.4f %.4f 0.0008" % (ns,-h*ux,-h*uy,H,h*ux,h*uy,H),
+         "GE 1","EK 0","GN 0 0 0 0 13.0 0.008",
+         "EX 0 1 %d 0 1.0 0.0" % ((ns+1)//2),
+         "FR 0 1 0 0 %.4f 0" % f,"RP 0 90 72 1000 0.0 0.0 1.0 5.0","EN"]
+    t = "\n".join(L)+"\n"
+    return mesa.mesa_deck(t, f) if mesa_ else t
+
+def tmode_deck(f, mesa_=False):
+    h = LD/2
+    nv = segs(H, f); nh = segs(h, f)
+    L = ["CM T-mode: ladder as 15m vertical + 10.3m hat","CE",
+         "GW 1 1 0 0 0 0 0 0.35 0.005",
+         "GW 2 %d 0 0 0.35 0 0 %.2f 0.0012" % (nv, H),
+         "GW 3 %d 0 0 %.2f %.4f %.4f %.2f 0.0008" % (nh, H, h*ux, h*uy, H),
+         "GW 4 %d 0 0 %.2f %.4f %.4f %.2f 0.0008" % (nh, H, -h*ux, -h*uy, H),
+         "GE 1","EK 0","GN 0 8 0 0 13.0 0.008 10.0 0.0008",
+         "EX 0 1 1 0 1.0 0.0",
+         "FR 0 1 0 0 %.4f 0" % f,"RP 0 90 72 1000 0.0 0.0 1.0 5.0","EN"]
+    t = "\n".join(L)+"\n"
+    return mesa.mesa_deck(t, f) if mesa_ else t
+
+# terrain machinery
+T = np.load("terrain_profiles.npz")
+AZT,R,prof,hor,dhor,z0 = T["az"],T["r"],T["prof"],T["hor"],T["dhor"],float(T["z0"])
+msk = R<=500
+slope = np.degrees(np.arctan((prof[:,msk]-z0)@R[msk]/(R[msk]@R[msk])))
+shift = np.clip(-slope,0,3.0); els = np.arange(90)
+def tocomp(g):
+    o = np.full((90,72),-99.)
+    for it in range(90):
+        e = min(90-it,89)
+        for ip in range(72): o[e,(90-5*ip)%360//5] = g[it,ip]
+    return o
+def Jk(nu):
+    Lo = np.zeros_like(nu); mm = nu>-0.78
+    Lo[mm] = 6.9+20*np.log10(np.sqrt((nu[mm]-0.1)**2+1)+nu[mm]-0.1)
+    return np.clip(Lo,0,25)
+def wb(az):
+    a = az%360
+    if a>=280 or a<=30: return 1.0
+    if 260<=a<280: return (a-260)/20.0
+    if 30<a<=50: return (50-a)/20.0
+    return 0.0
+def pipeline(tag, deckfn, f):
+    lam = 299.792458/f
+    gs = {}
+    zres = None
+    for m_ in [False, True]:
+        dk = deckfn(f, m_)
+        txt = run(tag+("m" if m_ else "n"), dk)
+        if not m_: zres = getZ2(txt)
+        g = parse_grid(txt)
+        a = avg_gain(parse_grid(run("agtq", to_pec(dk))))
+        gs["m" if m_ else "n"] = g - 10*np.log10(a)
+    gn = tocomp(gs["n"]); gm = tocomp(gs["m"])
+    ref = np.empty((90,72))
+    for ia in range(72):
+        az = ia*5; k = int(np.argmin(np.abs(((AZT-az)+180)%360-180)))
+        nu = np.radians(hor[k]-els)*np.sqrt(2*dhor[k]/lam)
+        base = np.interp(np.clip(els+shift[k],0,89), els, gn[:,ia]) - Jk(nu)
+        mk = gm[:,ia] - Jk(nu); w = wb(az)
+        ref[:,ia] = w*mk + (1-w)*base
+    return ref, zres
+
+OUT = {}
+print("mode      band  Z at antenna feed     EU10  EU5   JA10  SA10  VK10 | peak@el")
+for b, f in [("40",7.025),("30",10.110),("17",18.080),("15",21.025),("10",28.025)]:
+    ref, z = pipeline("db"+b, doublet_deck, f)
+    OUT["db_"+b] = ref
+    pk = np.unravel_index(np.argmax(ref), ref.shape)
+    print("doublet   %4s  %8.1f%+9.1fj  %5.1f %5.1f %5.1f %5.1f %5.1f | %.1f@%d" % (
+        b, z[0], z[1], ref[10,8], ref[5,8], ref[10,65], ref[10,30], ref[10,50], ref[pk], pk[0]))
+for b, f in [("80",3.525),("160",1.820)]:
+    ref, z = pipeline("tm"+b, tmode_deck, f)
+    OUT["tm_"+b] = ref
+    pk = np.unravel_index(np.argmax(ref), ref.shape)
+    print("T-strap   %4s  %8.1f%+9.1fj  %5.1f %5.1f %5.1f %5.1f %5.1f | %.1f@%d" % (
+        b, z[0], z[1], ref[10,8], ref[5,8], ref[10,65], ref[10,30], ref[10,50], ref[pk], pk[0]))
+np.savez("doublet_refined.npz", **OUT)
+print("saved doublet_refined.npz")

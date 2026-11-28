@@ -335,15 +335,35 @@ details pre{margin:0;padding:10px 14px;border-top:1px solid var(--line);overflow
 </table></div>
 <p><strong>Nine to ten decibels toward Europe at DX angles</strong> — the single largest improvement available on this property for any band, because a high horizontal antenna escapes the vertical-polarization Brewster loss entirely and the 15 m height (0.70 λ) puts the first lobe right in the DX window. The trade: the dipole’s endfire nulls lie near az 126°/306°, so JA stays the vertical’s job (19° off the null axis, −4 dBi). Run both: dipole for EU/VK on 20 m, vertical for JA and the omni duties. The same span can later carry 17 m and 15 m fan elements off the same feed point — each would land similar low-angle gains broadside.</p>
 
+<h2>Ladder line to the dipole + SG-230: the doublet</h2>
+<p>Feeding the same 10.3 m flat-top with ladder line to the SG-230 turns one wire into the station’s most capable antenna. Two modes, both modeled through the full pipeline (AGT-normalized, terrain + bluff):</p>
+<div class="twrap"><table>
+<tr><th>Doublet mode (differential)</th><th>Z at the wire</th><th>EU 10°</th><th>EU 5°</th><th>JA 10°</th><th>SA 10°</th><th>VK 10°</th><th>main lobe</th></tr>
+<tr><td>20 m (same as the dipole above)</td><td>69 Ω</td><td>+6.4</td><td>+2.3</td><td>−4.0</td><td>−4.2</td><td>+2.8</td><td>13°</td></tr>
+<tr><td>40 m</td><td>17 − j1045</td><td>+0.7</td><td>−5.3</td><td>−6.5</td><td>−8.2</td><td>−3.0</td><td>28°</td></tr>
+<tr><td>30 m</td><td>29 − j487</td><td>+4.6</td><td>−0.2</td><td>−4.0</td><td>−5.2</td><td>+0.8</td><td>18°</td></tr>
+<tr><td>17 m</td><td>174 + j428</td><td>+7.1</td><td>+3.8</td><td>−5.6</td><td>−4.4</td><td>+3.6</td><td>15°</td></tr>
+<tr><td>15 m</td><td>307 + j850</td><td>+8.1</td><td>+5.7</td><td>−6.7</td><td>−4.5</td><td>+4.7</td><td>13°</td></tr>
+<tr><td>10 m</td><td>4.2 kΩ + j476</td><td>+7.8</td><td>+8.2</td><td>−16.8</td><td>−13.3</td><td>+3.6</td><td>7°</td></tr>
+</table></div>
+<p>Broadside (az 36°/216°) stays locked on Europe and the VK side as the lobes sharpen with frequency: <strong>+5 to +8 dBi toward EU at DX angles on every band from 30 m up</strong> — six to eleven dB past the vertical. The fixed trade is the endfire null axis (126°/306°): Japan belongs to the vertical on every doublet band.</p>
+<div class="twrap"><table>
+<tr><th>Strapped T-mode (ladder line as a 15 m vertical, flat-top as hat)</th><th>Z</th><th>EU 10°</th><th>JA 10°</th><th>SA 10°</th><th>VK 10°</th><th>peak</th></tr>
+<tr><td>80 m @ 3.525</td><td>27 + j60</td><td><strong>−0.0</strong></td><td><strong>+0.0</strong></td><td>−1.3</td><td>−0.5</td><td>1.3 dBi @ 19°</td></tr>
+<tr><td>160 m @ 1.820</td><td>4.8 − j294</td><td>+0.4</td><td>+0.6</td><td>−1.4</td><td>−0.0</td><td>2.1 dBi @ 22°</td></tr>
+</table></div>
+<p><strong>The strapped T is the best low-band antenna in this study.</strong> Fifteen metres of vertical ladder line under a 10.3 m capacity hat delivers ~0 dBi @10° in <em>every</em> direction on 80 m — 2.5 dB past the NW-corner wire toward JA and 5 dB past the DXC L, omnidirectionally — and the same on 160 m with a civilised 27 Ω feed on 80 (the 4.8 Ω on 160 still costs a few real-world dB in the tuner and ground). This supersedes the NW-corner tree-L as the low-band plan.</p>
+<p class="note">Practicalities: the SG-230 is an unbalanced tuner — doublet mode needs a 4:1 or 1:1 current balun between tuner and line (or strap-vs-differential selected by a small DPDT relay at the tuner: strapped = 80/160, through-balun = everything else). Drop the ladder line from mid-span (lands just north of the house — keep it a metre off the gutters), give the SG-230 its 8 × 10 m radials there, and pick a non-resonant line length (~12–14 m of 450 Ω window) so no band presents the tuner a voltage-node extreme; window line loses under 0.5 dB even at 20:1 SWR. The 40 m doublet (17 − j1045 at the wire) is the touchiest match; everything else is easy.</p>
+
 <h2>Recommendations, in order of payoff</h2>
 <ol class="rec">
 <li><b>Make the 80 m L switchable.</b> A small relay (or a manual knife switch / Anderson disconnect) at the driven plate that disconnects the L except when you're on 80 m is the single highest-value change — it buys back 30 m entirely and cleans up 10/15/6 m. Restore the 6.74 m element for 30 m duty (there's a spare plate hole).</li>
 <li><b>Point your effort north of east.</b> The site wants to work EU (35–45°), JA (320–330°), and polar paths. Your terrain actively helps there (−1.4° effective slope). Africa and South America face 2–3° of rock at 1–10° arrival; on those paths favor 40/80 m (diffraction loss is smallest at long wavelengths) and the higher-angle openings, or accept the handicap.</li>
 <li><b>Best CW DX bands as built: 40 m and 15 m.</b> 40 m is the antenna's cleanest band; 15 m rides the 40 m element as a ¾-wave and is your best high-band tool. Schedule serious DX hunting there first.</li>
 <li><b>Skip 12 m until the L is switchable</b> — as built it is the one band where the antenna genuinely fights you (−6…−9 dBi at DX angles, horizontally polarized skew).</li>
-<li><b>Hang the 20 m dipole in the T1→T3 span.</b> λ/2 at 15 m, broadside on Europe: +6.4 dBi @10° EU — roughly 9 dB over the vertical at DX angles, the biggest single improvement available on the lot (see the tree-dipole section).</li>
+<li><b>Hang the flat-top in the T1→T3 span and feed it with ladder line to the SG-230.</b> One wire: +6 to +8 dBi toward EU at DX angles on 20/17/15/10 m (and +4.6 on 30 m) in doublet mode, and the study’s best 80/160 m antenna with the conductors strapped as a 15 m T-vertical. The biggest improvement available on the lot (see the doublet section).</li>
 <li><b>Leave the base where it is.</b> The siting sweep says the current spot is within half a dB of the best legal point on the lot — the bluff rim through the back yard is already under the mast.</li>
-<li><b>Go stock + SG-230 L at the NW corner.</b> 16 m of vertical wire on the rim beats the DXC’s L by ~3 dB toward JA on 80 m; a switched extension to the east tree adds 160 m; returning the DXC to stock repairs 30/15/12/10/6 m without relay surgery. Keep the 80 m horizontal leg short — the full tree spans go NVIS and null the JA arc.</li>
+<li><b>Return the DXC to stock and keep it for Japan and omni duty.</b> The doublet’s null axis sits near JA on every differential band, so the vertical remains the JA antenna — and stock, it is clean on 40/30/20/15/10/6 m. (The NW-corner SG-230 tree-L remains a solid fallback for 80 m if the doublet build waits; the strapped T beats it once built.)</li>
 <li><b>Nothing to fix in the radial field.</b> 64 × 10 m is already past the point of diminishing returns; more copper won't change the far-field reflection zone that sets low-angle gain.</li>
 <li><b>Re-prune for the CW segments.</b> Model-converged element lengths (with L attached, bend at the 5 m spreader): 80 m L ≈ 21.0 m, 40 m ≈ 10.96 m, 20 m ≈ 5.25 m, 17 m ≈ 3.89 m, 12 m ≈ 2.78 m, 10 m ≈ 2.19 m. Treat these as directions of adjustment (longer than the SSB cut chart on 80/20), not gospel — verify with your analyzer.</li>
 </ol>
@@ -2405,7 +2425,9 @@ ALSO PRODUCE:
   report ground efficiency = avg gain over real ground / avg over PEC.
 - A 20 m half-wave dipole at 15 m in the T1->T3 tree span (axis az 126,
   broadside 36/216): main lobe 13 deg, ~+6 dBi at 10 deg toward EU - compare
-  against both vertical configs.
+  against both vertical configs. Then the same flat-top fed with ladder line
+  to the SG-230: differential doublet mode on 40/30/17/15/10 m, and strapped
+  T-mode (line as 15 m vertical + flat-top hat, 8x10 m radials) on 80/160 m.
 - Loss ledger: far-field ground absorption (from the efficiency table),
   tuner loss on ATU bands, radial near-field loss, and the 20 ft LMR-400
   feed line (matched + SWR-multiplied; it is negligible).
