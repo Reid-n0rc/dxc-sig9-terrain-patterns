@@ -241,7 +241,9 @@ details pre{margin:0;padding:10px 14px;border-top:1px solid var(--line);overflow
     }
     var data=[{type:'surface',x:X,y:Y,z:Z,surfacecolor:C,colorscale:'Viridis',cmin:FLOOR,cmax:12,
                colorbar:{title:{text:'dBi'},len:0.6,thickness:14},lighting:{ambient:0.9,diffuse:0.4,specular:0.1}},
-      {type:'scatter3d',mode:'text',x:[0,38],y:[38,0],z:[0,0],text:['N','E'],textfont:{size:16,color:'#52514e'},showlegend:false,hoverinfo:'skip'}];
+      {type:'scatter3d',mode:'lines',x:[0,36,null,0,0],y:[0,0,null,0,36],z:[0.2,0.2,null,0.2,0.2],line:{color:'#52514e',width:5},showlegend:false,hoverinfo:'skip'},
+      {type:'cone',x:[36,0],y:[0,36],z:[0.2,0.2],u:[5,0],v:[0,5],w:[0,0],anchor:'tip',showscale:false,colorscale:[[0,'#52514e'],[1,'#52514e']],sizemode:'absolute',sizeref:2.5,hoverinfo:'skip'},
+      {type:'scatter3d',mode:'text',x:[41,0],y:[0,41],z:[0.2,0.2],text:['E','N'],textfont:{size:17,color:'#1b1d22'},showlegend:false,hoverinfo:'skip'}];
     Plotly.react('expdiv',data,{margin:{l:0,r:0,t:10,b:0},paper_bgcolor:'rgba(0,0,0,0)',
       scene:{xaxis:{visible:false},yaxis:{visible:false},zaxis:{visible:false},
              aspectmode:'manual',aspectratio:{x:1,y:1,z:0.5},
