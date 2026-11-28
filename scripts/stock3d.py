@@ -40,11 +40,11 @@ for b in BANDS:
     fig=plt.figure(figsize=(7.4,5.8),facecolor=SUR)
     ax=fig.add_subplot(projection="3d",facecolor=SUR)
     norm=plt.Normalize(FLOOR,TOP)
-    ax.plot_surface(X,Y,Z,facecolors=cm.viridis(norm(np.clip(G,FLOOR,TOP))),rstride=2,cstride=1,linewidth=0,antialiased=True,shade=False)
+    ax.plot_surface(X,Y,Z,facecolors=cm.jet(norm(np.clip(G,FLOOR,TOP))),rstride=2,cstride=1,linewidth=0,antialiased=True,shade=False)
     rmax=TOP-FLOOR
     ax.quiver(0,0,0,0,rmax*1.15,0,color=INK2,lw=1.2,arrow_length_ratio=0.05); ax.text(0,rmax*1.25,0,"N",color=INK,fontsize=10)
     ax.quiver(0,0,0,rmax*1.15,0,0,color=INK2,lw=1.2,arrow_length_ratio=0.05); ax.text(rmax*1.25,0,0,"E",color=INK,fontsize=10)
-    m=cm.ScalarMappable(cmap="viridis",norm=norm); m.set_array([])
+    m=cm.ScalarMappable(cmap="jet",norm=norm); m.set_array([])
     cb=fig.colorbar(m,ax=ax,shrink=0.55,pad=0.02); cb.set_label("gain (dBi)",fontsize=8); cb.ax.tick_params(labelsize=7)
     ax.set_box_aspect((1,1,0.5)); ax.set_xlim(-rmax,rmax); ax.set_ylim(-rmax,rmax); ax.set_zlim(0,rmax)
     ax.axis("off"); ax.view_init(elev=24,azim=-135)
