@@ -1,0 +1,231 @@
+import base64, json, os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+def b64(p): return "data:image/png;base64,"+base64.b64encode(open(p,"rb").read()).decode()
+S=json.load(open("summary.json")); NOL=json.load(open("nol.json"))
+SM={r["band"]:r for r in S}
+F={"80":3.525,"40":7.025,"30":10.110,"20":14.025,"17":18.080,"15":21.025,"12":24.895,"10":28.025,"6":50.095}
+VERDICT={
+ "80":("ok","Workable DX","Vertical-pol dominant; ~0 dBi at 10\u00b0 all directions. The L's horizontal leg adds a strong 35\u00b0 lobe \u2014 good for short skip, harmless for DX."),
+ "40":("good","Cleanest DX band","Pure quarter-wave behavior: +1.2 dBi @10\u00b0 toward EU with downslope credit, near-omni. This is the band the antenna is best at."),
+ "30":("bad","NVIS, not DX","With the 80m L replacing the 30m element, 10.1 MHz current flows mostly in the L's horizontal leg: pattern peaks at the zenith (el 84\u00b0). \u22122\u2026\u221210 dBi at DX angles."),
+ "20":("warn","Compromised","The L still carries current at 14 MHz: peak pushed up to el 44\u00b0, \u22124 dBi @10\u00b0 toward SA. North-half at 10\u00b0 is usable but ~3 dB down from a clean vertical."),
+ "17":("warn","Asymmetric","7 dB azimuth spread at 10\u00b0; JA path sits in a \u22124 dB notch. Mixed polarization betrays L participation."),
+ "15":("good","Best upper-band performer","\u00be-wave on the 40m element: +1.3\u2026+1.9 dBi @10\u00b0, nearly omni. Your most honest high-band DX tool as built."),
+ "12":("bad","Worst band","The L (1.7 \u03bb) dominates: energy goes to 38\u00b0 in horizontal pol; \u22126\u2026\u22129 dBi at 10\u00b0 everywhere. CW DX on 12m is fighting the antenna."),
+ "10":("warn","Lumpy","+3.6 dBi best azimuth but deep notches \u2014 including one near az 40\u00b0 (Europe). Working EU on 10m depends on which lobe you're in."),
+ "6":("ok","Usable north-half","+2 dBi @10\u00b0 toward JA/EU quadrants; south-half pays the terrain penalty."),
+}
+CHIP={"good":("#0f7a3d","#e4f3ea","\u25b2 good"),"ok":("#2a6fc4","#e8eff9","\u25cf ok"),
+      "warn":("#9a6a00","#f7efdc","\u25c6 compromised"),"bad":("#b23030","#f9e7e7","\u25bc poor")}
+def row(b):
+    r=SM[b]; c=CHIP[VERDICT[b][0]]
+    return ("<tr><td>%s m</td><td>%.3f</td><td>%.1f @ %d\u00b0</td><td>%+.1f</td><td>%+.1f</td><td>%+.1f</td><td>%+.1f</td>"
+            "<td><span class='chip' style='--cfg:%s;--cbg:%s'>%s</span></td></tr>") % (
+            b,F[b],r['pk'],r['pkel'],r['EU10'],r['JA10'],r['SA10'],r['VK10'],c[0],c[1],c[2])
+WITHL={"30":"\u22129.7 \u2026 \u22121.9 (peak at zenith)","20":"\u22124.1 \u2026 +0.4","17":"\u22124.2 \u2026 +2.6","15":"+0.9 \u2026 +1.9","12":"\u22128.7 \u2026 \u22126.2","10":"\u22123.9 \u2026 \u22120.7","6":"\u22122.4 \u2026 +2.2"}
+def nolrow(b):
+    n=NOL.get(b)
+    if not n: return ""
+    return "<tr><td>%s m</td><td>%s</td><td>%+.1f \u2026 %+.1f</td><td>peak %.1f dBi @ el %d\u00b0</td></tr>" % (
+        b, WITHL[b], n['g10min'], n['g10max'], n['peak'], n['pkel'])
+SS=json.load(open("stock_summary.json")); SSM={r["band"]:r for r in SS}
+SVERDICT={
+ "40":("good","Clean omni","Quarter-wave behavior, ~+0.9 dBi @10° EU/JA."),
+ "30":("good","Restored to a DX band","The stock 6.74 m element (pruned ~7.3 m for CW) is a textbook λ/4 vertical: +0.4 dBi @10°, omni. Night-and-day versus the NVIS pattern the 80 m L forces."),
+ "20":("ok","Solid","Near-omni, ~0 dBi @10° north-half; −2 toward the terrain-blocked SA sector."),
+ "17":("warn","Still the quirky band","Even stock, coupling to the 40 m element (0.67 λ at 18 MHz) lumps the pattern: −6.6 dBi toward EU, −1 toward JA. A DXC family trait, not an 80 m L artifact."),
+ "15":("good","Standout","¾-wave on the 40 m element: +3.4…+3.8 dBi @10° in every direction — the best DX numbers on the antenna."),
+ "12":("bad","Weakest stock band","Pattern peaks at el 63°; −3…−6 dBi at 10° across EU/JA/SA. The 12 m resonance couples into the near-λ/2 20 m and near-λ 40 m elements. Known weak spot of the parallel-vertical design."),
+ "10":("good","Fixed","+3.1 dBi @10°, uniform ring — the EU notch was entirely the 80 m L."),
+ "6":("good","Best of all","+5.1 dBi @10° toward EU, +4.3 JA."),
+}
+def srow(b):
+    r=SSM[b]; c=CHIP[SVERDICT[b][0]]
+    return ("<tr><td>%s m</td><td>%.3f</td><td>%.1f @ %d°</td><td>%+.1f</td><td>%+.1f</td><td>%+.1f</td><td>%+.1f</td>"
+            "<td><span class='chip' style='--cfg:%s;--cbg:%s'>%s</span></td></tr>") % (
+            b,F[b],r['pk'],r['pkel'],r['EU10'],r['JA10'],r['SA10'],r['VK10'],c[0],c[1],c[2])
+splates=""
+for b in ["40","30","20","17","15","12","10","6"]:
+    v=SVERDICT[b]; c=CHIP[v[0]]
+    splates+="""
+<section class="plate">
+  <div class="phead"><h3>%s m <span class="freq">%.3f MHz CW · stock</span></h3>
+  <span class="chip" style="--cfg:%s;--cbg:%s">%s</span></div>
+  <p class="pnote"><strong>%s.</strong> %s</p>
+  <div class="figs">
+    <figure><img src="%s" alt="stock %sm elevation pattern"></figure>
+    <figure><img src="%s" alt="stock %sm azimuth pattern at 10 degrees"></figure>
+  </div>
+</section>""" % (b,F[b],c[0],c[1],c[2],v[1],v[2],b64("figs/sel_%s.png"%b),b,b64("figs/saz_%s.png"%b),b)
+
+plates=""
+for b in ["80","40","30","20","17","15","12","10","6"]:
+    v=VERDICT[b]; c=CHIP[v[0]]
+    plates+="""
+<section class="plate">
+  <div class="phead"><h3>%s m <span class="freq">%.3f MHz CW</span></h3>
+  <span class="chip" style="--cfg:%s;--cbg:%s">%s</span></div>
+  <p class="pnote"><strong>%s.</strong> %s</p>
+  <div class="figs">
+    <figure><img src="%s" alt="%sm elevation pattern"></figure>
+    <figure><img src="%s" alt="%sm azimuth pattern at 10 degrees"></figure>
+  </div>
+</section>""" % (b,F[b],c[0],c[1],c[2],v[1],v[2],b64("figs/el_%s.png"%b),b,b64("figs/az_%s.png"%b),b)
+
+def _esc(p):
+    return H.escape(open(p, encoding="utf-8", errors="replace").read())
+def _srcgroup(title, folder, exts):
+    out = ["<h3 class=\'srch\'>%s</h3>" % title]
+    for f in sorted(os.listdir(folder)):
+        if f.endswith(exts):
+            out.append("<details><summary>%s</summary><pre>%s</pre></details>" % (f, _esc(folder + "/" + f)))
+    return "\n".join(out)
+import html as H
+SRC  = _srcgroup("NEC-2 input decks (23)", "bundle/nec", (".inp",))
+SRC += _srcgroup("Python pipeline (18 scripts)", "bundle/scripts", (".py",))
+SRC += _srcgroup("Tuned lengths, band summaries, horizon mask", "bundle/data", (".json", "horizon_profiles.csv"))
+
+CSS = """
+:root{--paper:#f8f7f4;--ink:#191b1f;--muted:#565a63;--accent:#2a6fc4;--card:#fcfcfb;--line:#e3e1da;--codebg:#efede7;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#15171b;--ink:#ecebe6;--muted:#a3a7b0;--accent:#5a9ae0;--line:#2b2e35;--codebg:#1e2126;}}
+:root[data-theme="dark"]{--paper:#15171b;--ink:#ecebe6;--muted:#a3a7b0;--accent:#5a9ae0;--line:#2b2e35;--codebg:#1e2126;}
+body{background:var(--paper);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;margin:0;padding:0 20px 80px;}
+main{max-width:880px;margin:0 auto;}
+h1,h2,h3{font-family:"Saira SemiCondensed","Arial Narrow",sans-serif;line-height:1.15;text-wrap:balance;}
+h1{font-size:2.6rem;font-weight:700;margin:48px 0 4px;}
+h2{font-size:1.5rem;font-weight:600;margin:56px 0 12px;border-bottom:2px solid var(--line);padding-bottom:6px;}
+h3{font-size:1.25rem;font-weight:600;margin:0;}
+.repo{display:flex;gap:18px;margin:0 0 30px;font-family:"JetBrains Mono",monospace;font-size:.8rem;}
+.repo a{text-decoration:none;}
+.kicker{font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-top:40px;}
+.byline{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--muted);margin:6px 0 28px;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:22px 0;}
+.card{background:var(--codebg);border:1px solid var(--line);border-radius:6px;padding:14px 16px;}
+.card b{font-family:"Saira SemiCondensed",sans-serif;font-size:1.02rem;}
+.card p{margin:6px 0 0;font-size:.92rem;color:var(--muted);}
+.card .no{font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:.72rem;letter-spacing:.1em;}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;}
+figure img{max-width:100%;display:block;border-radius:3px;}
+.figs{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:start;}
+@media(max-width:720px){.figs{grid-template-columns:1fr;}}
+.plate{margin:30px 0;}
+.phead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+.freq{font-family:"JetBrains Mono",monospace;font-size:.8rem;color:var(--muted);font-weight:400;}
+.pnote{margin:6px 0 12px;font-size:.95rem;max-width:72ch;}
+.chip{font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.06em;padding:3px 9px;border-radius:999px;color:var(--cfg);background:var(--cbg);white-space:nowrap;}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums;}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);}
+th:first-child,td:first-child{text-align:left;}
+th{font-family:"Saira SemiCondensed",sans-serif;font-weight:600;font-size:.82rem;}
+.twrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;}
+:root:not([data-theme="light"]) .twrap{background:transparent;}
+code{font-family:"JetBrains Mono",monospace;font-size:.84em;background:var(--codebg);padding:1px 5px;border-radius:3px;}
+p{max-width:72ch;}
+ol.rec{padding-left:1.2em;max-width:72ch;}
+ol.rec li{margin:14px 0;}
+ol.rec b{font-family:"Saira SemiCondensed",sans-serif;}
+.note{font-size:.85rem;color:var(--muted);border-left:3px solid var(--accent);padding:2px 0 2px 14px;max-width:70ch;}
+a{color:var(--accent);}
+details{border:1px solid var(--line);border-radius:5px;margin:6px 0;background:var(--codebg);}
+summary{cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:.8rem;padding:7px 12px;color:var(--accent);}
+details pre{margin:0;padding:10px 14px;border-top:1px solid var(--line);overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:.72rem;line-height:1.45;max-height:420px;overflow-y:auto;}
+.srch{margin-top:26px;font-size:1.05rem;}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+"""
+
+html = ("""<title>Signature 9 Terrain Patterns</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>""" + CSS + """</style>
+<main>
+<div class="kicker">Antenna \u00b7 Terrain \u00b7 Propagation study</div>
+<h1>Signature 9 Terrain Patterns</h1>
+<div class="byline">KC0ID \u00b7 39.013654 \u221294.840761 \u00b7 253 m ASL \u00b7 DX Commander Signature 9 + 80 m inverted-L (leg \u2192 323\u00b0) \u00b7 64 \u00d7 10 m radials \u00b7 NEC-2 + LiDAR + USGS 1\u2033 DEM \u00b7 2026-11-27</div>
+
+<div class="repo"><a href="https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns" target="_blank">◆ Source &amp; data on GitHub</a><a href="https://reid-n0rc.github.io/dxc-sig9-terrain-patterns/" target="_blank">◆ Live page</a></div>
+<h2>Why DX is hard from this QTH</h2>
+<div class="cards">
+<div class="card"><span class="no">FINDING 1 \u2014 TERRAIN</span><br><b>You live on a north-facing slope</b><p>Horizon is a clean 0.4\u20130.65\u00b0 toward Europe and Japan with a ~1.4\u00b0 downslope bonus \u2014 but a ridge 1.1 km south and a close-in rise ~100 m east lift the horizon to 1.9\u20133.15\u00b0 across the entire east-through-southwest arc. Africa, South America, the Caribbean and VK/ZL arrive at exactly the 1\u201310\u00b0 angles that arc blocks.</p></div>
+<div class="card"><span class="no">FINDING 2 \u2014 THE 80 m L</span><br><b>The inverted-L contaminates the upper bands</b><p>The 19.5 m wire stays electrically connected on every band. Its 14.8 m horizontal leg at 5 m height soaks up current on 30/20/17/12/10 m, throwing power nearly straight up (30 m peaks at the zenith) and carving 7\u201315 dB azimuth notches \u2014 one of them toward Europe on 10 m.</p></div>
+<div class="card"><span class="no">FINDING 3 \u2014 GROUND PHYSICS</span><br><b>Average soil caps low-angle gain</b><p>Below ~6\u00b0 elevation, a ground-mounted vertical's gain is set by Fresnel reflection in the far field \u2014 terrain your 64 radials can't reach. Over NE Kansas soil (\u03b5r\u224813, \u03c3\u22488 mS/m) that costs ~4\u20136 dB at 5\u00b0 versus salt water. The radial field is excellent; the dirt beyond it is just dirt.</p></div>
+</div>
+<p><strong>Net effect:</strong> the station is genuinely competitive toward EU and JA on 40 m and 15 m (and 80 m at its best angles), while 30 m and 12 m are structurally poor for DX as built, and anything south of east \u2014 Africa, South America, Caribbean, long-path VK \u2014 pays a 3\u201310 dB terrain-plus-pattern tax at DX arrival angles. If your DX attempts have skewed toward AF/SA/Carib or relied on 30/20/12 m, this is why they felt deaf.</p>
+
+<h2>Terrain horizon</h2>
+<figure><img src="%HORIZON%" alt="horizon angle vs azimuth"></figure>
+<p class="note">Profiles from your LiDAR tiles (2 m bare-earth grid within ~1 km N/NE) merged with USGS 1-arc-second DEM to 10 km, 4/3-earth refraction applied. The two 2018 Statewide LAZ files in Downloads were 0-byte (failed downloads) \u2014 they would only refine detail under 1 km south/west; the USGS DEM already covers that area at 30 m resolution.</p>
+
+<h2>Band summary \u2014 terrain-corrected gain at 10\u00b0 elevation (dBi)</h2>
+<div class="twrap"><table>
+<tr><th>Band</th><th>Freq MHz</th><th>Peak dBi @ el</th><th>EU (40\u00b0)</th><th>JA (325\u00b0)</th><th>SA (150\u00b0)</th><th>VK (250\u00b0)</th><th>Verdict</th></tr>
+%ROWS%
+</table></div>
+<p class="note">DX arrival angles on these paths concentrate between 1\u00b0 and 12\u00b0 (lower at solar maximum, on longer paths, and on higher bands). Gain at 5\u00b0 runs a further 3\u20137 dB below the 10\u00b0 column on every band \u2014 that differential is the ground-physics tax of Finding 3.</p>
+
+<h2>Patterns by band</h2>
+<p>Each plate: terrain-corrected elevation cuts along the four principal DX bearings (dashed = best-case flat-ground envelope), and the azimuth pattern at 10\u00b0 elevation. North-up compass polar; radial scale \u221220\u2026+12 dBi.</p>
+%PLATES%
+
+<h2>The 80 m L experiment \u2014 what disconnecting it buys you</h2>
+<p>Same antenna re-modeled with the stock 30 m element restored and the L removed, every element re-pruned to CW resonance (flat-ground, 10\u00b0 elevation):</p>
+<div class="twrap"><table>
+<tr><th>Band</th><th>With L \u2014 g@10\u00b0 range (dBi)</th><th>Without L \u2014 g@10\u00b0 range</th><th>Without L \u2014 pattern peak</th></tr>
+%NOLROWS%
+</table></div>
+<p><strong>Read:</strong> 30 m transforms from an NVIS cloud-warmer into a clean omni DX vertical; 10 m gains a uniform +2 dBi ring instead of \u00b15 dB lumps; 15 m and 6 m each pick up ~2 dB. 12 m and 17 m keep some inherent multi-element quirkiness, but lose their worst notches.</p>
+
+<h2>Stock 10–40 m configuration</h2>
+<p>The same antenna with the 80 m inverted-L removed and the factory 30 m element restored — the Signature 9 as it ships. Elements re-pruned to CW resonance in the model (40 m → 11.18 m, 30 m → 7.32 m, 20 m → 5.38 m, 17 m → 4.22 m, 12 m → 3.11 m, 10 m → 2.58 m). All patterns terrain-corrected over the same LiDAR + DEM profiles.</p>
+<div class="twrap"><table>
+<tr><th>Band</th><th>Freq MHz</th><th>Peak dBi @ el</th><th>EU (40°)</th><th>JA (325°)</th><th>SA (150°)</th><th>VK (250°)</th><th>Verdict</th></tr>
+%STOCKROWS%
+</table></div>
+<p><strong>Read:</strong> stock, this is a genuinely good DX vertical on 40/30/20/15/10/6 m — uniform rings near or above 0 dBi at 10°, with 15 m and 6 m outstanding. The two soft spots that remain, 17 m and 12 m, are inherent to the parallel-vertical design (harmonic coupling into the 40 m and 20 m elements), not the L. Comparing this table against the as-built one above is the clearest statement of what the 80 m L costs: it converts five of these bands into compromised ones and leaves only 40 m and 15 m intact.</p>
+%STOCKPLATES%
+
+<h2>The Japan problem</h2>
+<p>JA is the station's hardest mainstream DX target as built, and the model shows it is not bad luck. Three things stack up, and two of them are self-inflicted:</p>
+<div class="cards">
+<div class="card"><span class="no">JA — 1</span><br><b>The 80 m leg points straight at Japan</b><p>The horizontal leg runs on bearing 323°; the Kansas→JA great-circle bearing is 322–330°. On every band where the L carries current, the leg behaves as a 0.7–1.5 λ long-wire — and a long-wire's deepest nulls sit on its own axis. The antenna aims its blind spot at JA on 30/17/12/10 m: H-pol toward az 325° is −16 to −20 dB down from the lobes.</p></div>
+<div class="card"><span class="no">JA — 2</span><br><b>It's your longest path, so the window is lowest</b><p>KC→JA is ~10,000 km of multi-hop Pacific — arrival angles concentrate at 1–8°. At 5°, even the viable bands only manage −1.5 to −2.7 dBi, and the L-poisoned bands sit at −6 to −9 dBi: one to two S-units below a clean vertical, before anyone else calls in the pileup.</p></div>
+<div class="card"><span class="no">JA — 3</span><br><b>The hill is actually on your side</b><p>Az 325° is your single best terrain sector: 0.37° horizon and a ~1.4° downslope assist. The JA deficit is entirely the antenna — which is good news, because antennas can be fixed and ridges can't.</p></div>
+</div>
+<div class="figs">
+<figure><img src="%JAELEV%" alt="gain toward JA vs arrival angle, all bands"></figure>
+<figure><img src="%JAHPOL%" alt="H-pol azimuth patterns showing leg nulls aligned with JA"></figure>
+</div>
+<p>Tested fixes — the same model re-run with the L disconnected (elements re-pruned) and with the leg re-aimed south into the terrain-dead sector (as-built lengths):</p>
+<figure><img src="%JAFIX%" alt="JA gain at 5 degrees for three configurations"></figure>
+<p><strong>Read:</strong> disconnecting the L is the decisive JA fix: +5 dB on 30 m, +7 dB on 12 m, +3.7 dB on 10 m at a 5° arrival angle, and it also repairs the EU side. Re-aiming the leg south helps 10/12 m somewhat but makes 30 m <em>worse</em> — rotating the null axis just moves the problem. With the L switched out, your JA toolkit becomes 30 m gray-line CW (its −2.6 dBi @5° is then your low-band best), 15 m on daytime high-solar paths, and 10 m when the band opens — plus 6 m, which is already the strongest JA performer at +1.3 dBi @5°.</p>
+
+<h2>Recommendations, in order of payoff</h2>
+<ol class="rec">
+<li><b>Make the 80 m L switchable.</b> A small relay (or a manual knife switch / Anderson disconnect) at the driven plate that disconnects the L except when you're on 80 m is the single highest-value change \u2014 it buys back 30 m entirely and cleans up 10/15/6 m. Restore the 6.74 m element for 30 m duty (there's a spare plate hole).</li>
+<li><b>Point your effort north of east.</b> The site wants to work EU (35\u201345\u00b0), JA (320\u2013330\u00b0), and polar paths. Your terrain actively helps there (\u22121.4\u00b0 effective slope). Africa and South America face 2\u20133\u00b0 of rock at 1\u201310\u00b0 arrival; on those paths favor 40/80 m (diffraction loss is smallest at long wavelengths) and the higher-angle openings, or accept the handicap.</li>
+<li><b>Best CW DX bands as built: 40 m and 15 m.</b> 40 m is the antenna's cleanest band; 15 m rides the 40 m element as a \u00be-wave and is your best high-band tool. Schedule serious DX hunting there first.</li>
+<li><b>Skip 12 m until the L is switchable</b> \u2014 as built it is the one band where the antenna genuinely fights you (\u22126\u2026\u22129 dBi at DX angles, horizontally polarized skew).</li>
+<li><b>Nothing to fix in the radial field.</b> 64 \u00d7 10 m is already past the point of diminishing returns; more copper won't change the far-field reflection zone that sets low-angle gain.</li>
+<li><b>Re-prune for the CW segments.</b> Model-converged element lengths (with L attached, bend at the 5 m spreader): 80 m L \u2248 21.0 m, 40 m \u2248 10.96 m, 20 m \u2248 5.25 m, 17 m \u2248 3.89 m, 12 m \u2248 2.78 m, 10 m \u2248 2.19 m. Treat these as directions of adjustment (longer than the SSB cut chart on 80/20), not gospel \u2014 verify with your analyzer.</li>
+</ol>
+
+<h2>Method &amp; limitations</h2>
+<p class="note">Model: all elements fed in parallel at a common plate (as the real antenna is), spreader fan-out geometry (r = 0.08 m plate \u2192 0.30 m @ 2.5 m \u2192 0.35 m @ 5 m), 80 m inverted-L bent at the 5 m spreader with its 14.8 m horizontal leg on bearing 323\u00b0. NEC-2 (<code>nec2dxs5k0</code>, 4nec2 distribution), finite ground \u03b5r = 13, \u03c3 = 8 mS/m with a 64-radial 10 m screen approximation. Elements pruned to series resonance sequentially (80 m first), mimicking a real build. Terrain: LiDAR bare-earth DEM + USGS 1\u2033 merged profiles, 72 azimuths \u00d7 10 km; corrections = downslope tilt credit (\u22643\u00b0, downhill only) + ITU-R P.526 single knife-edge diffraction at each azimuth's horizon, frequency-dependent (capped 25 dB). Caveats: model feed-R reads low because the screen approximation keeps ground loss out of the feed (patterns unaffected \u2014 with a single feed point, matching never changes pattern shape); exact current split between the L and short elements on 17/12/10 m is sensitive to centimeter-level pruning, so treat those azimuth lumps as representative, not exact; bare-earth terrain ignores houses and trees; model files and scripts in <code>Documents\\DXC-Sig9-model</code>, NEC decks openable in 4nec2 (<code>C:\\4nec2\\out\\dxc*.inp</code>).</p>
+<h2>Files &amp; reproducibility</h2>
+<p>Every input used to generate these results is embedded below — click a filename to expand, copy out what you need. NEC decks: <code>dxc*</code> = as built (80 m L on 323°), <code>stock_*</code> = factory 10–40 m config, <code>legsouth_*</code> = the tested L-rotation variant; all open directly in 4nec2. The bulk outputs — full 1°×5° gain grids (flat and terrain-corrected, CSV + NumPy), 72-azimuth terrain profiles, and the 2 m LiDAR DEM — are too large to embed and live in <code>Documents\\DXC-Sig9-model</code> alongside copies of everything shown here.</p>
+%SRCBLOCKS%
+<p class="note">To reproduce: run the decks through <code>nec2dxs5k0.exe</code> (4nec2's <code>exe</code> folder — feed it a two-line file naming input and output paths on stdin), or rerun the pipeline: <code>build_dem.py → profiles.py → tune2.py → parse2.py → analyze.py</code>. Python 3.13 with numpy, matplotlib, laspy[lazrs], rasterio, pyproj. The engine runs from <code>C:\\4nec2\\exe</code> with decks in <code>C:\\4nec2\\out</code>.</p>
+
+<p class="note">Sources: DX Commander Unified User Guide (element cut chart, 80 m L at the 5 m spreader) via <a href="https://static.dxengineering.com/global/images/instructions/dxc-signature-9.pdf">DX Engineering</a> \u00b7 <a href="https://dxcommander.com/wp-content/uploads/2023-Unified-DX-COMMANDER-User-Guide123.pdf">dxcommander.com</a> \u00b7 USGS 3DEP LiDAR &amp; 1\u2033 DEM (n40w095).</p>
+</main>
+""")
+html = html.replace("%HORIZON%", b64("figs/horizon.png"))
+html = html.replace("%STOCKROWS%", "".join(srow(b) for b in ["40","30","20","17","15","12","10","6"]))
+html = html.replace("%STOCKPLATES%", splates)
+html = html.replace("%JAELEV%", b64("figs/ja_elev.png"))
+html = html.replace("%JAHPOL%", b64("figs/ja_hpol.png"))
+html = html.replace("%JAFIX%", b64("figs/ja_fix.png"))
+html = html.replace("%ROWS%", "".join(row(b) for b in ["80","40","30","20","17","15","12","10","6"]))
+html = html.replace("%PLATES%", plates)
+html = html.replace("%NOLROWS%", "".join(nolrow(b) for b in ["30","20","17","15","12","10","6"]))
+html = html.replace("%SRCBLOCKS%", SRC)
+open("report.html","w",encoding="utf-8").write(html)
+print("report.html", os.path.getsize("report.html")//1024, "KB")
