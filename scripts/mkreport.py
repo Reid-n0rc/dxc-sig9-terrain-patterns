@@ -58,6 +58,14 @@ for b in ["40","30","20","17","15","12","10","6"]:
   </div>
 </section>""" % (b,F[b],c[0],c[1],c[2],v[1],v[2],b64("figs/sel_%s.png"%b),b,b64("figs/saz_%s.png"%b),b)
 
+
+p3plates=""
+for b in ["80","40","30","20","17","15","12","10","6"]:
+    p3plates+="""<div class="figs">
+    <figure><img src="%s" alt="%sm polar elevation cuts"></figure>
+    <figure><img src="%s" alt="%sm 3-D pattern"></figure>
+    </div>""" % (b64("figs/pel_%s.png"%b),b,b64("figs/p3d_%s.png"%b),b)
+
 plates=""
 for b in ["80","40","30","20","17","15","12","10","6"]:
     v=VERDICT[b]; c=CHIP[v[0]]
@@ -182,6 +190,11 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 %NOLROWS%
 </table></div>
 <p><strong>Read:</strong> 30 m transforms from an NVIS cloud-warmer into a clean omni DX vertical; 10 m gains a uniform +2 dBi ring instead of \u00b15 dB lumps; 15 m and 6 m each pick up ~2 dB. 12 m and 17 m keep some inherent multi-element quirkiness, but lose their worst notches.</p>
+
+
+<h2>Elevation cuts &amp; 3-D patterns</h2>
+<p>The same as-built, terrain-and-bluff-refined patterns in two more views: classic polar elevation cuts through the two planes that matter — the EU plane (az 40°, solid; back-azimuth 220° dashed) and the JA plane (az 325° solid / 145° dashed) — with 3 dB rings and the 0 dBi circle emphasized; and the full 3-D hemisphere, radius and color both carrying gain (floor −21 dBi), viewed from the south-west with north and east marked. The bluff-side lobes toward the north-west arc are plainly visible on the high bands.</p>
+%P3PLATES%
 
 <h2>Stock 10–40 m configuration</h2>
 <p>The same antenna with the 80 m inverted-L removed and the factory 30 m element restored — the Signature 9 as it ships. Elements re-pruned to CW resonance in the model (40 m → 11.18 m, 30 m → 7.32 m, 20 m → 5.38 m, 17 m → 4.22 m, 12 m → 3.11 m, 10 m → 2.58 m). All patterns terrain-corrected over the same LiDAR + DEM profiles.</p>
@@ -428,6 +441,7 @@ html = html.replace("%JAHPOL%", b64("figs/ja_hpol.png"))
 html = html.replace("%JAFIX%", b64("figs/ja_fix.png"))
 html = html.replace("%ROWS%", "".join(row(b) for b in ["80","40","30","20","17","15","12","10","6"]))
 html = html.replace("%PLATES%", plates)
+html = html.replace("%P3PLATES%", p3plates)
 html = html.replace("%NOLROWS%", "".join(nolrow(b) for b in ["30","20","17","15","12","10","6"]))
 html = html.replace("%SRCBLOCKS%", SRC)
 open("report.html","w",encoding="utf-8").write(html)

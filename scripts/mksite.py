@@ -20,6 +20,7 @@ PAGEMAP = [
     ("The bluff edge", "terrain"),
     ("Band summary", "index"),
     ("Patterns by band", "asbuilt"),
+    ("Elevation cuts", "asbuilt"),
     ("Stock 10", "stock"),
     ("The 80", "stock"),
     ("Efficiency", "asbuilt"),
