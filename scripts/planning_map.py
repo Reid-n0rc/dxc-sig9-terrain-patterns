@@ -79,7 +79,7 @@ def draw(W, fname, title, contour_int, label_streets, lw_parcel=2.4):
         xs,ys=zip(*[loc(px,py) for px,py in ring])
         ax.plot(xs,ys,color="#e34948",lw=lw_parcel,zorder=7)
     # 80m L leg + antenna
-    ux,uy=math.sin(math.radians(323)),math.cos(math.radians(323))
+    ux,uy=math.sin(math.radians(341.2)),math.cos(math.radians(341.2))
     ax.plot([0,14.8*ux],[0,14.8*uy],color="#eb6834",lw=2,zorder=8)
     ax.plot(0,0,marker="*",ms=15,color="#e34948",mec="white",mew=1.1,zorder=9)
     for b,lab,c in [(323,"JA","#eb6834"),(30,"EU","#2a78d6")]:
@@ -93,6 +93,6 @@ def draw(W, fname, title, contour_int, label_streets, lw_parcel=2.4):
     print("wrote",fname)
 
 draw(170,"figs/plan_area.png",
-     "6362 Payne St (red) — streets, parcels, buildings on LiDAR relief\ncontours 2 m · ★ antenna · orange = 80 m L leg (323°)",2,True)
+     "6362 Payne St (red) — streets, parcels, buildings on LiDAR relief\ncontours 2 m · ★ antenna · orange = 80 m L leg (341°)",2,True)
 draw(48,"figs/plan_parcel.png",
      "The lot up close — 1 m contours\n★ antenna · orange = 80 m L horizontal leg",1,False,lw_parcel=3.0)

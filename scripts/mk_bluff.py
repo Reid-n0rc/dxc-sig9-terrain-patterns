@@ -49,7 +49,7 @@ html = """<title>The Bluff Edge</title>
 
 <h2>Cross-sections through the antenna</h2>
 <figure><img src="%SECT%" alt="LiDAR elevation cross sections on bearings 323, 30 and 150 degrees"></figure>
-<p>Toward JA (323°) the ground falls off the rim immediately and stays ~8 m down through the entire 20–150 m zone where 1–10° takeoff rays reflect. Toward EU (30°) the story is similar beyond a small shoulder at ~50 m. Toward SA (150°) the ground <em>rises</em> ~5 m — the same contrast that made the south-through-east arc the weak sector in the main report.</p>
+<p>Toward JA (az 323°, cross-section shown) the ground falls off the rim immediately and stays ~8 m down through the entire 20–150 m zone where 1–10° takeoff rays reflect. Toward EU (30°) the story is similar beyond a small shoulder at ~50 m. Toward SA (150°) the ground <em>rises</em> ~5 m — the same contrast that made the south-through-east arc the weak sector in the main report.</p>
 
 <h2>The yard from above</h2>
 <figure><img src="%MAP%" alt="LiDAR relief map 400 by 400 m around the antenna"></figure>
@@ -77,7 +77,7 @@ html = """<title>The Bluff Edge</title>
 <h2>What the lot offers for alternate plans</h2>
 <div class="cards">
 <div class="card"><span class="no">PLAN — 1</span><br><b>The rim runs through the yard</b><p>The lot itself drops ~8 m corner to corner: ~255 m ASL at the SE (street) corner to ~247 m at the NW (creek) corner, with the 249–253 m contours bunched right behind the house. The antenna already stands on the most valuable radio real estate — the brink.</p></div>
-<div class="card"><span class="no">PLAN — 2</span><br><b>Current spot is on the west lot line</b><p>The base sits essentially on the western boundary, and as drawn the 14.8 m horizontal leg on 323° crosses into the neighbor&rsquo;s airspace (within GPS accuracy of the given coordinates). Re-routing the leg — or re-anchoring the bend — may be part of any re-plan anyway.</p></div>
+<div class="card"><span class="no">PLAN — 2</span><br><b>The L leg runs to the NW corner — inside the lot</b><p>The base sits near the western boundary and the 14.8 m horizontal leg runs on ~341° toward the NW lot corner (24 m away), ending ~5 m inside the line. That bearing puts the leg’s long-wire null axis 16° off the Japan line instead of dead-on — better than first modeled.</p></div>
 <div class="card"><span class="no">PLAN — 3</span><br><b>Moving uphill buys little, moving downhill costs</b><p>Re-siting ~30 m SE gains only ~4 m of local elevation while pulling the antenna back from the rim, turning the brink into foreground clutter at the lowest angles toward JA/EU. Re-siting NW (down the slope) gives up the mesa advantage. The productive variables are the L leg&rsquo;s routing and switchability — not the base location.</p></div>
 </div>
 <p class="note">Parcel and building geometry: Johnson County AIMS public viewer services (maps.jocogov.org), queried with the viewer&rsquo;s own public visitor token; parcel attributes carry no owner information here. Streets &copy; OpenStreetMap contributors. Fetch script: <code>scripts/planning_map.py</code>.</p>

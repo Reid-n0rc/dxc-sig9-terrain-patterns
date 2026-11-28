@@ -1,7 +1,7 @@
 import math, os, re, subprocess, json, numpy as np
 EXE=r"C:\4nec2\exe"; OUT=r"C:\4nec2\out"
 def bu(b): r=math.radians(b); return (math.sin(r),math.cos(r))
-PLATE=0.35; RW=0.0008; B80=323.0
+PLATE=0.35; RW=0.0008; B80=341.2
 BANDS=[("80",3.525),("40",7.025),("30",10.110),("20",14.025),("17",18.080),
        ("15",21.025),("12",24.895),("10",28.025),("6",50.095)]
 AZ={"10":0,"12":60,"17":120,"20":180,"40":240,"80":B80}

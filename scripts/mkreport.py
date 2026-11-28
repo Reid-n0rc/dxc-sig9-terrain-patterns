@@ -185,7 +185,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <h2>The Japan problem</h2>
 <p>JA is the station's hardest mainstream DX target as built, and the model shows it is not bad luck. Three things stack up, and two of them are self-inflicted:</p>
 <div class="cards">
-<div class="card"><span class="no">JA — 1</span><br><b>The 80 m leg points straight at Japan</b><p>The horizontal leg runs on bearing 323°; the Kansas→JA great-circle bearing is 322–330°. On every band where the L carries current, the leg behaves as a 0.7–1.5 λ long-wire — and a long-wire's deepest nulls sit on its own axis. The antenna aims its blind spot at JA on 30/17/12/10 m: H-pol toward az 325° is −16 to −20 dB down from the lobes.</p></div>
+<div class="card"><span class="no">JA — 1</span><br><b>The 80 m leg sits 16° off the Japan line</b><p>The horizontal leg runs on bearing 341° (to the NW lot corner); Kansas→JA is 322–330°. On bands where the L carries current it behaves as a 0.7–1.5 λ long-wire whose deepest nulls hug its own axis — JA sits near the edge of that null trough: shallower than a dead-center hit, but still 3–8 dB of deficit on 30/17/12 m at DX angles.</p></div>
 <div class="card"><span class="no">JA — 2</span><br><b>It's your longest path, so the window is lowest</b><p>KC→JA is ~10,000 km of multi-hop Pacific — arrival angles concentrate at 1–8°. At 5°, even the viable bands only manage −1.5 to −2.7 dBi, and the L-poisoned bands sit at −6 to −9 dBi: one to two S-units below a clean vertical, before anyone else calls in the pileup.</p></div>
 <div class="card"><span class="no">JA — 3</span><br><b>The hill is actually on your side</b><p>Az 325° is your single best terrain sector: 0.37° horizon and a ~1.4° downslope assist. The JA deficit is entirely the antenna — which is good news, because antennas can be fixed and ridges can't.</p></div>
 </div>
@@ -195,7 +195,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 </div>
 <p>Tested fixes — the same model re-run with the L disconnected (elements re-pruned) and with the leg re-aimed south into the terrain-dead sector (as-built lengths):</p>
 <figure><img src="%JAFIX%" alt="JA gain at 5 degrees for three configurations"></figure>
-<p><strong>Read:</strong> disconnecting the L is the decisive JA fix: +5 dB on 30 m, +7 dB on 12 m, +3.7 dB on 10 m at a 5° arrival angle, and it also repairs the EU side. Re-aiming the leg south helps 10/12 m somewhat but makes 30 m <em>worse</em> — rotating the null axis just moves the problem. With the L switched out, your JA toolkit becomes 30 m gray-line CW (its −2.6 dBi @5° is then your low-band best), 15 m on daytime high-solar paths, and 10 m when the band opens — plus 6 m, which is already the strongest JA performer at +1.3 dBi @5°.</p>
+<p><strong>Read:</strong> disconnecting the L is still the decisive JA fix where it matters most: +5.4 dB on 30 m, +3.8 dB on 10 m, +2.6 dB on 15 m at a 5° arrival angle — and it repairs 17 m’s EU side too. The exceptions prove the mechanism: on 12 m the stock config is actually <em>worse</em> toward JA (the 12 m element couples into the other verticals regardless), and re-aiming the leg south trades 30 m away for a 12 m gain. With the L switched out, your JA toolkit is 30 m gray-line CW, 15 m daytime, 10 m on openings — plus 6 m, already the strongest JA performer at +1.4 dBi @5°.</p>
 
 <h2>Recommendations, in order of payoff</h2>
 <ol class="rec">
