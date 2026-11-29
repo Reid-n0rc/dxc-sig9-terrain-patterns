@@ -429,6 +429,8 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 %UPLATES%
 
 <h2>Surveyed support trees — the real geometry</h2>
+<figure><img src="%SUPMAP%" alt="property map with surveyed support trees, the existing 80 m L leg and candidate spans"></figure>
+
 <p>Nine handheld GNSS fixes walked around the yard resolve into <strong>seven candidate support points</strong>. They do <em>not</em> match the tree positions assumed earlier in this study, which changes which directions a flat-top can favour. Positions are relative to the antenna base (east/north, metres), ground elevation from the LiDAR; GNSS horizontal error was 10–12 ft, so each point is ±3 m.</p>
 <div class="twrap"><table>
 <tr><th>Point</th><th>E (m)</th><th>N (m)</th><th>Range</th><th>Bearing</th><th>Ground</th><th>Position</th></tr>
@@ -453,6 +455,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <tr><td><em>DX Commander vertical, for reference</em></td><td>—</td><td>—</td><td>omni</td><td>−2.5</td><td>−4.0</td><td>−7.4</td><td>−5.6</td></tr>
 </table></div>
 <p><strong>Read:</strong> every span beats the vertical by 8–11 dB in its own broadside direction, so the flat-top plan survives intact — but the real geometry forces a choice the earlier assumed layout hid. <strong>T3–T4</strong> lands its broadside within 6° of the Europe bearing (+6.3 dBi) and is the direct equivalent of the span modelled throughout the Upgrades section. <strong>T3–T5</strong> gives up half a dB toward Europe and buys back 3 dB toward Japan and SA — positive or near-zero on all four paths, and the best single compromise. <strong>T1–T3</strong> is the longest span and a genuine Japan antenna (+7.0 dBi, 14° off the JA bearing) but puts Europe in the endfire null. The purely in-lot spans (T1–T5, T1–T6, T2–T7) all run roughly north–south, so their broadside falls near 290–300°: they favour Japan and the polar paths and cannot be made to favour Europe.</p>
+<p class="note"><strong>One span has a practical problem the gain figures do not show.</strong> T1–T3, the Japan span, runs <strong>directly over the house</strong> — 11.9 m of its 38.3 m length, 31%, passes above the roof. That puts a high-voltage wire over the structure, complicates the rigging, and invites common-mode trouble in the shack below. Every other candidate span clears the building entirely: T3–T4, T3–T5, T1–T5, T1–T6 and T7–T3 all have 0% roof overlap. If the Japan span is wanted, T7–T3 (30.0 m, broadside 13°/193°) is the roof-free alternative, though its broadside sits further from the JA bearing.</p>
 <p class="note"><strong>Open question before anything gets built: usable height at each tree.</strong> The table above assumes 14 m everywhere, which is the single biggest lever on these numbers — at 20 m the EU lobe drops to ~10° and gains another 1–2 dB; at 10 m it rises above 20° and loses 3–4 dB. Also worth confirming: T3 and T4 appear to sit within a metre of the east and north property lines, so a span between them may need a neighbour’s agreement even though the wire itself would hang inside the lot. The earlier sections of this page model the T3–T4 axis (123–126°) and remain valid for that span; the SG-230 wire study assumed a 60 ft tree at the NW corner, which the survey does not show.</p>
 
 <h2>Appendix: standalone SG-230 wires at the NW corner (superseded)</h2>
@@ -651,6 +654,7 @@ html = html.replace("%BLMAP%", b64("figs/bluff_map.png"))
 html = html.replace("%PLANAREA%", b64("figs/plan_area.png"))
 html = html.replace("%PLANPARCEL%", b64("figs/plan_parcel.png"))
 html = html.replace("%SITING%", b64("figs/siting.png"))
+html = html.replace("%SUPMAP%", b64("figs/supports_map.png"))
 html = html.replace("%CURRENTS%", b64("figs/currents.png"))
 html = html.replace("%CURRGEOM%", b64("figs/currents_geom.png"))
 html = html.replace("%TMODE%", b64("figs/tmode_diagram.png"))
