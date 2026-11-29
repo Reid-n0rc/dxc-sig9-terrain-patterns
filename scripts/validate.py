@@ -132,7 +132,9 @@ if not any("placeholder" in x for x in FAIL): ok("no unreplaced placeholders in 
 print("10. FIGURE FRESHNESS")
 if os.path.exists("refined.npz"):
     dt = os.path.getmtime("refined.npz")
-    old = [os.path.basename(f) for f in glob.glob("figs/*.png") if os.path.getmtime(f) < dt - 5]
+    SCHEMATIC = {"rigging.png", "tmode_diagram.png", "modeswitch.png"}  # concept drawings, not data plots
+    old = [os.path.basename(f) for f in glob.glob("figs/*.png")
+           if os.path.getmtime(f) < dt - 5 and os.path.basename(f) not in SCHEMATIC]
     if old: fail("%d figure(s) older than refined.npz, e.g. %s" % (len(old), ", ".join(sorted(old)[:6])))
     else: ok("all %d figures newer than the data" % len(glob.glob("figs/*.png")))
 

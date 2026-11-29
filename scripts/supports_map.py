@@ -15,17 +15,16 @@ dem, x0, y0, res = d["dem"], float(d["x0"]), float(d["y0"]), float(d["res"])
 idx = distance_transform_edt(~np.isfinite(dem), return_distances=False, return_indices=True)
 demf = dem[tuple(idx)]
 
-TREES = {  # label: (east, north, ground z, note)
-    "T1": (-6.0, -5.9, 253.5, "in lot, SW"),
-    "T3": (29.7,  8.1, 254.1, "on E line"),
-    "T4": (15.6, 17.5, 251.1, "on N line"),
-    "T5": ( 8.8, 17.0, 249.7, "in lot, over rim"),
-    "T6": ( 4.0, 18.3, 248.2, "in lot, over rim"),
-    "T7": ( 0.4, 14.6, 248.5, "carries the 80 m L"),
-}
-SPANS = [("T3", "T4", "#2a78d6", "EU span  broadside 34°/214°"),
-         ("T3", "T5", "#0f7a3d", "all-rounder  23°/203°"),
-         ("T1", "T3", "#eb6834", "JA span  159°/339°  (crosses roof)")]
+import json as _j
+_tr = _j.load(open("trees_lidar.json"))
+_tr = [t for t in _tr if t["h_m"] >= 12]
+_tr.sort(key=lambda t: t["bearing"])
+TREES = {}
+for _i, _t in enumerate(_tr):
+    TREES["L%d" % (_i+1)] = (_t["e"], _t["n"], _t["h_m"], "%.0f ft" % (_t["h_m"]/0.3048))
+SPANS = [("L3", "L13", "#0f7a3d", "L3–L13 all-rounder  br 9°/189°"),
+         ("L11", "L3", "#eb6834", "L11–L3 Japan span  br 158°/338°"),
+         ("L9", "L13", "#2a78d6", "L9–L13  br 83°/263°")]
 
 parcel = json.load(open(D + r"\data\parcel_mine.geojson"))["features"][0]["geometry"]
 P = [(x - SX, y - SY) for x, y in parcel["coordinates"][0]]
@@ -93,10 +92,10 @@ for a, b, col, lab in SPANS:
         ax.add_patch(FancyArrow(mx, my, 7*math.sin(bb), 7*math.cos(bb), width=0.25,
                                 head_width=1.5, head_length=2.0, color=col, alpha=0.75, zorder=7))
 
-# the existing 80 m L leg (base -> T7)
-t7 = TREES["T7"]
-ax.plot([0, t7[0]], [0, t7[1]], color="#4a3aa7", lw=3.4, zorder=8)
-ax.text(t7[0]/2 - 4.5, t7[1]/2, "80 m L leg\n14.6 m @ 2°", color="#4a3aa7",
+# the existing 80 m L leg: 14.85 m of wire on bearing 346 deg toward L13
+_b = math.radians(345.6)
+ax.plot([0, 14.85*math.sin(_b)], [0, 14.85*math.cos(_b)], color="#4a3aa7", lw=3.4, zorder=8)
+ax.text(-8.0, 8.5, "80 m L leg\n14.85 m @ 346°", color="#4a3aa7",
         fontsize=8.5, ha="right", va="center", zorder=9)
 
 # trees
@@ -124,7 +123,7 @@ ax.legend(handles=handles, loc="lower left", fontsize=8.5, frameon=True,
 ax.set_xlim(-W, W); ax.set_ylim(-W, W); ax.set_aspect("equal")
 ax.set_xlabel("metres east of the mast"); ax.set_ylabel("metres north of the mast")
 ax.set_title("Surveyed supports and candidate spans — 6362 Payne St\n"
-             "green = GNSS-surveyed trees (label = ground elevation), dashed = candidate flat-top spans with broadside arrows",
+             "circles = LiDAR-detected tree crowns, sized by height (dark = inside the lot) · dashed = candidate spans with broadside arrows",
              color=INK, fontsize=10.5)
 cb = fig.colorbar(im, ax=ax, shrink=0.62, pad=0.02); cb.set_label("ground elevation (m ASL)", fontsize=8.5)
 cb.ax.tick_params(labelsize=7.5)

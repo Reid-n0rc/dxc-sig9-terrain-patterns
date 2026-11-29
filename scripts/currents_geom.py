@@ -1,15 +1,15 @@
 """EZNEC-style current-on-geometry plots: wire frame in the vertical plane
-containing the 80 m L (bearing 2), current envelope offset perpendicular."""
+containing the 80 m L (bearing 346), current envelope offset perpendicular."""
 import numpy as np, re, json, math, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from model2 import elem_path, AZ
-AZ.setdefault("80", 1.6)
+AZ.setdefault("80", 345.6)
 
 el = json.load(open("final_el.json"))
 BANDS = [("80",3.525),("40",7.025),("30",10.110),("20",14.025),("17",18.080),
          ("15",21.025),("12",24.895),("10",28.025),("6",50.095)]
-B = math.radians(1.6)
+B = math.radians(345.6)
 SB, CB = math.sin(B), math.cos(B)
 
 def wire_element_map():
@@ -83,7 +83,7 @@ for (b,f), ax in zip(BANDS, axes.flat):
     ax.set_aspect("equal")
     ax.grid(color=GRID, lw=0.4, alpha=0.6)
     for sp in ["top","right"]: ax.spines[sp].set_visible(False)
-axes[2,1].set_xlabel("metres along bearing 2° (the 80 m L plane) — view from the side")
+axes[2,1].set_xlabel("metres along bearing 346° (the 80 m L plane) — view from the side")
 axes[1,0].set_ylabel("height (m)")
 handles = [plt.Line2D([0],[0], color=EC[k], lw=2.4, label=k) for k in ["10m","12m","17m","20m","40m","80m L"]]
 fig.legend(handles=handles, ncol=6, loc="lower center", frameon=False, fontsize=9)
