@@ -79,7 +79,7 @@ def draw(W, fname, title, contour_int, label_streets, lw_parcel=2.4):
         xs,ys=zip(*[loc(px,py) for px,py in ring])
         ax.plot(xs,ys,color="#e34948",lw=lw_parcel,zorder=7)
     # 80m L leg + antenna
-    ux,uy=math.sin(math.radians(341.2)),math.cos(math.radians(341.2))
+    ux,uy=math.sin(math.radians(1.6)),math.cos(math.radians(1.6))
     ax.plot([0,14.8*ux],[0,14.8*uy],color="#eb6834",lw=2,zorder=8)
     ax.plot(0,0,marker="*",ms=15,color="#e34948",mec="white",mew=1.1,zorder=9)
     for b,lab,c in [(323,"JA","#eb6834"),(30,"EU","#2a78d6")]:

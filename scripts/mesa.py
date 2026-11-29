@@ -5,7 +5,7 @@ import math, re, json, numpy as np
 from model2 import deck, run, getZ, BANDS, segs
 from nol import deck_nol
 from model2 import AZ
-AZ["80"]=341.2; AZ["30"]=341.2
+AZ["80"]=1.6; AZ["30"]=1.6
 
 DH = 8.0  # bluff height: antenna base above far reflecting ground
 

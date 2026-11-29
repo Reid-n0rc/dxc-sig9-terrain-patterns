@@ -4,7 +4,7 @@ import numpy as np, re, json, math, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from model2 import elem_path, AZ
-AZ.setdefault("80", 341.2)
+AZ.setdefault("80", 1.6)
 
 el = json.load(open("final_el.json"))
 BANDS = [("80",3.525),("40",7.025),("30",10.110),("20",14.025),("17",18.080),

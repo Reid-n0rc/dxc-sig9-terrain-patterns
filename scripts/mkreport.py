@@ -5,15 +5,15 @@ S=json.load(open("summary.json")); NOL=json.load(open("nol.json"))
 SM={r["band"]:r for r in S}
 F={"80":3.525,"40":7.025,"30":10.110,"20":14.025,"17":18.080,"15":21.025,"12":24.895,"10":28.025,"6":50.095}
 VERDICT={
- "80":("ok","Even but unremarkable","\u22122.8\u2026\u22124.3 dBi @10\u00b0 on every DX bearing \u2014 the most uniform band on the antenna, and the only one where no direction is favoured or punished. Peak 1.7 dBi at 32\u00b0."),
- "40":("good","Cleanest DX band","\u22120.8 EU / \u22121.3 JA @10\u00b0, near-omni, peak at 27\u00b0 \u2014 the band whose pattern the L disturbs least, and the best all-round performer as built."),
- "30":("bad","High-angle, DX-starved","The L carries 52% of the current moment and spreads the pattern into a broad 20\u201389\u00b0 plateau peaking at 32\u00b0. Only \u22124.3 dBi at 10\u00b0 and \u22128.1 at 5\u00b0 \u2014 the power is there, just never at DX angles."),
- "20":("warn","Worst high-angle offender","The L lofts the peak to 63\u00b0 elevation. \u22122.5 EU / \u22124.0 JA @10\u00b0, and a brutal \u221215.4 toward JA at 5\u00b0 \u2014 the band loses most at exactly the angles long paths arrive on."),
- "17":("warn","Mediocre everywhere","\u22120.9 EU / \u22125.5 JA @10\u00b0; the L takes 64% of the current moment and leaves a pattern with no strong direction. Peak 1.6 dBi at 37\u00b0."),
- "15":("good","Best JA band of the mid group","+2.2 dBi @10\u00b0 toward Japan on the \u00be-wave 40 m element \u2014 but \u22121.6 toward Europe. A directional band as built, not an all-rounder."),
- "12":("warn","Flat and unhelpful","\u22122.7 EU / \u22120.4 JA @10\u00b0. The L (66% of the current moment) scatters the pattern into lobes that mostly miss; nothing here is bad enough to abandon, nothing good enough to favour."),
- "10":("warn","Strongly JA-biased","+3.9 dBi @10\u00b0 toward Japan riding the bluff, but \u22125.6 toward Europe and \u221214.8 toward South America. One of the most lopsided patterns in the study."),
- "6":("good","Outstanding toward JA","+5.1 dBi @10\u00b0 and +6.9 at 5\u00b0 toward Japan \u2014 at 50 MHz the 8 m bluff is 1.3 \u03bb of free height. Europe pays for it at \u22125.7."),
+ "80":("ok","Even but unremarkable","−3.0…−4.5 dBi @10° on every DX bearing — the most uniform band on the antenna. Peak 1.5 dBi at 32°."),
+ "40":("good","Cleanest DX band","−2.2 EU / −2.3 JA @10°, near-omni, peak at 27° — the band the L disturbs least."),
+ "30":("bad","High-angle, DX-starved","The L carries 52% of the current moment and spreads the pattern into a broad plateau peaking at 32°. −3.9 EU / −4.0 JA @10° — the power is there, never at DX angles."),
+ "20":("warn","Worst high-angle offender","The L lofts the peak to 63°. −2.3 EU / −1.1 JA @10° — better toward JA than the old leg bearing suggested, but still throwing most of its power overhead."),
+ "17":("ok","Quietly decent toward JA","−0.2 dBi @10° toward Japan and −1.8 toward Europe — the surveyed leg bearing moves JA up 5.3 dB versus the earlier assumed geometry."),
+ "15":("ok","Mildly JA-favouring","+0.5 dBi @10° toward Japan, −2.6 toward Europe. The ¾-wave 40 m element does the work."),
+ "12":("ok","Good toward JA","+3.4 dBi @10° toward Japan — the L’s lobe structure now lands favourably on that path — against −3.6 toward Europe."),
+ "10":("warn","Extremely JA-biased","+5.7 dBi @10° toward Japan, the best as-built figure in the study, but −6.0 toward Europe and −15.4 toward South America. The most lopsided pattern here."),
+ "6":("good","Strong toward JA","+3.8 dBi @10° toward Japan on the bluff; Europe pays at −5.7."),
 }
 CHIP={"good":("#0f7a3d","#e4f3ea","\u25b2 good"),"ok":("#2a6fc4","#e8eff9","\u25cf ok"),
       "warn":("#9a6a00","#f7efdc","\u25c6 compromised"),"bad":("#b23030","#f9e7e7","\u25bc poor")}
@@ -205,7 +205,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <div class="card"><span class="no">FINDING 2 — THE 80 m L</span><br><b>The inverted-L contaminates most bands</b><p>The 19.5 m wire stays electrically connected on every band, carrying 52–98% of the current moment on 80/30/17/12 m. It turns 30 m into an NVIS cloud-warmer (pattern peaks at the zenith), lofts the 20 m peak to 46°, and makes 17/12/10 m lobey — some of those lobes land luckily on EU/JA thanks to the bluff, but none of it is by design.</p></div>
 <div class="card"><span class="no">FINDING 3 \u2014 GROUND PHYSICS</span><br><b>Average soil caps low-angle gain</b><p>Below ~6\u00b0 elevation, a ground-mounted vertical's gain is set by Fresnel reflection in the far field \u2014 terrain your 64 radials can't reach. Over NE Kansas soil (\u03b5r\u224813, \u03c3\u22488 mS/m) that costs ~4\u20136 dB at 5\u00b0 versus salt water. The radial field is excellent; the dirt beyond it is just dirt.</p></div>
 </div>
-<p><strong>Net effect:</strong> the station is genuinely competitive toward Europe and Japan on 40 m and 15 m, and the bluff carries 12/10/6 m toward JA better than the antenna deserves — but 30 m is structurally lost to the L, 20 m runs 2–3 dB soft, and everything south of east (Africa, South America, Caribbean) pays a 3–10 dB terrain-plus-pattern tax at DX angles. The upgrade path is concrete: return the DXC to stock for JA/omni duty and hang one flat-top in the two 60-ft trees — doublet mode is worth +6 to +8 dBi toward EU on 20–10 m, and the same wire strapped as a T-vertical becomes the best 80/160 m antenna available on this lot. <a href="upgrades.html">The plan →</a></p>
+<p><strong>Net effect:</strong> as built, this is a <em>Japan antenna</em> — the 80 m L’s lobes and the bluff together give +3.4 to +5.7 dBi toward JA on 10/12/6 m, while Europe sits at −1.8 to −6.0 on every band and the south-east quadrant pays a terrain tax on top. Going stock evens the pattern out and hands Europe back on 10/15/6 m at the cost of those JA lobes. Either way the vertical alone cannot do both, which is what makes the flat-top worth building: one wire in the surveyed trees adds +6 dBi toward Europe (or +7 toward Japan, depending which span you pick) while the DX Commander keeps the other half of the sky. <a href="upgrades.html">The plan →</a></p>
 
 <h2>Terrain horizon</h2>
 <figure><img src="%HORIZON%" alt="horizon angle vs azimuth"></figure>
@@ -363,8 +363,8 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <h2>The Japan problem</h2>
 <p>JA is the station's hardest mainstream DX target as built, and the model shows it is not bad luck. Three things stack up, and two of them are self-inflicted:</p>
 <div class="cards">
-<div class="card"><span class="no">JA — 1</span><br><b>The high bands are fine; the low and mid bands are not</b><p>The final model splits Japan in two. On 15/10/6 m the bluff delivers +2.2/+3.9/+5.1 dBi at 10\u00b0 \u2014 genuinely competitive. On 80/40/30/20/17 m, where the 80 m L carries 52\u201398% of the current and its long-wire null axis (341\u00b0/161\u00b0) sits only 16\u00b0 off the JA bearing, you get \u22121.3 to \u22125.5 dBi at 10\u00b0 and far worse at 5\u00b0. If JA feels impossible, it is the low and mid bands doing it.</p></div>
-<div class="card"><span class="no">JA — 2</span><br><b>It's your longest path, so the window is lowest</b><p>KC\u2192JA is ~10,000 km of multi-hop Pacific, so arrival angles concentrate at 1\u20138\u00b0 \u2014 and that is exactly where the as-built antenna collapses on the low and mid bands: at 5\u00b0 it manages \u22125.8 on 40 m, \u22127.3 on 30 m, \u22129.8 on 17 m and \u221215.4 on 20 m. The high bands are a different story (see the next card).</p></div>
+<div class="card"><span class="no">JA — 1</span><br><b>The surveyed leg bearing changes the Japan picture</b><p>The 80 m L’s horizontal leg runs 2° — due north to the support tree — not the 341° assumed earlier. That 21° rotation swings its long-wire lobes onto the Japan path: 17 m gains 5.3 dB, 12 m 3.8 dB, 20 m 2.9 dB and 10 m 1.8 dB toward JA. As built, Japan is now the <em>favoured</em> direction on 10 m (+5.7 dBi @10°), 6 m (+3.8) and 12 m (+3.4), while Europe runs −1.8 to −6.0 across the board.</p></div>
+<div class="card"><span class="no">JA — 2</span><br><b>The handicap is at low angles, not every band</b><p>KC→JA is ~10,000 km of multi-hop Pacific, so arrival angles concentrate at 1–8° — and the as-built antenna still collapses there on the low and mid bands even with the favourable leg bearing. The high bands (10/12/6 m) deliver real gain toward Japan whenever they are open; 80 through 20 m are where the difficulty lives.</p></div>
 <div class="card"><span class="no">JA — 3</span><br><b>The hill is actually on your side</b><p>Az 325° is your single best terrain sector: 0.37° horizon and a ~1.4° downslope assist. The JA deficit is entirely the antenna — which is good news, because antennas can be fixed and ridges can't.</p></div>
 </div>
 <div class="figs">
@@ -373,7 +373,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 </div>
 <p>Tested fixes — the same model re-run with the L disconnected (elements re-pruned) and with the leg re-aimed south into the terrain-dead sector (as-built lengths):</p>
 <figure><img src="%JAFIX%" alt="JA gain at 5 degrees for three configurations"></figure>
-<p><strong>Read:</strong> removing the L is a clear win toward Japan on the bands that were broken: 30 m gains +3.6 dB at 10\u00b0 and +2.1 at 5\u00b0, 20 m gains ~10 dB at 5\u00b0 (\u221215.4 \u2192 \u22125.5), and 10 m holds its +3 dBi while gaining 7 dB toward Europe. The exceptions are 17 m (the L helps there) and 12 m (bad either way). Combined with the flat-top plan below \u2014 stock DXC for 40\u20136 m, the T-mode wire for 80/160 \u2014 this is the configuration that fixes Japan.</p>
+<p><strong>Read:</strong> with the surveyed leg bearing, removing the L is no longer a uniform Japan win — it is a trade. Stock gains on 30 m (−4.0 → −1.0 @10°) and 40 m, and transforms Europe on 10/15/6 m; but it gives up the L’s JA lobes on 10 m (+5.7 → +3.2), 12 m (+3.4 → −2.1) and 17 m (−0.2 → −5.7). The honest summary: <strong>as built this is a Japan antenna, stock it is a balanced one.</strong> If Japan on the high bands is the priority, the L earns its place; if you want Europe and an even pattern, go stock and put Europe on the flat-top.</p>
 
 
 <h2>The property — planning view</h2>

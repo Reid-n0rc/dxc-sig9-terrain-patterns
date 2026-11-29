@@ -7,7 +7,7 @@ from nol import deck_nol
 from mesa import mesa_deck
 import sg230
 from model2 import AZ
-AZ["80"] = 341.2; AZ["30"] = 341.2
+AZ["80"] = 1.6; AZ["30"] = 1.6
 
 el = json.load(open("final_el.json"))
 els = json.load(open("stock_el.json"))
