@@ -428,6 +428,33 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <p>The proposed flat-top system in the same two views as the main antenna: strapped T-mode on 160/80 m, doublet mode on 40–10 m (20 m is the dipole itself; 12 m and 6 m stay on the DX Commander). Each band shows the elevation cuts, the azimuth ring at 10° (with the as-built DXC vertical dashed for comparison), and the 3-D hemisphere. Same planes — EU (40°/220°) and JA (325°/145°) — same 3 dB rings, same −21 dBi floor, all terrain-refined (bluff arc and southern rise) and AGT-normalized. The T-mode hemispheres show the near-omni low-band rings; the doublet 3-Ds show the broadside EU/VK lobes sharpening with frequency and the endfire valley along the 126°/306° wire axis.</p>
 %UPLATES%
 
+<h2>Surveyed support trees — the real geometry</h2>
+<p>Nine handheld GNSS fixes walked around the yard resolve into <strong>seven candidate support points</strong>. They do <em>not</em> match the tree positions assumed earlier in this study, which changes which directions a flat-top can favour. Positions are relative to the antenna base (east/north, metres), ground elevation from the LiDAR; GNSS horizontal error was 10–12 ft, so each point is ±3 m.</p>
+<div class="twrap"><table>
+<tr><th>Point</th><th>E (m)</th><th>N (m)</th><th>Range</th><th>Bearing</th><th>Ground</th><th>Position</th></tr>
+<tr><td>T1</td><td>−6.0</td><td>−5.9</td><td>8.5 m</td><td>226°</td><td>253.5 m</td><td>inside lot, SW of mast</td></tr>
+<tr><td>T2</td><td>+0.8</td><td>−1.4</td><td>1.6 m</td><td>150°</td><td>253.9 m</td><td>at the mast (base fix)</td></tr>
+<tr><td>T3</td><td>+29.7</td><td>+8.1</td><td>30.8 m</td><td>75°</td><td>254.1 m</td><td>on the east (street) line</td></tr>
+<tr><td>T4</td><td>+15.6</td><td>+17.5</td><td>23.4 m</td><td>42°</td><td>251.1 m</td><td>on the north line</td></tr>
+<tr><td>T5</td><td>+8.8</td><td>+17.0</td><td>19.1 m</td><td>27°</td><td>249.7 m</td><td>inside lot, over the rim</td></tr>
+<tr><td>T6</td><td>+4.0</td><td>+18.3</td><td>18.7 m</td><td>12°</td><td>248.2 m</td><td>inside lot, over the rim</td></tr>
+<tr><td>T7</td><td>+0.4</td><td>+14.6</td><td>14.6 m</td><td>2°</td><td>248.5 m</td><td>inside lot, over the rim</td></tr>
+</table></div>
+<p>T5, T6 and T7 stand 3–5 m <em>below</em> the mast — they are already down the bluff face, which adds their drop to any wire they carry. T3 and T4 sit within a metre of the east and north property lines (inside GNSS error of being exactly on them). The 42 m north-west-to-south-east span this study modelled earlier does not exist; the longest real span is 38 m, on a different axis.</p>
+<p>A horizontal wire fires broadside, so the span you choose picks your continent. A 20 m half-wave hung at 14 m on each real span, same terrain treatment as everything else:</p>
+<div class="twrap"><table>
+<tr><th>Span</th><th>Length</th><th>Wire axis</th><th>Broadside</th><th>EU 10°</th><th>JA 10°</th><th>SA 10°</th><th>VK 10°</th></tr>
+<tr><td><strong>T3–T4</strong> — the Europe span</td><td>16.9 m</td><td>124°</td><td>34°/214°</td><td><strong>+6.3</strong></td><td>−2.9</td><td>−4.6</td><td>+2.9</td></tr>
+<tr><td><strong>T3–T5</strong> — the all-rounder</td><td>22.7 m</td><td>113°</td><td>23°/203°</td><td><strong>+5.8</strong></td><td>+0.5</td><td>−1.9</td><td>+1.2</td></tr>
+<tr><td><strong>T1–T3</strong> — the Japan span</td><td>38.3 m</td><td>69°</td><td>159°/339°</td><td>−1.2</td><td><strong>+7.0</strong></td><td>+3.4</td><td>−13.4</td></tr>
+<tr><td>T1–T5 (inside lot)</td><td>27.3 m</td><td>33°</td><td>123°/303°</td><td>−10.4</td><td>+6.3</td><td>+1.8</td><td>−0.3</td></tr>
+<tr><td>T1–T6 (inside lot)</td><td>26.2 m</td><td>23°</td><td>113°/293°</td><td>−5.2</td><td>+5.2</td><td>+0.6</td><td>+1.7</td></tr>
+<tr><td>T2–T7 (inside lot)</td><td>16.0 m</td><td>179°</td><td>89°/269°</td><td>+1.6</td><td>+0.8</td><td>−4.3</td><td>+4.4</td></tr>
+<tr><td><em>DX Commander vertical, for reference</em></td><td>—</td><td>—</td><td>omni</td><td>−2.5</td><td>−4.0</td><td>−7.4</td><td>−5.6</td></tr>
+</table></div>
+<p><strong>Read:</strong> every span beats the vertical by 8–11 dB in its own broadside direction, so the flat-top plan survives intact — but the real geometry forces a choice the earlier assumed layout hid. <strong>T3–T4</strong> lands its broadside within 6° of the Europe bearing (+6.3 dBi) and is the direct equivalent of the span modelled throughout the Upgrades section. <strong>T3–T5</strong> gives up half a dB toward Europe and buys back 3 dB toward Japan and SA — positive or near-zero on all four paths, and the best single compromise. <strong>T1–T3</strong> is the longest span and a genuine Japan antenna (+7.0 dBi, 14° off the JA bearing) but puts Europe in the endfire null. The purely in-lot spans (T1–T5, T1–T6, T2–T7) all run roughly north–south, so their broadside falls near 290–300°: they favour Japan and the polar paths and cannot be made to favour Europe.</p>
+<p class="note"><strong>Open question before anything gets built: usable height at each tree.</strong> The table above assumes 14 m everywhere, which is the single biggest lever on these numbers — at 20 m the EU lobe drops to ~10° and gains another 1–2 dB; at 10 m it rises above 20° and loses 3–4 dB. Also worth confirming: T3 and T4 appear to sit within a metre of the east and north property lines, so a span between them may need a neighbour’s agreement even though the wire itself would hang inside the lot. The earlier sections of this page model the T3–T4 axis (123–126°) and remain valid for that span; the SG-230 wire study assumed a 60 ft tree at the NW corner, which the survey does not show.</p>
+
 <h2>Appendix: standalone SG-230 wires at the NW corner (superseded)</h2>
 <p class="note">Kept for the record — these were evaluated before the ladder-line flat-top emerged as the low-band answer. Verdict unchanged: nothing here beats the strapped T.</p>
 <p>The alternative plan: return the DXC to stock 10–40 m (restoring the clean 30/15/12/10/6 m patterns in the stock table above) and hand the low bands to an SG-230 autotuner at the <strong>NW lot corner</strong>, where a 60-ft tree stands right on the bluff rim. Available supports: <strong>T1</strong> — the 60-ft NW-corner tree (16 m usable); <strong>T2</strong> — a 40-ft tree due east up the hill (its top sits almost level with T1’s top, since the ground rises ~7 m); <strong>T3</strong> — a 60-ft front-yard tree (top ~273 m ASL, the highest point on the property). All wires fed against the SG-230’s own 8 × 10 m ground radials; terrain treatment identical to the main patterns.</p>
