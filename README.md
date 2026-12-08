@@ -2,13 +2,16 @@
 
 NEC-2 + LiDAR terrain modeling of the DX Commander Signature 9 (with 80 m inverted-L)
 at 39.013654, -94.840761, 253 m ASL. 64×10 m radials. The decks put the 80 m leg on 345.6°
-(not yet confirmed by a compass sighting).
+(the owner has since reported 324°; see the status below).
 
 **Adapting this to another site, or maintaining it? Read [AGENTS.md](AGENTS.md) first.**
 
 **Status: provisional, don't act on these results yet.** The antenna model was corrected and re-solved on 2026-12-08 (radials on
 the earth, insulated wire, Signature 9 cut lengths and fold-backs). The bluff correction is still an approximation, waiting to be compared
-with a simulation of the radials on the real slope. That simulation ([openems/](openems/OPENEMS.md)) is still running and has no slope results yet. Open measurements are tracked in
+with a simulation of the radials on the real slope. That simulation ([openems/](openems/OPENEMS.md)) is still running and has no slope results yet.
+
+**Two known errors are being fixed:** NEC's radial shortcut (`GN 0 64`) gives wrong gains, by up to about 2 dB at 10° in tests on single verticals, and
+the 80 m wire was modelled on 345.6° instead of the reported 324°, which changes as-built 30 to 10 m most. Open measurements are tracked in
 [Issues](https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns/issues).
 
 Live site: https://reid-n0rc.github.io/dxc-sig9-terrain-patterns/

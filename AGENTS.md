@@ -11,6 +11,12 @@ transfer to any other site or antenna.
 `scripts/rebuild.py` run (`bluff.html` only redirects to the main page). Keep the warning on every
 page until the bluff approximation has been compared with a simulation of the radials on the real slope.
 
+- **Known error: the radials.** Every deck uses NEC's `GN 0 64` radial shortcut. It gives the perfect-ground feed impedance, so ground loss near
+  the antenna is missing, and the sky reflection uses bare soil. With Sommerfeld ground and 64 radial wires, single verticals changed at 10° by
+  about -0.6 dB on 40 m and +0.7 to +2 dB on 20 to 10 m; 80 m depends on the assumed radial height. Don't quote any gain, range or
+  comparison below as settled. `RP 4` is not a fix: it overshoots.
+- **Known error: the leg bearing.** These results use 345.6°. The owner reported 324° on 2026-12-08 (true or magnetic not confirmed). As-built
+  30 to 10 m change most, 10 m by up to 9 dB. All results must be solved again.
 - **The bluff method is an approximation.** It keeps flat-ground currents and lowers a flat reflecting plane by 8 m. It does
   not model the sloping radials, and it supplies several dB toward Japan on 15, 12 and 10 m.
 - **The openEMS slope model has no results yet.** `openems/` holds the model, images and finished single-wire and fold-back checks. The
@@ -26,7 +32,7 @@ page until the bluff approximation has been compared with a simulation of the ra
 - **Don't quote as-built 10 m toward Japan (+5.2 dBi) as an advantage.** The model's SWR there is about 16, and at its best
   match the gain is -1.1.
 - **Convergence:** halving the segments moves gains toward Europe and Japan by 0.3 dB or less, except stock 10 m (0.6 dB).
-- **Not measured:** the 80 m leg bearing (345.6°, issue #1), spreader heights (#10), whether the wire order is seen from above
+- **Not measured:** the 80 m leg bearing relative to true north (reported as 324°, modelled at 345.6°, issue #1), spreader heights (#10), whether the wire order is seen from above
   (#9), analyzer readings (#3). Plate gap, attachment points and pole tip are the owner's estimates. Sizes are from the MK2
   listing, and that the kit is an MK2 is assumed. Each value in `model2.py` is labelled with its source.
 - Support positions are assumed (#4), so the flat-top, doublet, T and SG-230 results are provisional.
