@@ -8359,7 +8359,7 @@ def check():
 
 def installed(f):
     &quot;&quot;&quot;where rebuild.py --install puts a build file, relative to the repo&quot;&quot;&quot;
-    if f.startswith(&quot;site_&quot;): return f[5:]
+    if f.startswith(&quot;site_&quot;) and f.endswith(&quot;.html&quot;): return f[5:]
     if f.startswith(&quot;bundle/nec/&quot;): return f[7:]
     return f if f.startswith(&quot;figs/&quot;) or f in (&quot;report.html&quot;, &quot;reproduction-prompt.txt&quot;) else &quot;data/&quot; + f
 

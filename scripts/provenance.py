@@ -74,7 +74,7 @@ def check():
 
 def installed(f):
     """where rebuild.py --install puts a build file, relative to the repo"""
-    if f.startswith("site_"): return f[5:]
+    if f.startswith("site_") and f.endswith(".html"): return f[5:]
     if f.startswith("bundle/nec/"): return f[7:]
     return f if f.startswith("figs/") or f in ("report.html", "reproduction-prompt.txt") else "data/" + f
 
