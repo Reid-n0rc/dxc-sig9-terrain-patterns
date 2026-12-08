@@ -8,11 +8,12 @@ Catches the silent-failure classes that actually bit this study:
   5. ground efficiency outside physical bounds (the 5x integral bug)
   6. zenith discontinuity in the polar cuts
   7. splice seams exceeding the raw patterns' own gradients
-  8. published HTML tables disagreeing with the grids they claim to show
+  8. any published table row, summary or explorer grid disagreeing with the grids
   9. unreplaced %PLACEHOLDER% tokens in the built pages
  10. figures older than the data they depict
  11. site pages missing
- 12. results solved from decks other than the current ones (provenance.json)
+ 12. results from other decks (provenance.json), or any result, figure or page edited, left over,
+     or made by code that has since changed (manifest.json)
 """
 import numpy as np, json, os, re, glob, sys, math
 
@@ -49,14 +50,16 @@ for fn in ["refined.npz", "doublet_refined.npz", "sg230_refined.npz"]:
         if np.isnan(g).any(): fail("%s:%s contains NaN" % (fn, k))
         rows = set(np.nonzero(g <= -98)[0].tolist())
         if rows - {0}: fail("%s:%s has missing cells above the horizon row: %s" % (fn, k, sorted(rows - {0})[:5]))
-ok("published grids: no NaN, no missing cells above el=0")
+if not any("NaN" in x or "missing cells" in x for x in FAIL): ok("published grids: no NaN, no missing cells above el=0")
 
 print("4. AGT COVERAGE")
 if not os.path.exists("agt.json"): fail("agt.json missing")
 else:
     A = json.load(open("agt.json"))
     v = np.array(list(A.values()))
-    if len(A) < 40: fail("only %d AGT factors (expected >=40)" % len(A))
+    BN = ["80", "40", "30", "20", "17", "15", "12", "10", "6"]
+    want = {"ab" + b for b in BN} | {"st" + b for b in BN[1:]} | {"w" + w + b for w in "ABC" for b in ("80", "160")}
+    if set(A) != want: fail("AGT factors missing or unexpected: %s" % sorted(set(A) ^ want))
     # outside ~0.9-1.1 the model itself is bad; normalising does not repair it
     if v.min() < 0.9 or v.max() > 1.1: fail("AGT factors outside 0.9-1.1: %.2f..%.2f (fix the geometry/segmentation)" % (v.min(), v.max()))
     else: ok("%d AGT factors, range %.2f..%.2f (%.1f..%.1f dB)" % (len(A), v.min(), v.max(), 10*np.log10(v.min()), 10*np.log10(v.max())))
@@ -78,7 +81,9 @@ worst = 0; who = ""
 for fn in ["refined.npz", "doublet_refined.npz"]:
     z = np.load(fn)
     for k in z.files:
-        g = np.asarray(z[k])
+        # A vertical has a true null overhead, where decibels differ wildly but nothing radiates.
+        # Compare at the -21 dBi floor that every plot uses.
+        g = np.clip(np.asarray(z[k]), -21, None)
         zen = g[89].max() - g[89].min()
         if zen > worst: worst, who = zen, "%s:%s" % (fn, k)
 # cuts are closed by plotting the azimuthal mean; flag only absurd spreads
@@ -108,18 +113,65 @@ for k in R.files:
 if not bad: ok("no composite grid exceeds its raw pattern's azimuthal gradients by >2 dB")
 
 print("8. PUBLISHED TABLES vs GRIDS")
-if os.path.exists("report.html"):
-    html = open("report.html", encoding="utf-8").read()
-    D = np.load("doublet_refined.npz")
-    checks = [("Vertical, as built", R["ab_20"]), ("Vertical, stock", R["st_20"])]
-    for label, g in checks:
-        m = re.search(re.escape(label) + r"</td><td>([+−-]?[\d.]+)</td>", html)
-        if not m: warn("table row '%s' not found in report" % label); continue
-        shown = float(m.group(1).replace("−", "-"))
-        actual = round(float(g[10, 40]), 1)
-        if abs(shown - actual) > 0.05: fail("table '%s' shows %+.1f but grid says %+.1f" % (label, shown, actual))
-    ok("spot-checked table rows agree with grids")
-else: warn("report.html absent")
+D = np.load("doublet_refined.npz"); W = np.load("sg230_refined.npz"); nf = len(FAIL); nrow = 0
+CF, CS = np.load("corrected.npz"), np.load("stock_corrected.npz"); BN = ["80", "40", "30", "20", "17", "15", "12", "10", "6"]
+KEYS = [("EU10", 10, 40), ("JA10", 10, 325), ("SA10", 10, 150), ("VK10", 10, 250), ("EU5", 5, 40), ("JA5", 5, 325), ("SA5", 5, 150), ("VK5", 5, 250)]
+num = lambda t: float(t.replace("\u2212", "-"))
+def close(a, b): return abs(a - b) <= 0.0501 + 1e-9
+def table(page, heading):
+    """rows (plain-text cells) of every table between this h2/h3 heading and the next h2"""
+    t = open(page, encoding="utf-8").read(); i = t.find(heading)
+    if i < 0: fail("%s: section '%s' not found" % (page, heading)); return []
+    j = t.find("<h2", i + 5); t = t[i:j if j > 0 else None]
+    return [[re.sub("<.*?>", "", c).strip() for c in re.findall(r"<td.*?>(.*?)</td>", r, re.S)] for r in re.findall(r"<tr>(.*?)</tr>", t, re.S) if "<td" in r]
+def rows_match(page, heading, want, col):
+    """want: {row label: list of numbers}; col: first numeric column"""
+    global nrow
+    got = {}
+    for r in table(page, heading):
+        if r: got.setdefault(r[0], r)        # the main table comes first; later ones reuse the band names
+    for lab, vals in want.items():
+        if lab not in got: fail("%s: row '%s' missing under '%s'" % (page, lab, heading)); continue
+        try: shown = [num(c) for c in got[lab][col:col + len(vals)]]
+        except ValueError: fail("%s: row '%s' has a non-numeric gain" % (page, lab)); continue
+        nrow += 1
+        if len(shown) != len(vals) or not all(close(a, float(b)) for a, b in zip(shown, vals)): fail("%s: row '%s' shows %s but the grids say %s" % (page, lab, shown, [round(float(v), 1) for v in vals]))
+for cfg, flat, pages, head, sm in (("ab", CF, ("report.html", "site_index.html"), "<h2>Band summary", "summary.json"),
+                                   ("st", CS, ("report.html", "site_stock.html"), "<h2>Stock 10", "stock_summary.json")):
+    bs = BN if cfg == "ab" else BN[1:]; J = {r["band"]: r for r in json.load(open(sm))}
+    if set(J) != set(bs): fail("%s does not cover every band" % sm)
+    for b in J:
+        g = R[cfg + "_" + b]; f = flat[b + "_flat"]; pk = np.unravel_index(np.argmax(f), f.shape)
+        if any(not close(J[b][k], float(g[e, a])) for k, e, a in KEYS) or not close(J[b]["pk"], float(f[pk])) or J[b]["pkel"] != pk[0]: fail("%s: band %s disagrees with the grids" % (sm, b))
+        for p in pages:
+            if not any(r[0] == b + " m" and len(r) > 2 and r[2] == "%.1f @ %d\u00b0" % (f[pk], pk[0]) for r in table(p, head)): fail("%s: wrong or missing flat-ground peak for %s m" % (p, b))
+    for p in pages: rows_match(p, head, {b + " m": [R[cfg + "_" + b][e, a] for k, e, a in KEYS[:4]] for b in bs}, 3)
+six = lambda g: [g[10, 40], g[5, 40], g[10, 325], g[5, 325], g[10, 150], g[10, 250]]
+for p in ("report.html", "site_upgrades.html"):
+    rows_match(p, "<h2>Lowering the 20", {"Vertical, as built": six(R["ab_20"]), "Vertical, stock": six(R["st_20"])}, 1)
+    rows_match(p, "<h2>Ladder line", {**{b + " m": six(D["db_" + b]) for b in ("40", "30", "17", "15", "10")}, "20 m (the dipole itself)": six(D["db_20"]),
+               "80 m @ 3.525": six(D["tm_80"]), "160 m @ 1.820": six(D["tm_160"])}, 2)
+    rows_match(p, "<h2>Appendix: standalone", {"DXC 80 m inverted-L (as built)": six(R["ab_80"]), "SG-230 L \u2014 16 m up T1 + 22 m @ az 30\u00b0": six(W["C80"]),
+               "T1 \u2192 T2 span (55 m total)": six(W["A80"]), "T1 \u2192 T3 span (58 m total)": six(W["B80"]), "L, 16 m + 22 m (38 m total)": six(W["C160"]),
+               "T1 \u2192 T2 span (55 m)": six(W["A160"]), "T1 \u2192 T3 span (58 m)": six(W["B160"])}, 2)
+avg = lambda g: float((10 ** (g / 10) * np.sin(np.radians(np.arange(90)))[:, None]).sum() * np.radians(1) ** 2 / (4 * np.pi))
+for b, d in json.load(open("efficiency.json"))["bands"].items():
+    for cfg, v in d.items():
+        a = avg(P["t" + b] if cfg == "ab" else S[b])
+        if abs(a - v) > 0.0015: fail("efficiency.json %s/%s is %.3f but the grid gives %.3f" % (b, cfg, v, a))
+for p in ("report.html", "site_explorer.html"):
+    E = re.search(r'id="expdata">(.*?)</script>', open(p, encoding="utf-8").read(), re.S)
+    if not E: fail("%s: explorer data missing" % p); continue
+    E = json.loads(E.group(1))["grids"]; want = {**{k: R[k] for k in R.files}, **{k: D[k] for k in D.files}}
+    if set(E) != set(want): fail("%s: explorer patterns differ from the grids" % p)
+    for k in set(E) & set(want):
+        if np.abs(np.array(E[k]) - np.clip(want[k][::2], -21, 12)).max() > 0.0501: fail("%s: explorer pattern %s differs from its grid" % (p, k))
+SN = json.load(open("sensitivity.json"))
+for k in R.files:
+    for n, a in (("EU", 40), ("JA", 325), ("SA", 150), ("VK", 250)):
+        lo, hi = SN[k]["all"][n]
+        if not lo - 0.1 <= R[k][10, a] <= hi + 0.1: fail("sensitivity range for %s %s does not contain the published gain" % (k, n))
+if len(FAIL) == nf: ok("%d table rows, both summaries, efficiencies, explorer data and sensitivity ranges agree with the grids" % nrow)
 
 print("9. UNREPLACED PLACEHOLDERS IN BUILT PAGES")
 for f in ["report.html"] + glob.glob("site_*.html"):
@@ -135,7 +187,7 @@ print("10. FIGURE FRESHNESS")
 if os.path.exists("refined.npz"):
     dt = os.path.getmtime("refined.npz")
     SCHEMATIC = {"rigging.png", "tmode_diagram.png", "modeswitch.png",        # concept drawings
-                 "bluff_arc.png", "bluff_map.png", "bluff_sections.png", "siting.png"}  # terrain only
+                 "siting.png"}                                                  # terrain only
     old = [os.path.basename(f) for f in glob.glob("figs/*.png")
            if os.path.getmtime(f) < dt - 5 and os.path.basename(f) not in SCHEMATIC]
     if old: fail("%d figure(s) older than refined.npz, e.g. %s" % (len(old), ", ".join(sorted(old)[:6])))
@@ -152,7 +204,7 @@ print("12. PROVENANCE")
 import provenance
 bad = provenance.check()
 for m in bad: fail(m)
-if not bad: ok("all %d stamped results belong to the current decks and inputs" % len(provenance.load()))
+if not bad: ok("%d stamped results belong to the current decks; %d files match the build manifest" % (len(provenance.load()), len(json.load(open(provenance.MANIFEST)))))
 
 print()
 print("=" * 60)

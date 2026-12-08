@@ -1,4 +1,4 @@
-"""Splice mesa-refined patterns into the 280-030 bluff arc for both configs,
+"""Blend in the lower-ground (bluff) patterns wherever the reflection zone drops, for both configs,
 regenerate all el/az figures, summaries, and CSVs."""
 import numpy as np, json, math, matplotlib
 matplotlib.use("Agg")

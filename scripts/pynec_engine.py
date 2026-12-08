@@ -14,6 +14,7 @@ def load(lines, pattern=True):
         elif k == "GW": g.wire(int(a[0]), int(a[1]), *a[2:8], a[8], 1.0, 1.0)
         elif k == "GE": c.geometry_complete(int(a[0]))
         elif k == "EK": c.set_extended_thin_wire_kernel(True)
+        elif k == "LD": c.ld_card(*[int(v) for v in a[:4]], *a[4:7])
         elif k == "GN": c.gn_card(int(a[0]), int(a[1]), a[4], a[5], a[6], a[7], a[8], a[9])
         elif k == "EX": c.ex_card(int(a[0]), int(a[1]), int(a[2]), 0, a[4], a[5], 0, 0, 0, 0)
         elif k == "FR": c.fr_card(0, 1, a[4], 0)

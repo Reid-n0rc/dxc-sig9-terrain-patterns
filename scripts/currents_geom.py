@@ -3,7 +3,7 @@ containing the 80 m L (bearing 346), current envelope offset perpendicular."""
 import numpy as np, re, json, math, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from model2 import asbuilt_elements, PLATE_R, B80, deck, read_out
+from model2 import asbuilt_elements, B80, deck, read_out
 
 el = json.load(open("final_el.json"))
 BANDS = [("80",3.525),("40",7.025),("30",10.110),("20",14.025),("17",18.080),
@@ -12,11 +12,9 @@ B = math.radians(B80)
 SB, CB = math.sin(B), math.cos(B)
 
 def wire_element_map():
-    """element label and length of each wire, in deck order (feed, elements, spokes)"""
+    """element label of each wire, in deck order: feed, elements. Later tags are the plate."""
     name = lambda k: "80m L" if k == "80" else k + "m"
-    E = asbuilt_elements(el)
-    return ([("feed", 0.35)] + [(name(k), w[2]) for k, ws in E for w in ws] +
-            [("feed", PLATE_R) for k, ws in E])      # plate spokes count as feed
+    return ["feed"] + [name(k) for k, ws in asbuilt_elements(el) for w in ws]
 WMAP = wire_element_map()
 
 def parse(txt, lam):
@@ -48,7 +46,7 @@ for (b,f), ax in zip(BANDS, axes.flat):
     ax.fill_between([-4, 23], -1.2, 0, color="#eceae4", lw=0)
     imax = max(mag for _,_,_,_,mag in [(0,0,0,0,r[4]) for r in rows]) / i0
     for tag in sorted(bytag):
-        lbl = WMAP[tag-1][0] if tag-1 < len(WMAP) else "?"
+        lbl = WMAP[tag-1] if tag-1 < len(WMAP) else "feed"
         pts = bytag[tag]
         us = np.array([p[0] for p in pts]); vs = np.array([p[1] for p in pts])
         Is = np.array([p[2] for p in pts]) / i0

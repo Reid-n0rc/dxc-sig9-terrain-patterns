@@ -3,18 +3,17 @@ hemisphere-average efficiency for as-built and stock configs."""
 import numpy as np, re, json, math, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from model2 import asbuilt_elements, PLATE_R, B80, deck, read_out
+from mesa import segments
+from model2 import asbuilt_elements, B80, deck, read_out
 
 el = json.load(open("final_el.json"))
 BANDS = [("80",3.525),("40",7.025),("30",10.110),("20",14.025),("17",18.080),
          ("15",21.025),("12",24.895),("10",28.025),("6",50.095)]
 
 def wire_element_map():
-    """element label and length of each wire, in deck order (feed, elements, spokes)"""
+    """element label of each wire, in deck order: feed, elements. Later tags are the plate."""
     name = lambda k: "80m L" if k == "80" else k + "m"
-    E = asbuilt_elements(el)
-    return ([("feed", 0.35)] + [(name(k), w[2]) for k, ws in E for w in ws] +
-            [("feed", PLATE_R) for k, ws in E])      # plate spokes count as feed
+    return ["feed"] + [name(k) for k, ws in asbuilt_elements(el) for w in ws]
 WMAP = wire_element_map()
 
 def parse_currents(txt):
@@ -33,12 +32,23 @@ EC = {"10m":"#2a78d6","12m":"#eb6834","17m":"#1baf7a","20m":"#eda100",
 plt.rcParams.update({"font.size":9,"text.color":INK,"axes.edgecolor":GRID,
  "axes.labelcolor":INK2,"xtick.color":INK2,"ytick.color":INK2,"font.family":"DejaVu Sans"})
 
+def moments_of(dk, txt):
+    """current moment per element. Currents within 0.3 m are added as vectors first, because the two
+    sides of a fold-back carry opposing currents and barely radiate."""
+    P, V, I, _, _ = segments(dk, txt); tags = [int(l.split()[1]) for l in dk.splitlines() if l.startswith("GW") for _ in range(int(l.split()[2]))]
+    cell = {}
+    for t, p, v, i in zip(tags, P, V, I):
+        if 1 < t <= len(WMAP): k = (WMAP[t-1],) + tuple(np.floor(p / 0.3).astype(int) * np.array([0, 0, 1]) + np.array([int(np.hypot(p[0], p[1]) / 0.3), 0, 0])); cell[k] = cell.get(k, 0) + i * v
+    out = {}
+    for k, m in cell.items(): out[k[0]] = out.get(k[0], 0) + float(np.linalg.norm(m))
+    return out
+
 SHARE = {}
 fig, axes = plt.subplots(3, 3, figsize=(10.5, 8.6), facecolor=SUR)
 for (b,f), ax in zip(BANDS, axes.flat):
     ax.set_facecolor(SUR)
     lam = 299.792458 / f
-    rows = parse_currents(read_out("dxc"+b, deck(f, el)))
+    dk = deck(f, el); out = read_out("dxc"+b, dk); rows = parse_currents(out)
     # group segments by wire tag; map tag->element
     bytag = {}
     for seg, tag, sl, mag in rows: bytag.setdefault(tag, []).append((sl, mag))
@@ -46,7 +56,7 @@ for (b,f), ax in zip(BANDS, axes.flat):
     # accumulate distance along each element across its wires
     elems = {}
     for tag in sorted(bytag):
-        lbl = WMAP[tag-1][0] if tag-1 < len(WMAP) else "?"
+        lbl = WMAP[tag-1] if tag-1 < len(WMAP) else "feed"
         elems.setdefault(lbl, [])
         elems[lbl] += bytag[tag]
     for lbl, segs_ in elems.items():
@@ -55,7 +65,7 @@ for (b,f), ax in zip(BANDS, axes.flat):
         for sl, mag in segs_:
             d += sl * lam; xs.append(d); ys.append(mag / i0)
         ax.plot(xs, ys, color=EC[lbl], lw=1.8, label=lbl)
-    moments = {l: sum(m*sl for sl,m in s_)*lam for l,s_ in elems.items() if l!="feed"}
+    moments = moments_of(dk, out)
     tot = sum(moments.values())
     dom = max(moments, key=moments.get)
     SHARE[b] = {l: round(100*v/tot, 1) for l, v in moments.items()}

@@ -22,9 +22,10 @@ def prof(b,dmax=300,step=2):
 
 # FIG 1: cross sections
 fig,ax=plt.subplots(figsize=(7.8,4.4),facecolor=SUR); ax.set_facecolor(SUR)
-ax.axvspan(20,150,color="#2a78d6",alpha=0.07,lw=0)
-ax.text(85,258.6,"low-angle reflection zone (1–10° takeoff)",color="#2a78d6",fontsize=8.5,ha="center")
-for b,c,lab in [(323,"#eb6834","323° — toward JA (the bluff)"),(30,"#2a78d6","30° — toward EU"),(150,"#1baf7a","150° — toward SA (rising)")]:
+zone=lambda f,e: max(4/math.tan(math.radians(e)),299.79/f/(4*math.sin(math.radians(e))**2))
+for k,(b,f) in enumerate([("10 m",28.025),("20 m",14.025)]):      # centre of the reflection zone at 10 deg
+    d0=zone(f,10); ax.axvline(d0,color=INK2,lw=1,ls=":"); ax.text(d0+3,237.2,"%s reflects\nnear here at 10°"%b,color=INK2,fontsize=8)
+for b,c,lab in [(325,"#eb6834","325° — toward JA (the bluff)"),(40,"#2a78d6","40° — toward EU"),(150,"#1baf7a","150° — toward SA (rising)")]:
     ds,zs=prof(b); ax.plot(ds,zs,color=c,lw=2.2,label=lab)
 # antenna stick
 ax.plot([0,0],[z0,z0+9],color=INK,lw=2.5)
@@ -32,8 +33,8 @@ ax.plot([0],[z0+9],marker="v",color=INK,ms=5)
 ax.annotate("Sig 9\n(9 m)",xy=(2,z0+7),fontsize=8.5,color=INK)
 ax.set_xlim(-8,300); ax.set_ylim(236,264)
 ax.set_xlabel("distance from antenna base (m)"); ax.set_ylabel("ground elevation (m ASL)")
-ax.set_title("LiDAR cross-sections — the antenna sits on the brink",color=INK,fontsize=12)
-ax.grid(color=GRID,lw=0.6); ax.legend(frameon=False,fontsize=9,loc="upper right")
+ax.set_title("LiDAR cross-sections — the antenna sits on the brink",color=INK,fontsize=12,pad=26)
+ax.grid(color=GRID,lw=0.6); ax.legend(frameon=False,fontsize=9,loc="lower left",bbox_to_anchor=(0,1.0),ncol=4)
 for s in ["top","right"]: ax.spines[s].set_visible(False)
 fig.tight_layout(); fig.savefig("figs/bluff_sections.png",dpi=110,facecolor=SUR); plt.close(fig)
 
@@ -52,7 +53,7 @@ im=ax.imshow(sub,cmap="viridis",extent=ext,origin="lower",alpha=0.55)
 cs=ax.contour(sub,levels=np.arange(238,262,2),extent=ext,origin="lower",colors="k",linewidths=0.4,alpha=0.5)
 ax.clabel(cs,fontsize=6.5,fmt="%d")
 ax.plot(0,0,marker="*",ms=16,color="#e34948",mec="white",mew=1.2)
-for b,lab,c in [(323,"JA","#eb6834"),(30,"EU","#2a78d6"),(150,"SA","#1baf7a")]:
+for b,lab,c in [(325,"JA","#eb6834"),(40,"EU","#2a78d6"),(150,"SA","#1baf7a")]:
     ux,uy=math.sin(math.radians(b)),math.cos(math.radians(b))
     ax.annotate("",xy=(ux*110,uy*110),xytext=(ux*35,uy*35),
                 arrowprops=dict(arrowstyle="->",color=c,lw=2))
@@ -76,10 +77,10 @@ th=np.radians(bs)
 colors=["#eb6834" if v>3 else ("#1baf7a" if v<-3 else "#b9b7b0") for v in drops]
 ax.bar(th,np.clip(drops,0,None),width=np.radians(9),color=colors,edgecolor=SUR,linewidth=1)
 ax.bar(th,np.clip(-drops,0,None),width=np.radians(9),color=colors,alpha=0.35,edgecolor=SUR,linewidth=1)
-for b in [323,30]:
+for b in [325,40]:
     ax.plot([math.radians(b)]*2,[0,9],ls="--",color=INK2,lw=1)
-ax.text(math.radians(323),9.7,"JA",color=INK2,fontsize=9,ha="center")
-ax.text(math.radians(30),9.7,"EU",color=INK2,fontsize=9,ha="center")
+ax.text(math.radians(325),9.7,"JA",color=INK2,fontsize=9,ha="center")
+ax.text(math.radians(40),9.7,"EU",color=INK2,fontsize=9,ha="center")
 ax.set_ylim(0,10)
 ax.set_title("Ground drop 60 m from the base, by bearing\nsolid = drop below antenna (m); faded = rise",color=INK,fontsize=10.5,pad=18)
 fig.tight_layout(); fig.savefig("figs/bluff_arc.png",dpi=110,facecolor=SUR); plt.close(fig)

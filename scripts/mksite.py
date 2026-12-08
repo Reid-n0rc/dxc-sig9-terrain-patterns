@@ -109,7 +109,7 @@ STORY = """
 (with the 80 m inverted-L option) on a bluff-edge lot above Clear Creek: NEC-2 models of every band at the CW
 frequencies, 2 m LiDAR terrain folded into every pattern, Average-Gain-Test-normalized gains, current
 distributions, efficiency, and options for improving the station.
-<strong>The short version:</strong> the ground falls away by up to 9 m toward Japan and over the pole, which helps the high bands on those paths, while a 2–3° horizon limits the south-east. As built, 40 m is the most dependable result and 15 through 6 m look good toward Japan. 30 m is the weak band, because the 80 m L makes it fire upward. A high flat-top could add several dB toward Europe, but its supports still have to be confirmed.
+<strong>The short version:</strong> 80, 40 and 20 m are the dependable results, with modest and even low-angle gain. 30 m is weak, because the 80 m L makes it fire upward. The ground falls away toward Japan and over the pole, which should help the high bands on those paths, but their gains are not settled. A 2–3° horizon limits the south-east. A high flat-top could add several dB toward Europe, but its supports still have to be confirmed.
 <a href="upgrades.html">See the recommendations →</a></p>
 """
 

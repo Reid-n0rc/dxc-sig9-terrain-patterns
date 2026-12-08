@@ -7,19 +7,22 @@ length). Wires that merely cross, or stop a millimetre short, are not joined and
 the engine says nothing. FAIL = connectivity is wrong or ambiguous; warn = wires
 are joined, but the junction is numerically poor. Exits 1 on any FAIL.
 
-Limits: understands GW/GE/GN/EX/FR only. Decks using GM, GS, GX, GR, GA or SP are
+Limits: understands GW/GE/GN/EX/FR only (LD loads are ignored). Decks using GM, GS, GX, GR, GA or SP are
 rejected rather than silently half-checked. A wire group that is meant to be
 isolated (a parasitic element) must be declared with --allow-groups N.
+Two wires meant to run side by side within 10 mm (a fold-back) must be declared in the
+deck by tag and gap in metres, "CM GAP 12 14 0.0060"; a smaller actual gap still fails.
 """
 import argparse, math, sys
 
 UNSUPPORTED = {"GM", "GS", "GX", "GR", "GA", "GH", "GF", "SP", "SM", "GC"}
 MAX_SEG_RATIO = 5.0      # adjacent segment lengths at a junction
 MAX_RADIUS_RATIO = 5.0
+NEAR_MISS = 0.01         # unjoined ends closer than this are treated as a mistake, unless declared
 
 
 def parse(path):
-    wires, ex, freq, bad, ground = [], [], None, set(), False
+    wires, ex, freq, bad, ground, gaps = [], [], None, set(), False, {}
     for ln in open(path):
         p = ln.replace(",", " ").split()
         if not p:
@@ -27,6 +30,8 @@ def parse(path):
         k = p[0].upper()
         if k in UNSUPPORTED:
             bad.add(k)
+        elif k == "CM" and len(p) == 5 and p[1] == "GAP":
+            gaps[frozenset((int(p[2]), int(p[3])))] = float(p[4])
         elif k == "GW":
             c = [float(v) for v in p[3:10]]
             wires.append(dict(tag=int(p[1]), n=int(p[2]), a=tuple(c[:3]), b=tuple(c[3:6]), r=c[6]))
@@ -39,7 +44,7 @@ def parse(path):
     for w in wires:
         w["L"] = math.dist(w["a"], w["b"])
         w["seg"] = w["L"] / max(w["n"], 1)
-    return wires, ex, freq, bad, ground
+    return wires, ex, freq, bad, ground, gaps
 
 
 def closest(p1, q1, p2, q2):
@@ -62,7 +67,7 @@ def closest(p1, q1, p2, q2):
 
 def check(path, allow_groups=1):
     fails, warns = [], []
-    wires, ex, freq, bad, ground = parse(path)
+    wires, ex, freq, bad, ground, declared = parse(path)
     if bad:
         return ["unsupported geometry cards: " + ", ".join(sorted(bad))], []
     if not wires:
@@ -111,11 +116,17 @@ def check(path, allow_groups=1):
                     warns.append("%s: radius step %.1f:1 at the junction" % (pair, rr))
                 continue
             d = closest(u["a"], u["b"], v["a"], v["b"])
-            if min(gaps) <= max(touch, 0.01):
+            want = declared.pop(frozenset((u["tag"], v["tag"])), None)
+            if want is not None:
+                if d < want - 1e-4 or d <= touch:
+                    fails.append("%s: %.5f m apart, but declared %.5f" % (pair, d, want))
+            elif min(gaps) <= max(touch, NEAR_MISS):
                 fails.append("%s: ends %.5f m apart but NOT joined" % (pair, min(gaps)))
             elif d <= touch:
                 fails.append("%s touch or cross away from their ends: NOT joined" % pair)
 
+    if declared:
+        fails.append("GAP declared for joined or missing wires: %s" % sorted(map(sorted, declared)))
     groups = {}
     for i, w in enumerate(wires):
         groups.setdefault(root(i), []).append(w["tag"])

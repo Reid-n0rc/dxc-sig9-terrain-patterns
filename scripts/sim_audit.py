@@ -14,7 +14,7 @@ FREQ = {"80":3.525,"40":7.025,"30":10.110,"20":14.025,"17":18.080,
 
 print("=" * 78)
 print("A. ENGINE OUTPUT FILES")
-pats = {"dxc":"as-built", "nol":"stock", "mesa":"as-built mesa", "mesS":"stock mesa",
+pats = {"dxc":"as-built", "nol":"stock",
         "db":"doublet", "tm":"T-mode", "ds":"south-variant", "w":"SG-230 wire",
         "dip20":"20 m dipole", "jas":"leg-south", "agt":"AGT (PEC)"}
 files = sorted(glob.glob(os.path.join(OUT, "*.out")))

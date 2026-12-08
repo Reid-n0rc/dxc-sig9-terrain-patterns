@@ -7,10 +7,7 @@ AGT = json.load(open("agt.json"))
 if glob.glob("raw_*.npz"): raise SystemExit("raw_*.npz present: grids are already normalised. Delete them only after re-solving.")
 def c(tag): return 10 * np.log10(AGT[tag])
 
-def avg_gain(g):
-    th = np.radians(np.arange(90))
-    G = 10 ** (g / 10.0)
-    return float((G * np.sin(th)[:, None]).sum() * np.radians(1) * np.radians(1) / (4 * np.pi))
+from pipeline import avg_gain
 
 bands = ["80", "40", "30", "20", "17", "15", "12", "10", "6"]
 
@@ -40,20 +37,19 @@ if not os.path.exists("raw_mesa_grids.npz"):
 M = dict(np.load("raw_mesa_grids.npz"))
 for k in M:
     cfg, b = k.split("_")          # ab_80 / st_40
-    M[k] = M[k] - c(("Mab" if cfg == "ab" else "Mst") + b)
+    M[k] = M[k] - c(cfg + b)       # same currents as the flat-ground deck, so the same factor
 np.savez("mesa_grids.npz", **M); stamp("mesa_grids.npz", inputs=["agt.json"], keep=True)
 
-# ---- sg230_grids: wA80n -> wA80, wA80m -> MwA80 ----
+# ---- sg230_grids: wA80n and wA80m share wA80 ----
 if not os.path.exists("raw_sg230_grids.npz"):
     shutil.copy("sg230_grids.npz", "raw_sg230_grids.npz")
 W = dict(np.load("raw_sg230_grids.npz"))
 weff = {}
 for k in W:
     base = k[:-1]                   # strip n/m
-    tag = ("M" if k.endswith("m") else "") + base
     if k.endswith("n"):
         weff[base] = round(avg_gain(W[k]) / AGT[base], 3)
-    W[k] = W[k] - c(tag)
+    W[k] = W[k] - c(base)
 np.savez("sg230_grids.npz", **W); stamp("sg230_grids.npz", inputs=["agt.json"], keep=True)
 
 json.dump(dict(bands=eff, wires=weff, agt_db={k: round(10*np.log10(v), 2) for k, v in AGT.items()}),
