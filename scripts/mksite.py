@@ -36,6 +36,7 @@ PAGEMAP = [
     ("Ladder line", "upgrades"),
     ("Upgrade antenna patterns", "upgrades"),
     ("Recommendations", "upgrades_top"),
+    ("The NEC models", "method"),
     ("Files", "method"),
     ("Method", "method"),
     ("Reproduce", "method"),
@@ -65,7 +66,7 @@ NAV = [
 TITLES = {
     "index":   ("Signature 9 Terrain Patterns", "Where the station stands"),
     "terrain": ("Site & Terrain", "The bluff, the maps, and the best spot on the lot"),
-    "asbuilt": ("As Built", "Nine bands with the 80 m L attached — patterns, currents, and the Japan problem"),
+    "asbuilt": ("As Built", "Nine bands with the 80 m L attached — patterns, currents, and the path to Japan"),
     "stock":   ("Stock Configuration", "What the Signature 9 does with the L removed"),
     "upgrades":("Upgrades", "Recommendations and the antennas worth building"),
     "method":  ("Method & Reproducibility", "The model, the corrections, the files, and the prompt to recreate it all"),
@@ -97,18 +98,16 @@ def navhtml(cur):
         cls = "item cur" if href == cur + ".html" else "item"
         items += '<a class="%s" href="%s"><b>%s</b><small>%s</small></a>' % (cls, href, name, hint)
     return ('<nav class="side"><div class="brand">Signature 9<br>Terrain Patterns</div>'
-            '<div class="call">N0RC · Shawnee KS · 2026-11</div>' + items +
+            '<div class="call">N0RC · Shawnee KS · 2026-12</div>' + items +
             '<div class="gh"><a href="https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns">◆ GitHub repo</a></div></nav>')
 
 STORY = """
 <p class="pagehead-story" style="max-width:72ch">This site documents a complete RF engineering study of a DX Commander Signature 9
 (with the 80 m inverted-L option) on a bluff-edge lot above Clear Creek: NEC-2 models of every band at the CW
 frequencies, 2 m LiDAR terrain folded into every pattern, Average-Gain-Test-normalized gains, current
-distributions, efficiency, and a tested path to a dramatically better station.
-<strong>The short version:</strong> the site is a directional gift — an 8 m bluff spans the entire Japan-polar-Europe arc, the hard half of the world from Kansas, while the south-east quadrant pays for it with a 2–3° ridge — and the antenna underuses the good half. The 80 m L contaminates most bands, the south-through-east arc is terrain-blocked,
-and the biggest wins available are a flat-top in the two 60-ft trees (6–9 dB toward EU on 20–10 m,
-and the best 80/160 m antenna of the study when its ladder line is strapped as a T-vertical)
-plus returning the DXC to stock for Japan duty. <a href="upgrades.html">Start with the upgrade plan →</a></p>
+distributions, efficiency, and options for improving the station.
+<strong>The short version:</strong> the ground falls away by up to 9 m toward Japan and over the pole, which helps the high bands on those paths, while a 2–3° horizon limits the south-east. As built, 40 m is the most dependable result and 15 through 6 m look good toward Japan. 30 m is the weak band, because the 80 m L makes it fire upward. A high flat-top could add several dB toward Europe, but its supports still have to be confirmed.
+<a href="upgrades.html">See the recommendations →</a></p>
 """
 
 ORDER = ["index", "terrain", "asbuilt", "stock", "upgrades", "method", "explorer"]

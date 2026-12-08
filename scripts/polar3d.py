@@ -18,7 +18,8 @@ FLOOR, TOP = -21.0, 12.0
 els = np.arange(90)
 
 def cut(g, az):
-    return np.clip(g[:, az], FLOOR, None)
+    col = np.clip(g[:, az], FLOOR, None)
+    return np.append(col, np.clip(g[89].mean(), FLOOR, None))   # close on the single-valued zenith
 
 for b in BANDS:
     g = R["ab_" + b]
@@ -27,8 +28,8 @@ for b in BANDS:
     ax = fig.add_subplot(projection="polar", facecolor=SUR)
     ax.set_theta_zero_location("E"); ax.set_theta_direction(1)
     ax.set_thetamin(0); ax.set_thetamax(180)
-    th_r = np.radians(els)            # right half: forward azimuth
-    th_l = np.radians(180 - els)      # left half: back azimuth
+    th_r = np.radians(np.arange(91))            # right half: forward azimuth
+    th_l = np.radians(180 - np.arange(91))      # left half: back azimuth
     for (azf, azb), c, lab in [((40, 220), BLUE, "EU plane (40°/220°)"),
                                ((325, 145), ORANGE, "JA plane (325°/145°)")]:
         ax.plot(th_r, cut(g, azf), color=c, lw=2.0, label=lab)

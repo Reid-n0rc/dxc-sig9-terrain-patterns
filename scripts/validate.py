@@ -12,6 +12,7 @@ Catches the silent-failure classes that actually bit this study:
   9. unreplaced %PLACEHOLDER% tokens in the built pages
  10. figures older than the data they depict
  11. site pages missing
+ 12. results solved from decks other than the current ones (provenance.json)
 """
 import numpy as np, json, os, re, glob, sys, math
 
@@ -25,7 +26,7 @@ def ok(msg):   print("  ok    " + msg)
 print("1. GRID RESOLUTION & SHAPE")
 GRIDFILES = ["patterns_final.npz", "stock_grids.npz", "mesa_grids.npz", "refined.npz",
              "doublet_refined.npz", "sg230_refined.npz", "sg230_grids.npz",
-             "sg230_shortL.npz", "corrected.npz", "stock_corrected.npz"]
+             "corrected.npz", "stock_corrected.npz"]
 for fn in GRIDFILES:
     if not os.path.exists(fn): fail("%s missing" % fn); continue
     z = np.load(fn)
@@ -56,7 +57,8 @@ else:
     A = json.load(open("agt.json"))
     v = np.array(list(A.values()))
     if len(A) < 40: fail("only %d AGT factors (expected >=40)" % len(A))
-    if v.min() < 0.5 or v.max() > 5.0: fail("AGT factors out of plausible range %.2f..%.2f" % (v.min(), v.max()))
+    # outside ~0.9-1.1 the model itself is bad; normalising does not repair it
+    if v.min() < 0.9 or v.max() > 1.1: fail("AGT factors outside 0.9-1.1: %.2f..%.2f (fix the geometry/segmentation)" % (v.min(), v.max()))
     else: ok("%d AGT factors, range %.2f..%.2f (%.1f..%.1f dB)" % (len(A), v.min(), v.max(), 10*np.log10(v.min()), 10*np.log10(v.max())))
 
 print("5. GROUND EFFICIENCY BOUNDS")
@@ -132,7 +134,8 @@ if not any("placeholder" in x for x in FAIL): ok("no unreplaced placeholders in 
 print("10. FIGURE FRESHNESS")
 if os.path.exists("refined.npz"):
     dt = os.path.getmtime("refined.npz")
-    SCHEMATIC = {"rigging.png", "tmode_diagram.png", "modeswitch.png"}  # concept drawings, not data plots
+    SCHEMATIC = {"rigging.png", "tmode_diagram.png", "modeswitch.png",        # concept drawings
+                 "bluff_arc.png", "bluff_map.png", "bluff_sections.png", "siting.png"}  # terrain only
     old = [os.path.basename(f) for f in glob.glob("figs/*.png")
            if os.path.getmtime(f) < dt - 5 and os.path.basename(f) not in SCHEMATIC]
     if old: fail("%d figure(s) older than refined.npz, e.g. %s" % (len(old), ", ".join(sorted(old)[:6])))
@@ -144,6 +147,12 @@ need = ["site_index.html", "site_terrain.html", "site_asbuilt.html", "site_stock
 miss = [f for f in need if not os.path.exists(f)]
 if miss: fail("missing site pages: %s" % ", ".join(miss))
 else: ok("all 7 site pages built")
+
+print("12. PROVENANCE")
+import provenance
+bad = provenance.check()
+for m in bad: fail(m)
+if not bad: ok("all %d stamped results belong to the current decks and inputs" % len(provenance.load()))
 
 print()
 print("=" * 60)

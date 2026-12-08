@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 T = np.load("terrain_profiles.npz")
 AZT, R, prof, hor, dhor, z0 = T["az"], T["r"], T["prof"], T["hor"], T["dhor"], float(T["z0"])
 M = np.load("mesa_grids.npz")
-C_ab = np.load("corrected.npz")          # as-built, tilt+knife (341 leg)
+C_ab = np.load("corrected.npz")          # as-built, tilt+knife
 C_st = np.load("stock_corrected.npz")    # stock, tilt+knife
 F = {"80":3.525,"40":7.025,"30":10.110,"20":14.025,"17":18.080,"15":21.025,"12":24.895,"10":28.025,"6":50.095}
 els = np.arange(90)
@@ -54,6 +54,7 @@ AB = refine("ab_", C_ab, ["80","40","30","20","17","15","12","10","6"])
 ST = refine("st_", C_st, ["40","30","20","17","15","12","10","6"])
 np.savez("refined.npz", **{"ab_"+b: AB[b] for b in AB}, **{"st_"+b: ST[b] for b in ST})
 
+from provenance import stamp; stamp("refined.npz",inputs=["corrected.npz","stock_corrected.npz","mesa_grids.npz","terrain_profiles.npz"])
 SUR="#fcfcfb"; INK="#0b0b0b"; INK2="#52514e"; GRID="#dddcd7"
 C={"EU":"#2a78d6","JA":"#eb6834","SA":"#1baf7a","VK":"#eda100"}
 DXAZ={"EU":40,"JA":325,"SA":150,"VK":250}

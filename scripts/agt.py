@@ -6,8 +6,6 @@ from model2 import deck, run, BANDS
 from nol import deck_nol
 from mesa import mesa_deck
 import sg230
-from model2 import AZ
-AZ["80"] = 1.6; AZ["30"] = 1.6
 
 el = json.load(open("final_el.json"))
 els = json.load(open("stock_el.json"))
@@ -28,20 +26,25 @@ def to_pec(txt):
     return re.sub(r"^GN .*$", "GN 1", txt, flags=re.M)
 
 AGT = {}
-def do(tag, txt):
+USED = dict(ab={}, st={}, mesa={}, sg={})
+def do(tag, txt, grp, key):
+    USED[grp][key] = txt
     g = parse_grid(run("agt_" + tag[:6], to_pec(txt)))
     AGT[tag] = avg_gain(g)
-    print("%-10s avgPEC=%.3f  (corr %.1f dB)" % (tag, AGT[tag], 10*np.log10(AGT[tag])))
+    print("%-10s avgPEC=%.3f  (corr %.1f dB)%s" % (tag, AGT[tag], 10*np.log10(AGT[tag]),
+          "" if 0.9 <= AGT[tag] <= 1.1 else "  WARNING: outside 0.9-1.1, fix the model"))
 
-for b, f in BANDS: do("ab" + b, deck(f, el))
-for b, f in BANDS:
-    if b != "80": do("st" + b, deck_nol(f, els))
-for b, f in BANDS: do("Mab" + b, mesa_deck(deck(f, el), f))
-for b, f in BANDS:
-    if b != "80": do("Mst" + b, mesa_deck(deck_nol(f, els), f))
-for name, path in [("A", sg230.A), ("B", sg230.B)]:
-    for band, f in [("80", 3.525), ("160", 1.820)]:
-        do("w%s%s" % (name, band), sg230.wire_deck(f, path, mesa=False))
-        do("Mw%s%s" % (name, band), sg230.wire_deck(f, path, mesa=True))
-json.dump(AGT, open("agt.json", "w"), indent=0)
-print("saved agt.json,", len(AGT), "entries")
+if __name__ == "__main__":
+    for b, f in BANDS: do("ab" + b, deck(f, el), "ab", b)
+    for b, f in BANDS:
+        if b != "80": do("st" + b, deck_nol(f, els), "st", b)
+    for b, f in BANDS: do("Mab" + b, mesa_deck(deck(f, el), f), "mesa", "ab_" + b)
+    for b, f in BANDS:
+        if b != "80": do("Mst" + b, mesa_deck(deck_nol(f, els), f), "mesa", "st_" + b)
+    for k, dk in sg230.decks().items():
+        do(("M" if k.endswith("m") else "") + k[:-1], dk, "sg", k)
+    json.dump(AGT, open("agt.json", "w"), indent=0)
+    from provenance import stamp; stamp("agt.json", decks=USED)
+    print("saved agt.json,", len(AGT), "entries")
+    bad = [k for k, v in AGT.items() if not 0.9 <= v <= 1.1]
+    if bad: raise SystemExit("AVERAGE GAIN TEST FAILED: " + ", ".join(bad))

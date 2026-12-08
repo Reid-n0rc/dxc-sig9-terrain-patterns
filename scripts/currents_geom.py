@@ -3,35 +3,23 @@ containing the 80 m L (bearing 346), current envelope offset perpendicular."""
 import numpy as np, re, json, math, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from model2 import elem_path, AZ
-AZ.setdefault("80", 345.6)
+from model2 import asbuilt_elements, PLATE_R, B80, deck, read_out
 
 el = json.load(open("final_el.json"))
 BANDS = [("80",3.525),("40",7.025),("30",10.110),("20",14.025),("17",18.080),
          ("15",21.025),("12",24.895),("10",28.025),("6",50.095)]
-B = math.radians(345.6)
+B = math.radians(B80)
 SB, CB = math.sin(B), math.cos(B)
 
 def wire_element_map():
-    wires = [("feed", 0.35)]
-    for key in ["10","12","17","20"]:
-        for p0,p1,d in elem_path(key, el[key]): wires.append((key+"m", d))
-    pp = elem_path("40", el["40"]); tot=0
-    for p0,p1,d in pp:
-        if p1[2] <= 9.0+1e-6: wires.append(("40m", d)); tot+=d
-        else:
-            t=(9.0-p0[2])/(p1[2]-p0[2]); wires.append(("40m", d*t)); tot+=d*t; break
-    if el["40"]-tot > 0.05: wires.append(("40m", el["40"]-tot))
-    pp = elem_path("80", el["80"]); tot=0
-    for p0,p1,d in pp:
-        if p1[2] <= 5.0+1e-6: wires.append(("80m L", d)); tot+=d
-        else: break
-    wires.append(("80m L", el["80"]-tot))
-    return wires
+    """element label and length of each wire, in deck order (feed, elements, spokes)"""
+    name = lambda k: "80m L" if k == "80" else k + "m"
+    E = asbuilt_elements(el)
+    return ([("feed", 0.35)] + [(name(k), w[2]) for k, ws in E for w in ws] +
+            [("feed", PLATE_R) for k, ws in E])      # plate spokes count as feed
 WMAP = wire_element_map()
 
-def parse(path, lam):
-    txt = open(path).read()
+def parse(txt, lam):
     m = re.search(r"- - - CURRENTS AND LOCATION - - -.*?\n\s*SEG.*?\n(.*?)\n\s*\n", txt, re.S)
     rows = []
     for ln in m.group(1).splitlines():
@@ -51,7 +39,7 @@ K = 3.2   # metres of envelope offset per unit I/I0
 for (b,f), ax in zip(BANDS, axes.flat):
     ax.set_facecolor(SUR)
     lam = 299.792458 / f
-    rows = parse(r"C:\4nec2\out\dxc%s.out" % b, lam)
+    rows = parse(read_out("dxc"+b, deck(f, el)), lam)
     i0 = rows[0][4]
     bytag = {}
     for tag,x,y,z,mag in rows: bytag.setdefault(tag, []).append((x*SB+y*CB, z, mag))
@@ -83,7 +71,7 @@ for (b,f), ax in zip(BANDS, axes.flat):
     ax.set_aspect("equal")
     ax.grid(color=GRID, lw=0.4, alpha=0.6)
     for sp in ["top","right"]: ax.spines[sp].set_visible(False)
-axes[2,1].set_xlabel("metres along bearing 346° (the 80 m L plane) — view from the side")
+axes[2,1].set_xlabel("metres along bearing %.0f° (the 80 m L plane) — view from the side" % B80)
 axes[1,0].set_ylabel("height (m)")
 handles = [plt.Line2D([0],[0], color=EC[k], lw=2.4, label=k) for k in ["10m","12m","17m","20m","40m","80m L"]]
 fig.legend(handles=handles, ncol=6, loc="lower center", frameon=False, fontsize=9)

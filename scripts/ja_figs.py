@@ -18,7 +18,7 @@ for b in ["80","30","17","12","10"]:
     ax.annotate(b,(20,C["ab_"+b][20,ia]),color="#8a887f",fontsize=8)
 for b,c in hi.items():
     ax.plot(els,C["ab_"+b][:,ia],color=c,lw=2.2,label=f"{b} m")
-ax.set_xlim(0,20); ax.set_ylim(-16,6)
+ax.set_xlim(0,20); ax.set_ylim(-16,9)
 ax.set_xlabel("elevation angle (°)"); ax.set_ylabel("gain toward JA, az 325° (dBi)")
 ax.set_title("The Japan problem — terrain-corrected gain vs arrival angle",color=INK,fontsize=12)
 ax.grid(color=GRID,lw=0.6); ax.legend(frameon=False,fontsize=9,loc="lower right",title="viable bands")
@@ -27,6 +27,7 @@ fig.tight_layout(); fig.savefig("figs/ja_elev.png",dpi=110,facecolor=SUR); plt.c
 
 # Fig 2: H-pol azimuth at 10deg for 10m & 17m with leg axis
 P=np.load("patterns_final.npz")
+from model2 import B80
 def tocomp(row):
     o=np.zeros(360)
     for ip in range(360): o[(90-ip)%360]=row[ip]
@@ -38,12 +39,12 @@ th=np.radians(np.arange(0,361,1))
 for b,c in [("10","#2a78d6"),("17","#eb6834")]:
     h=np.clip(tocomp(P["h"+b][80]),-24,None)
     ax.plot(th,np.append(h,h[:1]),color=c,lw=2,label=f"{b} m H-pol")
-ax.plot([np.radians(345.6)]*2,[-24,8],color=INK2,lw=1.2,ls="--")
-ax.plot([np.radians(165.6)]*2,[-24,8],color=INK2,lw=1.2,ls="--")
-ax.annotate("80 m leg → 323°\n(endfire null axis)",xy=(np.radians(345.6),6),fontsize=8.5,color=INK2,ha="center")
+ax.plot([np.radians(B80)]*2,[-24,8],color=INK2,lw=1.2,ls="--")
+ax.plot([np.radians((B80+180)%360)]*2,[-24,8],color=INK2,lw=1.2,ls="--")
+ax.annotate("80 m leg → %.0f°\n(wire axis)"%B80,xy=(np.radians(B80),6),fontsize=8.5,color=INK2,ha="center")
 ax.annotate("JA",xy=(np.radians(325),-22),fontsize=10,color="#b23030",ha="center",fontweight="bold")
 ax.set_ylim(-24,8); ax.set_yticks([-20,-10,0])
-ax.set_title("Long-wire nulls of the 80 m leg sit 21° off Japan\n(H-pol gain @ 10° elevation, dBi)",color=INK,fontsize=11,pad=14)
+ax.set_title("Horizontally polarised gain from the 80 m leg, %.0f° off Japan\n(flat ground, 10° elevation, dBi)"%abs(B80-325),color=INK,fontsize=11,pad=14)
 ax.grid(color=GRID,lw=0.6); ax.legend(loc="lower left",bbox_to_anchor=(-0.14,-0.12),frameon=False,fontsize=9)
 fig.tight_layout(); fig.savefig("figs/ja_hpol.png",dpi=110,facecolor=SUR); plt.close(fig)
 
@@ -52,7 +53,7 @@ S=np.load("refined.npz")
 bands=["30","20","17","15","12","10"]
 x=np.arange(len(bands)); w=0.38
 fig,ax=plt.subplots(figsize=(7.6,4.0),facecolor=SUR); ax.set_facecolor(SUR)
-cfg=[("ab","as built (L on 2°)","#2a78d6"),("st","stock (L removed, re-pruned)","#eb6834")]
+cfg=[("ab","as built","#2a78d6"),("st","stock (L removed, re-pruned)","#eb6834")]
 for i2,(k,lab,c) in enumerate(cfg):
     vals=[float(S[k+"_"+b][5, 325]) for b in bands]
     ax.bar(x+(i2-0.5)*w,vals,w*0.9,label=lab,color=c,edgecolor=SUR,linewidth=2)
@@ -60,7 +61,7 @@ for i2,(k,lab,c) in enumerate(cfg):
         ax.text(xx,vv+(0.25 if vv>=0 else -0.95),"%+.1f"%vv,ha="center",fontsize=7.2,color=INK2)
 ax.axhline(0,color=GRID,lw=1)
 ax.set_xticks(x); ax.set_xticklabels([b+" m" for b in bands])
-ax.set_ylabel("gain toward JA @ 5° el (dBi)"); ax.set_ylim(-12,3)
+ax.set_ylabel("gain toward JA @ 5° el (dBi)"); ax.set_ylim(-21,6)
 ax.set_title("What removing the L does toward Japan",color=INK,fontsize=12)
 ax.grid(color=GRID,lw=0.6,axis="y"); ax.legend(frameon=False,fontsize=9,loc="lower right")
 for sp in ["top","right"]: ax.spines[sp].set_visible(False)

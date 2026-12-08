@@ -60,7 +60,10 @@ curv = np.degrees(R/ (2*6371000*4/3.))   # 4/3 earth radius refraction
 ang = ang - curv[None,:]
 hor = ang.max(axis=1)
 dhor = R[np.argmax(ang, axis=1)]
-np.savez("terrain_profiles.npz", az=AZ, r=R, prof=prof, hor=hor, dhor=dhor, z0=z0)
+# 3-bin azimuth smoothing (geometric mean for distance); all later steps use these
+_s3 = lambda a: (np.roll(a, 1) + a + np.roll(a, -1)) / 3
+hor_s = _s3(hor); dhor_s = np.exp(_s3(np.log(dhor)))
+np.savez("terrain_profiles.npz", az=AZ, r=R, prof=prof, hor=hor, dhor=dhor, z0=z0, hor_s=hor_s, dhor_s=dhor_s)
 print("lidar hits fraction: %.2f" % (nl/(len(AZ)*len(R))))
 for i in range(0, 72, 4):
     print("az %3d  horizon %+5.2f deg  at %5.0f m   (terrain z there %.0f m)" %

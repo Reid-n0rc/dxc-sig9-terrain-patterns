@@ -37,6 +37,7 @@ for b in bands:
         gc[:,ia]=gt-K[:, ia]
     corr[b]=gc; flat[b]=g
 np.savez("stock_corrected.npz",**{b+"_corr":corr[b] for b in bands},**{b+"_flat":flat[b] for b in bands})
+from provenance import stamp; stamp("stock_corrected.npz",inputs=["stock_grids.npz","terrain_profiles.npz"])
 SUR="#fcfcfb"; INK="#0b0b0b"; INK2="#52514e"; GRID="#dddcd7"
 C={"EU":"#2a78d6","JA":"#eb6834","SA":"#1baf7a","VK":"#eda100"}
 DXAZ={"EU":40,"JA":325,"SA":150,"VK":250}

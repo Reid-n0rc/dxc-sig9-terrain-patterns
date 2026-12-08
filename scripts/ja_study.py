@@ -1,59 +1,23 @@
-import numpy as np, re, json
-from model2 import *
-el=json.load(open("final_el.json"))
-
-def parse_grid(txt):
-    g=np.full((90,360),-99.); gh=np.full((90,360),-99.)
-    for mm in re.finditer(r"^\s+(\d+\.\d\d)\s+(\d+\.\d\d)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+(-?\d+\.\d\d|-999\.99)\s+",txt,re.M):
-        it=int(round(float(mm.group(1)))); ip=int(round(float(mm.group(2))))
-        if 0<=it<90 and 0<=ip<360:
-            g[it,ip]=float(mm.group(5)); gh[it,ip]=float(mm.group(4))
-    return g,gh
-
-# leg-south variant (bearing 180), as-built lengths
-out={}
-for b,f in [("30",10.110),("20",14.025),("17",18.080),("15",21.025),("12",24.895),("10",28.025)]:
-    txt=run("jas"+b, deck(f,el,b80=180.0))
-    g,gh=parse_grid(txt); out[b]=g
-np.savez("legsouth.npz", **{b:out[b] for b in out})
-# convert to compass + terrain-correct at az 325 and 40
-T=np.load("terrain_profiles.npz"); AZT=T["az"]; hor=T["hor"]; dhor=T["dhor"]
-prof=T["prof"]; R=T["r"]; z0=float(T["z0"])
-m=R<=500
-slope=np.degrees(np.arctan((prof[:,m]-z0)@R[m]/(R[m]@R[m])))
-shift=np.clip(-slope,0,3.0)
-els=np.arange(90)
-def tocomp(g):
-    o=np.full((90,360),-99.)
-    for it in range(90):
-        elv=90-it
-        if elv>89: elv=89
-        for ip in range(360): o[elv,(90-ip)%360]=g[it,ip]
-    return o
-def corr_at(gc, azdeg, fMHz):
-    lam=299.792458/fMHz; ia=azdeg//5
-    k=int(np.argmin(np.abs(((AZT-azdeg)+180)%360-180)))
-    gt=np.interp(np.clip(els+shift[k],0,89),els,gc[:,ia])
-    nu=np.radians(hor[k]-els)*np.sqrt(2*dhor[k]/lam)
-    L=np.zeros_like(nu); mm2=nu>-0.78
-    L[mm2]=6.9+20*np.log10(np.sqrt((nu[mm2]-0.1)**2+1)+nu[mm2]-0.1)
-    return gt-np.clip(L,0,25)
-F={"30":10.110,"20":14.025,"17":18.080,"15":21.025,"12":24.895,"10":28.025,"6":50.095}
-# no-L grids from existing out files
-res={}
-for b in ["30","20","17","15","12","10"]:
-    gn,_=parse_grid(open(r"C:\4nec2\out\nol%s.out"%b).read())
-    gs=out[b]
-    C=np.load("corrected.npz")
-    for tag,grid in [("asbuilt",None),("noL",tocomp(gn)),("legS",tocomp(gs))]:
-        if tag=="asbuilt":
-            g325=C[b+"_corr"][:,325]; g40=C[b+"_corr"][:,40]
-        else:
-            g325=corr_at(grid,325,F[b]); g40=corr_at(grid,40,F[b])
-        res.setdefault(b,{})[tag]=dict(ja5=float(g325[5]),ja10=float(g325[10]),eu5=float(g40[5]),eu10=float(g40[10]))
-json.dump(res,open("ja_variants.json","w"),indent=1)
-for b in res:
-    r=res[b]
-    print("%3sm  JA@5: asbuilt %6.1f  noL %6.1f  legS %6.1f | EU@5: %6.1f %6.1f %6.1f"%(
-        b,r["asbuilt"]["ja5"],r["noL"]["ja5"],r["legS"]["ja5"],
-        r["asbuilt"]["eu5"],r["noL"]["eu5"],r["legS"]["eu5"]))
+"""Leg-south variant: the whole antenna turned so the L runs 180 deg, as-built lengths.
+Terrain-corrected WITHOUT the bluff splice, so compare only within ja_variants.json."""
+import numpy as np, json
+from model2 import deck, run, BANDS
+from mesa import parse_grid
+from agt import avg_gain, to_pec
+from doublet import tocomp, shift, els
+from terrain_w import kedge
+from provenance import stamp
+el = json.load(open("final_el.json")); C = np.load("corrected.npz"); S = np.load("stock_corrected.npz")
+G, D, res = {}, {}, {}
+for b, f in BANDS:
+    if b in ("80", "40", "6"): continue
+    D[b] = deck(f, el, b80=180.0)
+    g = parse_grid(run("jas" + b, D[b])); a = avg_gain(parse_grid(run("jasp" + b, to_pec(D[b]))))
+    if not 0.9 <= a <= 1.1: raise SystemExit("average gain %.3f out of range: %s m" % (a, b))
+    G[b] = g - 10 * np.log10(a); c = tocomp(G[b])
+    legs = np.stack([np.interp(np.clip(els + shift[i], 0, 89), els, c[:, i]) for i in range(360)], axis=1) - kedge(299.792458 / f)
+    res[b] = {t: {"%s%d" % (n, e): round(float(q[e, az]), 1) for n, az in (("ja", 325), ("eu", 40)) for e in (5, 10)}
+              for t, q in (("asbuilt", C[b + "_corr"]), ("noL", S[b + "_corr"]), ("legS", legs))}
+    print(b, res[b])
+np.savez("legsouth.npz", **G); stamp("legsouth.npz", decks=D)
+json.dump(res, open("ja_variants.json", "w"), indent=1)

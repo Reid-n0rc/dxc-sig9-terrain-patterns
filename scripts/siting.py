@@ -7,7 +7,6 @@ from matplotlib.path import Path as MPath
 from matplotlib.patches import Polygon as MPoly
 from scipy.ndimage import distance_transform_edt
 
-D = r"C:\Users\kc0id\Documents\DXC-Sig9-model"
 d = np.load("lidar_dem.npz")
 dem, x0, y0, res = d["dem"], float(d["x0"]), float(d["y0"]), float(d["res"])
 ny, nx = dem.shape; SX, SY = 340630.2, 4319903.7
@@ -17,11 +16,11 @@ def zat(x, y):
     ix = int(round((x + SX - x0) / res)); iy = int(round((y + SY - y0) / res))
     return demf[iy, ix]
 
-parcel = json.load(open(D + r"\data\parcel_mine.geojson"))["features"][0]["geometry"]
+parcel = json.load(open("parcel_mine.geojson"))["features"][0]["geometry"]
 ring = parcel["coordinates"][0]
 P = [(x - SX, y - SY) for x, y in ring]
 ppath = MPath(P)
-blds = json.load(open(D + r"\data\buildings_nearby.geojson"))["features"]
+blds = json.load(open("buildings_nearby.geojson"))["features"]
 house = None
 for f in blds:
     g = f["geometry"]; rr = g["coordinates"][0] if g["type"] == "Polygon" else g["coordinates"][0][0]

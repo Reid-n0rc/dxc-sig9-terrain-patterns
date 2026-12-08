@@ -5,6 +5,7 @@ from matplotlib.patches import Polygon as MPoly
 from scipy.ndimage import distance_transform_edt
 from pyproj import Transformer
 import os
+from model2 import B80
 
 d=np.load("lidar_dem.npz")
 dem,x0,y0,res=d["dem"],float(d["x0"]),float(d["y0"]),float(d["res"])
@@ -17,10 +18,10 @@ plt.rcParams.update({"font.size":10,"text.color":INK,"axes.edgecolor":GRID,
 t=Transformer.from_crs("EPSG:4326","EPSG:26915",always_xy=True)
 def loc(x,y): return x-SX, y-SY
 # geometry
-mine=json.load(open(r"C:\Users\kc0id\Documents\DXC-Sig9-model\data\parcel_mine.geojson"))["features"][0]["geometry"]
-nb=json.load(open(r"C:\Users\kc0id\Documents\DXC-Sig9-model\data\parcels_nearby.geojson"))["features"]
-bl=json.load(open(r"C:\Users\kc0id\Documents\DXC-Sig9-model\data\buildings_nearby.geojson"))["features"]
-streets=json.load(open(r"C:\Users\kc0id\Documents\DXC-Sig9-model\data\streets_osm.json"))
+mine=json.load(open("parcel_mine.geojson"))["features"][0]["geometry"]
+nb=json.load(open("parcels_nearby.geojson"))["features"]
+bl=json.load(open("buildings_nearby.geojson"))["features"]
+streets=json.load(open("streets_osm.json"))
 def rings(geom):
     if geom["type"]=="Polygon": return geom["coordinates"]
     out=[]
@@ -79,7 +80,7 @@ def draw(W, fname, title, contour_int, label_streets, lw_parcel=2.4):
         xs,ys=zip(*[loc(px,py) for px,py in ring])
         ax.plot(xs,ys,color="#e34948",lw=lw_parcel,zorder=7)
     # 80m L leg + antenna
-    ux,uy=math.sin(math.radians(345.6)),math.cos(math.radians(345.6))
+    ux,uy=math.sin(math.radians(B80)),math.cos(math.radians(B80))
     ax.plot([0,14.8*ux],[0,14.8*uy],color="#eb6834",lw=2,zorder=8)
     ax.plot(0,0,marker="*",ms=15,color="#e34948",mec="white",mew=1.1,zorder=9)
     for b,lab,c in [(323,"JA","#eb6834"),(30,"EU","#2a78d6")]:
@@ -93,6 +94,6 @@ def draw(W, fname, title, contour_int, label_streets, lw_parcel=2.4):
     print("wrote",fname)
 
 draw(170,"figs/plan_area.png",
-     "6362 Payne St (red) — streets, parcels, buildings on LiDAR relief\ncontours 2 m · ★ antenna · orange = 80 m L leg (341°)",2,True)
+     "6362 Payne St (red) — streets, parcels, buildings on LiDAR relief\ncontours 2 m · ★ antenna · orange = 80 m L leg (%.0f°, unmeasured)"%B80,2,True)
 draw(48,"figs/plan_parcel.png",
      "The lot up close — 1 m contours\n★ antenna · orange = 80 m L horizontal leg",1,False,lw_parcel=3.0)

@@ -54,6 +54,7 @@ for b in bands:
 np.savez("corrected.npz", **{b+"_corr":corr[b]["corr"] for b in bands},
          **{b+"_flat":corr[b]["flat"] for b in bands})
 
+from provenance import stamp; stamp("corrected.npz",inputs=["patterns_final.npz","terrain_profiles.npz"])
 # ---------- plotting ----------
 SUR="#fcfcfb"; INK="#0b0b0b"; INK2="#52514e"; GRID="#dddcd7"
 C={"EU":"#2a78d6","JA":"#eb6834","SA":"#1baf7a","VK":"#eda100"}
