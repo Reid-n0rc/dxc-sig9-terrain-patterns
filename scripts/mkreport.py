@@ -216,6 +216,8 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>""" + CSS + """</style>
 <main>
+<div class="warn" role="note" id="sitewarn" style="max-width:none;margin:22px 0;"><strong>Don't act on these results yet (8 December 2026).</strong> A review found errors in the antenna model: in the bluff calculation the ground radials float in the air instead of lying on the earth, the wire is modelled without its insulation, and the spreaders and feed plates are the wrong size. Gains, rankings and recommendations on every page may change by several dB. Corrected results are being prepared.</div>
+
 <div class="kicker">Antenna \u00b7 Terrain \u00b7 Propagation study</div>
 <h1>Signature 9 Terrain Patterns</h1>
 <div class="byline">N0RC \u00b7 39.013654 \u221294.840761 \u00b7 253 m ASL \u00b7 DX Commander Signature 9 + 80 m inverted-L (leg \u2192 %LEG%\u00b0, not yet measured) \u00b7 64 \u00d7 10 m radials \u00b7 NEC-2 + LiDAR + USGS 1\u2033 DEM \u00b7 2026-12-08</div>

@@ -8,6 +8,9 @@ style = re.search(r"<style>(.*?)</style>", src, re.S).group(1)
 main = re.search(r"<main>(.*)</main>", src, re.S).group(1)
 
 # split into prelude + h2 sections
+warning = re.search(r'<div class="warn" role="note" id="sitewarn".*?</div>', main, re.S)   # shown at the top of every page
+warning = warning.group(0) if warning else ""
+main = main.replace(warning, "", 1) if warning else main
 parts = re.split(r"(?=<h2>)", main)
 prelude, sections = parts[0], parts[1:]
 
@@ -125,7 +128,7 @@ for i, pg in enumerate(ORDER):
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap\">\n"
             "<style>%s%s</style>\n%s\n<main>%s</main>\n") % (
             t if pg == "index" else t + " · Signature 9 Terrain Patterns",
-            style, NAVCSS, navhtml(pg), body)
+            style, NAVCSS, navhtml(pg), warning + body)
     out = "site_%s.html" % pg
     open(out, "w", encoding="utf-8").write(page)
     print(out, len(page) // 1024, "KB,", len(pages[pg] if pg != "upgrades" else pages[pg]), "sections")

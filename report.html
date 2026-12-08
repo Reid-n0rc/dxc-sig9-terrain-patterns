@@ -53,6 +53,8 @@ details pre{margin:0;padding:10px 14px;border-top:1px solid var(--line);overflow
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 </style>
 <main>
+<div class="warn" role="note" id="sitewarn" style="max-width:none;margin:22px 0;"><strong>Don't act on these results yet (8 December 2026).</strong> A review found errors in the antenna model: in the bluff calculation the ground radials float in the air instead of lying on the earth, the wire is modelled without its insulation, and the spreaders and feed plates are the wrong size. Gains, rankings and recommendations on every page may change by several dB. Corrected results are being prepared.</div>
+
 <div class="kicker">Antenna · Terrain · Propagation study</div>
 <h1>Signature 9 Terrain Patterns</h1>
 <div class="byline">N0RC · 39.013654 −94.840761 · 253 m ASL · DX Commander Signature 9 + 80 m inverted-L (leg → 346°, not yet measured) · 64 × 10 m radials · NEC-2 + LiDAR + USGS 1″ DEM · 2026-12-08</div>
@@ -2511,6 +2513,8 @@ html = (&quot;&quot;&quot;&lt;title&gt;Signature 9 Terrain Patterns&lt;/title&gt
 &lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap&quot;&gt;
 &lt;style&gt;&quot;&quot;&quot; + CSS + &quot;&quot;&quot;&lt;/style&gt;
 &lt;main&gt;
+&lt;div class=&quot;warn&quot; role=&quot;note&quot; id=&quot;sitewarn&quot; style=&quot;max-width:none;margin:22px 0;&quot;&gt;&lt;strong&gt;Don&#x27;t act on these results yet (8 December 2026).&lt;/strong&gt; A review found errors in the antenna model: in the bluff calculation the ground radials float in the air instead of lying on the earth, the wire is modelled without its insulation, and the spreaders and feed plates are the wrong size. Gains, rankings and recommendations on every page may change by several dB. Corrected results are being prepared.&lt;/div&gt;
+
 &lt;div class=&quot;kicker&quot;&gt;Antenna \u00b7 Terrain \u00b7 Propagation study&lt;/div&gt;
 &lt;h1&gt;Signature 9 Terrain Patterns&lt;/h1&gt;
 &lt;div class=&quot;byline&quot;&gt;N0RC \u00b7 39.013654 \u221294.840761 \u00b7 253 m ASL \u00b7 DX Commander Signature 9 + 80 m inverted-L (leg \u2192 %LEG%\u00b0, not yet measured) \u00b7 64 \u00d7 10 m radials \u00b7 NEC-2 + LiDAR + USGS 1\u2033 DEM \u00b7 2026-12-08&lt;/div&gt;
@@ -3086,6 +3090,9 @@ style = re.search(r&quot;&lt;style&gt;(.*?)&lt;/style&gt;&quot;, src, re.S).grou
 main = re.search(r&quot;&lt;main&gt;(.*)&lt;/main&gt;&quot;, src, re.S).group(1)
 
 # split into prelude + h2 sections
+warning = re.search(r&#x27;&lt;div class=&quot;warn&quot; role=&quot;note&quot; id=&quot;sitewarn&quot;.*?&lt;/div&gt;&#x27;, main, re.S)   # shown at the top of every page
+warning = warning.group(0) if warning else &quot;&quot;
+main = main.replace(warning, &quot;&quot;, 1) if warning else main
 parts = re.split(r&quot;(?=&lt;h2&gt;)&quot;, main)
 prelude, sections = parts[0], parts[1:]
 
@@ -3203,7 +3210,7 @@ for i, pg in enumerate(ORDER):
             &quot;&lt;link rel=\&quot;stylesheet\&quot; href=\&quot;https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap\&quot;&gt;\n&quot;
             &quot;&lt;style&gt;%s%s&lt;/style&gt;\n%s\n&lt;main&gt;%s&lt;/main&gt;\n&quot;) % (
             t if pg == &quot;index&quot; else t + &quot; · Signature 9 Terrain Patterns&quot;,
-            style, NAVCSS, navhtml(pg), body)
+            style, NAVCSS, navhtml(pg), warning + body)
     out = &quot;site_%s.html&quot; % pg
     open(out, &quot;w&quot;, encoding=&quot;utf-8&quot;).write(page)
     print(out, len(page) // 1024, &quot;KB,&quot;, len(pages[pg] if pg != &quot;upgrades&quot; else pages[pg]), &quot;sections&quot;)

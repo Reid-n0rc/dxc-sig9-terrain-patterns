@@ -6,9 +6,9 @@ at 39.013654, -94.840761, 253 m ASL. 64×10 m radials. The decks put the 80 m le
 
 **Adapting this to another site, or maintaining it? Read [AGENTS.md](AGENTS.md) first.**
 
-**Status:** re-solved on 2026-12-08 after correcting the NEC geometry. Bands marked † on the site are provisional,
-and the flat-top designs assume supports that have not been surveyed. Open measurements are tracked in
-[Issues](https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns/issues).
+**Status: don't act on these results yet.** A review on 2026-12-08 found that the bluff model floats the ground radials in
+the air, the wire is modelled without insulation, and the spreaders and feed plates are the wrong size. A corrected
+re-solve is in progress. Open measurements are tracked in [Issues](https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns/issues).
 
 Live site: https://reid-n0rc.github.io/dxc-sig9-terrain-patterns/
 

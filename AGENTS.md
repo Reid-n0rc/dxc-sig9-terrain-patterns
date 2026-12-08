@@ -7,6 +7,10 @@ transfer to any other site or antenna.
 
 ## Status: read before quoting any result
 
+**The published results are known to be wrong and are being re-solved.** `mesa_deck()` floats 8 radials in the air
+instead of 64 on the earth, the wire has no insulation, and the spreader and plate sizes are wrong (measured:
+9 in diameter spreaders and plates, with the radial plate 2 in below the feed plate).
+
 Everything on the site comes from one `scripts/rebuild.py` run on the current decks, apart from
 `bluff.html`, which is an older standalone page that nothing links to. Open limits:
 
