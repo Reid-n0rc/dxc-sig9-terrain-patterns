@@ -104,6 +104,9 @@ TERRAIN CORRECTIONS
   clipped 0..1, faded toward 0 for d < 60 m (rays landing on the mesa top) and
   smoothed +-7 deg in azimuth for the zone's lateral width. Use h_eff ~4 m for
   the verticals, 15 m for the flat-top, 8 m for T-mode.
+  This is an approximation: NEC-2 cannot lay radials on a slope. The repo's
+  openems/ folder has a second model that does (3-D FDTD, soil shaped by LiDAR;
+  read OPENEMS.md). It has no slope results yet, so do not quote any.
 - As elevation -> 90 deg the specular point moves directly beneath the antenna
   and the Fresnel zone becomes a centred disc: converge the weight onto its
   azimuthal mean over el 40-85 deg, or the composite is multi-valued at the

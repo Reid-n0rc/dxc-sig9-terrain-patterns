@@ -414,6 +414,31 @@
   "content": "ff19f7002b1d41ae",
   "step": "nec_models"
  },
+ "figs/oems_ab.png": {
+  "code": null,
+  "content": "9dec1fdc01e3cc26",
+  "step": "source"
+ },
+ "figs/oems_detail.png": {
+  "code": null,
+  "content": "9fd0a7e2d2045cc4",
+  "step": "source"
+ },
+ "figs/oems_mesh.png": {
+  "code": null,
+  "content": "db1c8817702bc0c8",
+  "step": "source"
+ },
+ "figs/oems_section.png": {
+  "code": null,
+  "content": "1d03fd7ad4ba29ca",
+  "step": "source"
+ },
+ "figs/oems_st.png": {
+  "code": null,
+  "content": "0a544569370e1a4b",
+  "step": "source"
+ },
  "figs/p3d_10.png": {
   "code": "971d140fd7c5bdd1",
   "content": "b1c3b007709cc800",
@@ -865,13 +890,13 @@
   "step": "refine"
  },
  "report.html": {
-  "code": "207b211f9b29bdaf",
-  "content": "06d74e13eaaca6fe",
+  "code": "eeb1b2f4d4d578bd",
+  "content": "1100566f8cdea3c7",
   "step": "mkreport"
  },
  "reproduction-prompt.txt": {
-  "code": "207b211f9b29bdaf",
-  "content": "bdd9f4eed50c2c03",
+  "code": "eeb1b2f4d4d578bd",
+  "content": "a90168bbad6ed5e4",
   "step": "mkreport"
  },
  "sensitivity.json": {
@@ -895,38 +920,38 @@
   "step": "sg230"
  },
  "site_asbuilt.html": {
-  "code": "2d8aa5f0a68308c9",
-  "content": "c6f4ee4479be8e39",
+  "code": "4306690d61713935",
+  "content": "65182e69625ba4ce",
   "step": "mksite"
  },
  "site_explorer.html": {
-  "code": "2d8aa5f0a68308c9",
-  "content": "31fa6cd548982a92",
+  "code": "4306690d61713935",
+  "content": "9ac21da8e5e239b0",
   "step": "mksite"
  },
  "site_index.html": {
-  "code": "2d8aa5f0a68308c9",
-  "content": "dcf77ef7b5b222bd",
+  "code": "4306690d61713935",
+  "content": "1685769317b08103",
   "step": "mksite"
  },
  "site_method.html": {
-  "code": "2d8aa5f0a68308c9",
-  "content": "4d76018123c0f999",
+  "code": "4306690d61713935",
+  "content": "370ec781ab3aecde",
   "step": "mksite"
  },
  "site_stock.html": {
-  "code": "2d8aa5f0a68308c9",
-  "content": "1ad8b9d76176835b",
+  "code": "4306690d61713935",
+  "content": "d7503b95730088eb",
   "step": "mksite"
  },
  "site_terrain.html": {
-  "code": "2d8aa5f0a68308c9",
-  "content": "f5d67f3ba904a067",
+  "code": "4306690d61713935",
+  "content": "cebe1dd2007d9ba9",
   "step": "mksite"
  },
  "site_upgrades.html": {
-  "code": "2d8aa5f0a68308c9",
-  "content": "a6430a84226923ae",
+  "code": "4306690d61713935",
+  "content": "b842c76a68f4673b",
   "step": "mksite"
  },
  "site_z.json": {

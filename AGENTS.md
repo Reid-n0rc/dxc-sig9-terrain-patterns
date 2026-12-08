@@ -13,6 +13,8 @@ page until the bluff approximation has been compared with a simulation of the ra
 
 - **The bluff method is an approximation.** It keeps flat-ground currents and lowers a flat reflecting plane by 8 m. It does
   not model the sloping radials, and it supplies several dB toward Japan on 15, 12 and 10 m.
+- **The openEMS slope model has no results yet.** `openems/` holds the model, images and finished single-wire and fold-back checks. The
+  full-antenna runs are still going. Don't quote or predict a slope result.
 - **Only as-built 80, 40 and 20 m and stock 40 and 30 m are steady** (2 dB or less toward Europe and Japan) against the
   unmeasured details, soil apart. Compare configurations only where the difference is larger than the ranges in
   `data/sensitivity.json`. There are two: 30 m toward Japan, where stock
@@ -105,6 +107,16 @@ every grid, table, figure, deck and page, with the code that made it. `validate.
 installing, or at any later time, check the repo itself with `python scripts/provenance.py`. Call `stamp()` in any
 new script that writes a grid, and add the script to `SOLVE` or `PLOT`.
 
+### openEMS (radials on the real slope)
+
+Read [openems/OPENEMS.md](openems/OPENEMS.md) for the model, checks, run order and limits. It is separate from `rebuild.py`, which only
+copies its five images (`figs/oems_*.png`) and runs `openems/check_repo.py`. That check fails if an image is out of date, or if
+`openems/model2.py` and `scripts/model2.py` no longer write the same decks.
+
+**Don't edit these while cases are running or their results are in use:** `openems_model.py`, `openems_geo.py`, `openems_run_cases.py`,
+`thinwire.py`, `pair2d.py`, `model2.py` and `terr.npz` in `openems/`. Every run is tied to their exact bytes, so any change means solving
+every case again.
+
 ## NEC model rules
 
 NEC joins wires only where segment **ends** coincide. A 1 mm gap is an open circuit and NEC gives no
@@ -192,7 +204,7 @@ Leave the repo describing one current model. Git history is the archive.
 
 | Changed | Also do |
 |---|---|
-| Geometry, bearing or lengths | `rebuild.py --install` |
+| Geometry, bearing or lengths | `rebuild.py --install`. Then update `openems/` (its `model2.py`, and `terr.npz` if the bearing changed), redraw its images and solve its cases again |
 | Soil or radials | Same |
 | Terrain data or site position | The terrain stage, then `rebuild.py --install`; recheck `DH`, `full_drop`, `full_rise`, `HS` |
 | Frequencies or target bearings | Every duplicate listed above, then re-run |

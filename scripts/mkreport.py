@@ -191,6 +191,9 @@ h3{font-size:1.25rem;font-weight:600;margin:0;}
 .card .no{font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:.72rem;letter-spacing:.1em;}
 figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;}
 figure img{max-width:100%;display:block;border-radius:3px;}
+figcaption{font-size:.88rem;color:#52514e;padding:6px 2px 0;}
+.figs.even{grid-template-columns:1fr 1fr;}
+@media(max-width:720px){.figs.even{grid-template-columns:1fr;}}
 .figs{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:start;}
 @media(max-width:720px){.figs{grid-template-columns:1fr;}}
 .plate{margin:30px 0;}
@@ -254,7 +257,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <figure><img src="%BLARC%" alt="ground drop at 60 m by bearing"></figure>
 </div>
 <figure><img src="%BLMAP%" alt="LiDAR relief map around the antenna"></figure>
-<p class="note"><strong>Terrain model (applied to every number and plot on this page):</strong> the antenna and its 64 radials lie on the ground at the top of the bluff, so the wire currents come from one solution on local ground. The far field is then worked out twice: with the reflecting ground level with the base, and with it 8 m lower. The second calculation adds the direct and ground-reflected rays from every wire segment; with no drop it matches NEC’s own pattern within %HYB% dB. The two are blended for each azimuth and elevation, at every bearing, by how far the ground has dropped where that ray reflects: the zone each ray actually uses sits at d = max(h/tanθ, λ/4sin²θ) (specular point or Fresnel-zone scale, whichever dominates), the LiDAR profile is read there, and the weight is the measured drop toward the valley over the full 8 m bluff height — faded for zones under 60 m (the mesa top) and smoothed ±7° in azimuth for the reflection zone’s lateral width. Horizontal wires get the mirror treatment where the ground rises (re-solved at 9.5 m effective height, rise/5.5 m weight). The horizon knife-edge (ITU-R P.526) uses a 3-bin smoothed horizon and the same lateral smoothing. All patterns Average-Gain-Test normalized. All gains are dBi — referenced to an isotropic radiator (subtract 2.15 dB for dBd vs a free-space half-wave dipole); configurations are compared against each other rather than an abstract reference because any real reference antenna over this ground would carry its own terrain gains and losses. A quantitative seam audit (azimuthal first-differences vs raw-component gradients) finds no splice artifacts beyond ~2 dB residuals at genuine terrain transitions. <strong>This terrain method is an approximation and has not been checked against on-air measurements or a ray-tracing tool.</strong> On 15 through 6 m it supplies several dB of the gain toward Japan.</p>
+<p class="note"><strong>Terrain model (applied to every number and plot on this page):</strong> the antenna and its 64 radials lie on the ground at the top of the bluff, so the wire currents come from one solution on local ground. The far field is then worked out twice: with the reflecting ground level with the base, and with it 8 m lower. The second calculation adds the direct and ground-reflected rays from every wire segment; with no drop it matches NEC’s own pattern within %HYB% dB. The two are blended for each azimuth and elevation, at every bearing, by how far the ground has dropped where that ray reflects: the zone each ray actually uses sits at d = max(h/tanθ, λ/4sin²θ) (specular point or Fresnel-zone scale, whichever dominates), the LiDAR profile is read there, and the weight is the measured drop toward the valley over the full 8 m bluff height — faded for zones under 60 m (the mesa top) and smoothed ±7° in azimuth for the reflection zone’s lateral width. Horizontal wires get the mirror treatment where the ground rises (re-solved at 9.5 m effective height, rise/5.5 m weight). The horizon knife-edge (ITU-R P.526) uses a 3-bin smoothed horizon and the same lateral smoothing. All patterns Average-Gain-Test normalized. All gains are dBi — referenced to an isotropic radiator (subtract 2.15 dB for dBd vs a free-space half-wave dipole); configurations are compared against each other rather than an abstract reference because any real reference antenna over this ground would carry its own terrain gains and losses. A quantitative seam audit (azimuthal first-differences vs raw-component gradients) finds no splice artifacts beyond ~2 dB residuals at genuine terrain transitions. <strong>This terrain method is an approximation and has not been checked against on-air measurements or a ray-tracing tool.</strong> On 15 through 6 m it supplies several dB of the gain toward Japan. A second model, with the radials lying on the real slope, is <a href="#openems">being solved in openEMS</a>; it has no results yet.</p>
 
 <h2>Band summary \u2014 terrain-corrected gain at 10\u00b0 elevation (dBi)</h2>
 <div class="twrap"><table>
@@ -514,12 +517,50 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <p>Drawn from the same input files that are solved. Elements are coloured by band.</p>
 <figure><img src="%NEC_plate%" alt="feed plate from above with element order, and wire radius against height"></figure>
 <figure style="margin:12px 0"><img src="%NEC_bluff%" alt="side view of the ground toward Japan with the antenna and radials on it and the lower reflecting plane"></figure>
-<div class="figs" style="grid-template-columns:1fr 1fr">
+<div class="figs even">
 <figure><img src="%NEC_asbuilt%" alt="3-D view of the as-built NEC model with the 80 m leg and 64 radials"></figure>
 <figure><img src="%NEC_stock%" alt="3-D view of the stock NEC model without the 80 m leg"></figure>
 <figure><img src="%NEC_doublet%" alt="3-D view of the flat-top doublet model at 15 m"></figure>
 <figure><img src="%NEC_tmode%" alt="3-D view of the strapped T model"></figure>
 </div>
+
+
+<h2>Radials on the real slope: the openEMS model (work in progress)</h2>
+<p id="openems" style="scroll-margin-top:90px"><strong>The full-antenna runs are still going. There are no slope results yet, and no number on this site comes from this model.</strong> This section shows what is being solved and which checks are done.</p>
+<p><strong>Why another program?</strong> NEC-2 has one flat, endless ground, so it can’t lay radials on a hillside. Here the ground 10 m from the mast is 3.8 m lower to the north and 0.9 m higher to the south. The NEC results on this site use flat-ground currents and a lower reflecting plane instead.</p>
+<p><strong>What openEMS does instead.</strong> It divides the soil, air and antenna into small cells and solves the fields in all of them. The soil takes its shape from LiDAR, and all 64 radials lie on its surface. The antenna, radials and nearby slope are solved together.</p>
+<figure style="margin:12px 0"><img src="%OEMS_section%" alt="Section through the mast in the openEMS model: the soil surface falls away on one side and the radials follow it"><figcaption>Section through the mast. The radials follow the soil surface, downhill on one side.</figcaption></figure>
+<div class="figs even" style="margin:12px 0">
+<figure><img src="%OEMS_ab%" alt="3-D view of the as-built antenna in openEMS, with the 80 m leg above sloping ground and 64 radials lying on it"><figcaption>As built, with the 80 m wire. Its bearing has not been measured.</figcaption></figure>
+<figure><img src="%OEMS_st%" alt="3-D view of the stock antenna in openEMS on the same sloping ground with 64 radials"><figcaption>Stock, without the 80 m wire.</figcaption></figure>
+</div>
+<figure style="margin:12px 0"><img src="%OEMS_detail%" alt="Left: feed plate from above with the position of each wire. Right: the folded tops of the 40, 30 and 20 m wires"><figcaption>Feed plate and fold-backs. Widths on the right are stretched. The 20 and 30 m folds really touch; they are drawn 6 mm apart and given the electrical values of a touching pair.</figcaption></figure>
+<figure style="margin:12px 0"><img src="%OEMS_mesh%" alt="Left: the 64 radials from above, each following mesh lines in small steps. Right: section along the 80 m leg with the soil surface as a fine staircase"><figcaption>The mesh. Radials (left) and soil surface (right) follow the cells, so both are fine staircases. Cells are 1 cm at wire ends, 3 cm beside wires and up to 0.6 m farther out.</figcaption></figure>
+<h3 class="srch">Checks done so far</h3>
+<p>One wire alone on flat ground, where NEC-2 can be used for comparison:</p>
+<div class="twrap"><table><tr><th>Wire</th><th>NEC-2</th><th>openEMS</th></tr>
+<tr><td>Bare 10 m tall vertical at 7.025 MHz</td><td>32.1 − j30.6 Ω</td><td>31.1 − j33.1 Ω</td></tr>
+<tr><td>Insulated 10 m band wire, resonance</td><td>28.15–28.18 MHz</td><td>27.96–27.98 MHz</td></tr>
+</table></div>
+<p>Folding back the end of a wire lowers its resonance. This table gives the resonance with the fold divided by the resonance without it. The reference is a separate wire solver written for this check.</p>
+<div class="twrap"><table><tr><th>Wire</th><th>Reference</th><th>NEC-2</th><th>openEMS</th></tr>
+<tr><td>10 m</td><td>0.9958</td><td>0.9952</td><td>0.9968</td></tr>
+<tr><td>12 m</td><td>0.9963</td><td>0.9958</td><td>0.9973</td></tr>
+<tr><td>17 m</td><td>0.9973</td><td>0.9969</td><td>0.9980</td></tr>
+<tr><td>30 m</td><td>0.9890</td><td>0.9881</td><td>0.9888</td></tr>
+<tr><td>20 m test wire, perfect ground</td><td>0.9795</td><td>0.9780</td><td>0.9790</td></tr>
+</table></div>
+<p class="note">These checks cover single wires on flat ground. They don’t test the full antenna or the slope.</p>
+<h3 class="srch">Known limits</h3>
+<ul>
+<li>The soil surface and radials are fine staircases, not smooth slopes.</li>
+<li>The 40 m wire steps in toward the pole instead of slanting. In an earlier NEC version this moved the 15 m resonance from 21.03 to 21.22 MHz.</li>
+<li>The ground is assumed flat outside a 120 m wide box. Loss over the distant horizon is estimated separately.</li>
+<li>Soil values are assumed and uniform. Radials are assumed straight and evenly spaced.</li>
+<li>About 12% of the LiDAR cells within 12 m of the mast were empty and filled from their neighbours.</li>
+<li>The 80 m leg bearing is not measured, and the 80 m end loop was not tested separately.</li>
+</ul>
+<p class="note">Model details, scripts and run instructions: <a href="https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns/tree/main/openems">openems folder in the repository</a>.</p>
 
 
 <h2>Method &amp; limitations</h2>
@@ -650,6 +691,9 @@ TERRAIN CORRECTIONS
   clipped 0..1, faded toward 0 for d < 60 m (rays landing on the mesa top) and
   smoothed +-7 deg in azimuth for the zone's lateral width. Use h_eff ~4 m for
   the verticals, 15 m for the flat-top, 8 m for T-mode.
+  This is an approximation: NEC-2 cannot lay radials on a slope. The repo's
+  openems/ folder has a second model that does (3-D FDTD, soil shaped by LiDAR;
+  read OPENEMS.md). It has no slope results yet, so do not quote any.
 - As elevation -> 90 deg the specular point moves directly beneath the antenna
   and the Fresnel zone becomes a centred disc: converge the weight onto its
   azimuthal mean over el 40-85 deg, or the composite is multi-valued at the
@@ -789,6 +833,7 @@ for _k, _v in FILL.items():
     assert "%" + _k + "%" in html, _k
     html = html.replace("%" + _k + "%", _v)
 for _k in ("asbuilt","stock","plate","bluff","doublet","tmode"): html = html.replace("%NEC_" + _k + "%", b64("figs/nec_%s.png" % _k))
+for _k in ("section","ab","st","detail","mesh"): html = html.replace("%OEMS_" + _k + "%", b64("figs/oems_%s.png" % _k))
 html = html.replace("%HORIZON%", b64("figs/horizon.png"))
 html = html.replace("%BLSECT%", b64("figs/bluff_sections.png"))
 html = html.replace("%BLARC%", b64("figs/bluff_arc.png"))
@@ -842,5 +887,5 @@ html = html.replace("%NOLROWS%", "".join(nolrow(b) for b in ["30","20","17","15"
 html = html.replace("%SRCBLOCKS%", SRC)
 _p = html[html.index('<pre id="ptext">') + 16:]; _p = H.unescape(_p[:_p.index("</pre>")]).strip() + "\n"
 open("reproduction-prompt.txt","w",encoding="utf-8",newline="\n").write(_p)
-open("report.html","w",encoding="utf-8").write('<meta charset="utf-8">\n' + html)
+open("report.html","w",encoding="utf-8").write('<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' + html)
 print("report.html", os.path.getsize("report.html")//1024, "KB")

@@ -184,10 +184,16 @@ for f in ["report.html"] + glob.glob("site_*.html"):
 if not any("placeholder" in x for x in FAIL): ok("no unreplaced placeholders in page bodies")
 
 print("10. FIGURE FRESHNESS")
+OEMS = ("section", "ab", "st", "detail", "mesh")
+import base64
+for p in ("report.html", "site_method.html"):
+    t = open(p, encoding="utf-8").read(); miss = [k for k in OEMS if base64.b64encode(open("figs/oems_%s.png" % k, "rb").read()).decode() not in t]
+    if miss: fail("%s does not show the current openEMS image(s): %s" % (p, ", ".join(miss)))
+    else: ok("%s shows the %d current openEMS model images" % (p, len(OEMS)))
 if os.path.exists("refined.npz"):
     dt = os.path.getmtime("refined.npz")
     SCHEMATIC = {"rigging.png", "tmode_diagram.png", "modeswitch.png",        # concept drawings
-                 "siting.png"}                                                  # terrain only
+                 "siting.png"} | {"oems_%s.png" % k for k in OEMS}              # terrain only; openEMS model (openems/check_repo.py)
     old = [os.path.basename(f) for f in glob.glob("figs/*.png")
            if os.path.getmtime(f) < dt - 5 and os.path.basename(f) not in SCHEMATIC]
     if old: fail("%d figure(s) older than refined.npz, e.g. %s" % (len(old), ", ".join(sorted(old)[:6])))

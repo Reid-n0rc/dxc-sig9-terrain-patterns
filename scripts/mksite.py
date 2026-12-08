@@ -11,6 +11,7 @@ main = re.search(r"<main>(.*)</main>", src, re.S).group(1)
 warning = re.search(r'<div class="warn" role="note" id="sitewarn".*?</div>', main, re.S)   # shown at the top of every page
 warning = warning.group(0) if warning else ""
 main = main.replace(warning, "", 1) if warning else main
+main = main.replace('href="#openems"', 'href="method.html#openems"')
 parts = re.split(r"(?=<h2>)", main)
 prelude, sections = parts[0], parts[1:]
 
@@ -40,6 +41,7 @@ PAGEMAP = [
     ("Upgrade antenna patterns", "upgrades"),
     ("Recommendations", "upgrades_top"),
     ("The NEC models", "method"),
+    ("Radials on the real slope", "method"),
     ("Files", "method"),
     ("Method", "method"),
     ("Reproduce", "method"),
@@ -124,7 +126,7 @@ for i, pg in enumerate(ORDER):
         body = ('<div class="pagehead"><h1>%s</h1><p class="sub">%s</p></div>' % (t, sub)) + "".join(pages[pg])
     nxt = ORDER[(i + 1) % len(ORDER)]
     body += '<p class="nextlink">Next: <a href="%s.html">%s →</a></p>' % (nxt, TITLES[nxt][0])
-    page = ("<meta charset=\"utf-8\">\n<title>%s</title>\n<link rel=\"icon\" href=\"data:,\">\n"
+    page = ("<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>%s</title>\n<link rel=\"icon\" href=\"data:,\">\n"
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap\">\n"
             "<style>%s%s</style>\n%s\n<main>%s</main>\n") % (
             t if pg == "index" else t + " · Signature 9 Terrain Patterns",

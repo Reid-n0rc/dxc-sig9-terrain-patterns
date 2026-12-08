@@ -15,7 +15,8 @@ import provenance
 for v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"): os.environ.setdefault(v, "1")     # each worker is one thread; numpy would start one per CPU
 INPUTS = ["lidar_dem.npz", "terrain_profiles.npz", "terrain_profiles.csv", "horizon_profiles.csv", "site_z.json", "siting.json",
           "dem_datum.json", "parcel_mine.geojson", "parcels_nearby.geojson", "buildings_nearby.geojson", "streets_osm.json"]
-FIGS = ["siting", "rigging", "tmode_diagram", "modeswitch"]   # terrain only, or drawings: copied, not redrawn
+OEMS = ["oems_section", "oems_ab", "oems_st", "oems_detail", "oems_mesh"]     # drawn by openems/openems_figs.py
+FIGS = ["siting", "rigging", "tmode_diagram", "modeswitch"] + OEMS   # terrain only, or drawings: copied, not redrawn
 SOLVE = ["asbuilt", "parse2", "stock", "mesa", "sg230", "agt", "apply_agt", "analyze", "stock_an", "refine", "southfix",
          "sg230_refine", "ja_study", "match", "onfreq", "sensitivity", "export_csv"]
 PLOT = ["bluff_figs", "polar3d", "stock3d", "upgrades3d", "uaz_figs", "currents", "currents_geom", "ja_figs", "planning_map", "nec_models"]
@@ -50,6 +51,8 @@ def copy(names, src, dst):
     os.makedirs(dst, exist_ok=True)
     for n in names: shutil.copy(os.path.join(src, n), os.path.join(dst, n))
 
+r = subprocess.run([sys.executable, "check_repo.py"], cwd=ROOT + "/openems", capture_output=True, text=True); print(r.stdout + r.stderr, end="", flush=True)
+if r.returncode: raise SystemExit("openems/ is not consistent with the repo")
 copy_src = lambda: copy([s + ".py" for s in TERRAIN + HELPERS + SOLVE + PLOT + ["mkreport", "mksite", "validate", "rebuild"]], HERE, B + "/bundle/scripts")
 if "--pages" in sys.argv:
     MAN = json.load(open(os.path.join(B, provenance.MANIFEST)))
@@ -59,6 +62,7 @@ if "--pages" in sys.argv:
     for f in provenance.results(): t = os.stat(f); SEEN[f] = (t.st_mtime_ns, t.st_size)
     os.chdir(cwd)
     if bad: raise SystemExit("build/ files were changed, run a full rebuild: " + ", ".join(bad[:5]))
+    copy([f + ".png" for f in OEMS], ROOT + "/figs", B + "/figs"); record("source")
     for m in [os.path.basename(f) for f in glob.glob(HERE + "/*.py")]: shutil.copy(os.path.join(HERE, m), os.path.join(B, m))
 else:
     if os.path.exists(B): shutil.rmtree(B)
