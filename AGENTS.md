@@ -7,20 +7,27 @@ transfer to any other site or antenna.
 
 ## Status: read before quoting any result
 
-**The published results are known to be wrong and are being re-solved.** `mesa_deck()` floats 8 radials in the air
-instead of 64 on the earth, the wire has no insulation, and the spreader and plate sizes are wrong (measured:
-9 in diameter spreaders and plates, with the radial plate 2 in below the feed plate).
+**Provisional.** The antenna model was corrected and re-solved on 2026-12-08, and everything on the site comes from one
+`scripts/rebuild.py` run (`bluff.html` only redirects to the main page). Keep the warning on every
+page until the bluff approximation has been compared with a simulation of the radials on the real slope.
 
-Everything on the site comes from one `scripts/rebuild.py` run on the current decks, apart from
-`bluff.html`, which is an older standalone page that nothing links to. Open limits:
-
-- The 80 m leg bearing (345.6°) is **not measured**. It moves 30, 17 and 12 m by several dB.
-- `data/match.json` checks the modelled lengths against SWR 1.5:1. It does not validate patterns. Bands that fail are marked † and are provisional.
-  As built: 80, 15 and 10 m. Stock: 20, 17, 15, 12 and 10 m.
-- The modelled 10 m element has no stable resonance and keeps its cut-chart length (`data/untuned.json`).
-- Model lengths are tuned, not measured. 40 m needs 13.1 m against 11.15 m on the cut chart; unexplained.
-- Support positions are assumed, so the flat-top, doublet, T and SG-230 results are provisional.
-- The bluff model is unvalidated and supplies several dB toward Japan on 15–6 m.
+- **The bluff method is an approximation.** It keeps flat-ground currents and lowers a flat reflecting plane by 8 m. It does
+  not model the sloping radials, and it supplies several dB toward Japan on 15, 12 and 10 m.
+- **Only as-built 80, 40 and 20 m and stock 40 and 30 m are steady** (2 dB or less toward Europe and Japan) against the
+  unmeasured details, soil apart. Compare configurations only where the difference is larger than the ranges in
+  `data/sensitivity.json`. There are two: 30 m toward Japan, where stock
+  is about 3 dB better at 10°, and 40 m, where as built is better by less than 1 dB.
+- **The model is not on frequency.** At chart lengths its best matches are 0 to 2.8% from the CW frequencies, except as-built
+  40 m (4.0%) and 80 m (6.0%). The offsets are unexplained; don't tune them away. At the CW frequencies only as-built 15 m
+  and stock 40 m are below SWR 1.5. `data/onfreq.json` gives gains at the model's own best match. The owner says 10 m
+  works on the real antenna; no readings have been taken.
+- **Don't quote as-built 10 m toward Japan (+5.2 dBi) as an advantage.** The model's SWR there is about 16, and at its best
+  match the gain is -1.1.
+- **Convergence:** halving the segments moves gains toward Europe and Japan by 0.3 dB or less, except stock 10 m (0.6 dB).
+- **Not measured:** the 80 m leg bearing (345.6°, issue #1), spreader heights (#10), whether the wire order is seen from above
+  (#9), analyzer readings (#3). Plate gap, attachment points and pole tip are the owner's estimates. Sizes are from the MK2
+  listing, and that the kit is an MK2 is assumed. Each value in `model2.py` is labelled with its source.
+- Support positions are assumed (#4), so the flat-top, doublet, T and SG-230 results are provisional.
 
 ## Using this for another location
 
@@ -31,9 +38,9 @@ Work in a new repo or directory. Don't overwrite this site's data.
 | Input | Where it is hard-coded here |
 |---|---|
 | Antenna coordinates, converted to the LiDAR's UTM zone | `SX, SY` in `build_dem2.py`, `profiles.py`, `siting.py`, `planning_map.py` and others; CRS `EPSG:26915` (zone 15N) |
-| Measured antenna geometry: heights, lengths, spacing, wire radius | `model2.py`, `nol.py` |
+| Antenna geometry: cut lengths, spreader sizes and heights, plate, fold-backs, wire and its insulation | `CHART`, `SLOT`, `SPREADERS` and `G` in `model2.py`, each labelled with its source |
 | Bearing of any horizontal wire, from a compass sighting along the wire (apply declination) | `B80` in `model2.py`, the only place it is set |
-| Radials: count, length, wire | `GN` card in `model2.py`, `sg230.py`, `doublet.py` |
+| Radials: count, length, wire, and whether they lie on the ground | `GN` card in `model2.py`, `sg230.py`, `doublet.py` |
 | Support positions and usable heights, measured on the ground | `doublet.py`, `sg230.py` |
 | Bands and frequencies | `BANDS` in `model2.py`; repeated as `F`/`freqs` elsewhere |
 
@@ -41,14 +48,14 @@ Work in a new repo or directory. Don't overwrite this site's data.
 
 | Input | Where it is hard-coded here |
 |---|---|
-| Soil εr and σ (13 and 0.008 S/m here) | `GN` cards. Run a drier and a wetter case too |
+| Soil εr and σ (13 and 0.008 S/m here) | `eps`, `sig` in `model2.py`; `GN` cards in `sg230.py`, `doublet.py`, `southfix.py`. Run a drier and a wetter case too |
 | Great-circle bearings to target regions (EU 40, JA 325, SA 150, VK 250 from Kansas) | `DXAZ` in `analyze.py`, `refine.py`, `stock_an.py` |
 | Height of any drop-off or rise near the antenna | `DH = 8.0` in `mesa.py`; `full_drop`, `full_rise` in `terrain_w.py`; `HS` in `southfix.py` |
 
 Run `grep -nE "340630|4319903|26915|345\.6|kc0id|4nec2" scripts/*.py` to find the site constants
 and any remaining Windows paths. Better: put them all in one config module in your copy.
 
-On flat ground, skip the mesa and rise models (`mesa.py`, `southfix.py`, the splice in `refine.py`).
+On flat ground, skip the bluff and rise models (`mesa.py`, `southfix.py`, the blend in `refine.py`).
 
 **Privacy:** exact coordinates, parcels and house footprints identify someone's home. Ask the user
 before publishing them.
@@ -71,24 +78,32 @@ patterns to within 0.01 dB in shape; the current decks have not been run on 4nec
 
 ## Run order
 
-    python scripts/rebuild.py            # solve, plot, build and validate in build/ (about 4 minutes)
+    python scripts/rebuild.py            # solve, plot, build and validate in build/ (25 minutes with 12 workers)
     python scripts/rebuild.py --install  # the same, then copy the results into the repo
 
-It needs numpy, scipy, matplotlib, pyproj and PyNEC. It starts from an empty `build/`, stops at the first
-error and keeps a log per step. The order is in `SOLVE` and `PLOT` at the top of the script:
+It needs numpy, scipy, matplotlib, pyproj and PyNEC. `NEC_JOBS` sets the number of parallel solves (default 8, about 300 MB
+each). It also sets `OPENBLAS_NUM_THREADS` and `OMP_NUM_THREADS` to 1 unless you set them: on Linux, numpy otherwise starts
+one thread per CPU in every worker and the run all but stops. After a text change, `--pages` rebuilds only the pages.
 
-1. `tune2`, `parse2`, `stock`: tune lengths until the whole set settles (`tune.py`), then solve over flat ground.
-2. `mesa`, `sg230`: raised-ground versions and alternative wires.
+A full run starts from an empty `build/`, stops at the first error and keeps a log per step. The order is in `SOLVE` and
+`PLOT` at the top of the script:
+
+1. `asbuilt`, `parse2`, `stock`: solve over flat ground at cut-chart lengths. Nothing is tuned.
+2. `mesa`, `sg230`: the same currents over ground 8 m lower (the bluff), and alternative wires.
 3. `agt`, `apply_agt`: average gain test, then normalise.
 4. `analyze`, `stock_an`, `refine`, `southfix`, `sg230_refine`: terrain corrections. `southfix` also solves the doublet and T.
-5. `ja_study`, `sensitivity`, `match`, `export_csv`: variants, error ranges, SWR test, CSVs.
+5. `ja_study`, `match`, `onfreq`, `sensitivity`, `export_csv`: variants, best-match check, gains at the best match, error ranges, CSVs.
 6. Figures, `write_decks`, `mkreport`, `mksite`, `validate`.
 
 Terrain is a separate, earlier stage because it needs the LiDAR downloads: `build_dem2.py`, then `profiles.py`,
-then `siting.py` and `bluff_figs.py`. Copy their outputs into `data/` and `figs/` before rebuilding.
+then `siting.py`. Copy their outputs into `data/` and `figs/` before rebuilding.
 
-`provenance.py` stores a hash of the decks and inputs behind each result. `validate.py` fails if a result
-was not made from the current ones. Call `stamp()` in any new script that writes a result.
+`pipeline.py` holds the shared deck-to-corrected-pattern steps. Use it for any new study.
+
+`provenance.py` stores a hash of the decks and inputs behind each grid, and `rebuild.py` keeps `manifest.json`: the hash of
+every grid, table, figure, deck and page, with the code that made it. `validate.py` fails if anything differs. After
+installing, or at any later time, check the repo itself with `python scripts/provenance.py`. Call `stamp()` in any
+new script that writes a grid, and add the script to `SOLVE` or `PLOT`.
 
 ## NEC model rules
 
@@ -100,15 +115,22 @@ yourself with:
 
 - **Reuse exact coordinates** at a joint. Never recompute an endpoint a second way.
 - **Break wires at every joint.** A wire landing mid-segment is not connected.
-- **No floating wires** unless they are meant to be parasitic. The raised doublet once carried eight
-  unconnected radials, which moved its gain by about 1 dB.
-- **Model plates and hubs.** Here six elements left a single point at narrow angles. Adding the real
-  0.08 m plate changed some bands by up to 8 dB.
-- **Match segments at joints:** lengths within 5:1, similar radii, several segments in the feed wire.
-- **Grade segments at a driven hub.** Long radial segments meeting a short feed segment pulled the average gain
-  to 0.90. Matching the first few segments fixed it.
-- **Tune to a resonance someone could cut.** Reject a zero crossing that vanishes with a 1% length change, and
-  repeat over all elements until none moves.
+- **No floating wires** unless they are meant to be parasitic.
+- **Keep radials on the earth if they lie on the earth.** The bluff was once modelled by raising the antenna 8 m on
+  eight wires in the air. `mesa.py` now keeps the ground-mounted currents and lowers only the reflecting ground. With
+  no drop it must match NEC within 0.2 dB, or it raises.
+- **Model plates and hubs.** Here six elements once left a single point at narrow angles. Adding a plate changed some
+  bands by up to 8 dB. A solid plate is a wheel of spokes and rim. Too thin a feed wire beside it pulled the average
+  gain under 0.9.
+- **Model fold-backs as two wires,** small end loops included: leaving out the 6 cm loops put 10 m 0.3 MHz high. Use
+  segments about as long as the gap at both ends of the pair and on the wire just below it. One 5 cm segment there put
+  20 m 1.4% low. Wires touching jacket to jacket need `fold()` in `model2.py`, because NEC leaves out the PVC between them. Declare each in the deck with `CM GAP tag tag metres`, or the continuity check rejects it.
+- **Model insulation.** See `insulation()` in `model2.py`. Here it lowers resonance by a few percent.
+- **Never step the wire radius partway up an element.** NEC-2 put 20 m up to 2.5% off; an independent solver did not.
+- **Match segments at joints:** lengths within 5:1, similar radii.
+- **Grade segments at a driven hub.** Long segments meeting a short feed segment spoil the average gain.
+- **Don't tune lengths to the answer.** Solve at the real cut lengths and compare resonances with the real antenna. An
+  earlier version tuned to resonance, then called the good SWR confirmation. It also used another model's cut chart.
 - **Average gain test:** solve over perfect ground (`GN 1`). The result must be 0.9–1.1. Outside that,
   fix the model. Scaling the gain does not repair a bad current distribution, which was the
   mistake here (factors reached 2.25).
@@ -157,7 +179,7 @@ code you add.
   knife edge. It has not been checked against measurements or a ray-tracing tool such as HFTA.
 - The downhill tilt credit has no uphill penalty, so it can only help.
 - Trees, houses, feedline common-mode current and tuner loss are not modelled.
-- Closely coupled elements are sensitive to centimetres. Vary lengths and bearings, and only report
+- Closely coupled elements are sensitive to centimetres. Vary everything assumed (`sensitivity.py`), and only report
   differences larger than that spread.
 - Keep measured, assumed and modelled values visibly separate. Both attempts to find support trees
   remotely (phone GNSS, LiDAR canopy) failed, and conclusions built on them had to be withdrawn.
@@ -185,7 +207,7 @@ looking current.
 1. Search for the old value (for example `grep -rnE "323|341" README.md scripts`) and fix each leftover.
    This repo has published several different leg bearings at once.
 2. Edit the generators, not the built HTML.
-3. Run `check_continuity.py` and `validate.py`. `validate.py` cannot tell whether the prose matches the
+3. Run `check_continuity.py`, `validate.py` (part of `rebuild.py`) and `provenance.py`. They cannot tell whether the prose matches the
    tables, so read the pages yourself.
 4. Review `git status` for files you made but don't need.
 

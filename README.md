@@ -6,9 +6,10 @@ at 39.013654, -94.840761, 253 m ASL. 64×10 m radials. The decks put the 80 m le
 
 **Adapting this to another site, or maintaining it? Read [AGENTS.md](AGENTS.md) first.**
 
-**Status: don't act on these results yet.** A review on 2026-12-08 found that the bluff model floats the ground radials in
-the air, the wire is modelled without insulation, and the spreaders and feed plates are the wrong size. A corrected
-re-solve is in progress. Open measurements are tracked in [Issues](https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns/issues).
+**Status: provisional, don't act on these results yet.** The antenna model was corrected and re-solved on 2026-12-08 (radials on
+the earth, insulated wire, Signature 9 cut lengths and fold-backs). The bluff correction is still an approximation, waiting to be compared
+with a simulation of the radials on the real slope. Open measurements are tracked in
+[Issues](https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns/issues).
 
 Live site: https://reid-n0rc.github.io/dxc-sig9-terrain-patterns/
 
@@ -21,20 +22,23 @@ The study is organized as a multi-page site with left-hand navigation:
 - **method.html** — model, AGT normalization, pictures of the NEC models, embedded sources, reproduction prompt (copy or download)
 - **report.html** — everything on one page
 
-All gains are Average-Gain-Test normalized; terrain-corrected with the bluff
-(mesa) refinement in the 280–030° arc.
+All gains are Average-Gain-Test normalized and terrain-corrected. The bluff correction follows the measured ground at
+every bearing; it is strongest from about 280° to 020°.
 
 ## Layout
 - `report.html`     — the deliverable (self-contained)
 - `nec/`            — NEC-2 input decks: dxc* (as built), stock_* (factory 10–40 m), legsouth_* (antenna turned so the L runs 180°); written by `scripts/write_decks.py`
 - `scripts/`        — Python pipeline (see Rebuild below)
-- `data/`           — tuned lengths, band summaries, horizon mask, full gain grids (CSV + .npz), 2 m LiDAR DEM
+- `data/`           — wire lengths, band summaries, horizon mask, full gain grids (CSV + .npz), 2 m LiDAR DEM
 - `figs/`           — all rendered PNG plots
 
 ## Rebuild
     pip install numpy scipy matplotlib pyproj PyNEC
     python scripts/rebuild.py --install
+    python scripts/rebuild.py --pages --install   # after a text change only
+    python scripts/provenance.py          # check the installed files at any time
 
+A full run took 25 minutes with `NEC_JOBS=12` (the default is 8 parallel solves).
 Uses 4nec2's NEC-2 engine if it is installed on Windows, otherwise PyNEC. Rebuilding the terrain itself also needs
 laspy[lazrs], rasterio and the USGS downloads. Details are in [AGENTS.md](AGENTS.md#run-order).
 

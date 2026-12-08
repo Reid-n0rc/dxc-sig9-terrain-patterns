@@ -17,18 +17,18 @@ def span_(k,n):
 def mesh_(k): return max(SN[k]["mesh"][n][1]-SN[k]["mesh"][n][0] for n in AZD)
 def firm(k): return all(span_(k,n)[1]-span_(k,n)[0]<=2 for n in AZD) and mesh_(k)<=0.5
 GNAME={"length":"wire length","bearing":"the leg bearing","order":"the wire order","insulation":"the insulation","owner_sizes":"spreader size","plate":"plate details",
-       "spreader_z":"spreader heights","foldbacks":"the fold-back gaps","pole":"pole height"}
+       "spreader_z":"spreader heights","foldbacks":"fold-back details","pole":"pole height"}
 def cause(k): return GNAME[max(NOSOIL(k),key=lambda g:max(SN[k][g][n][1]-SN[k][g][n][0] for n in AZD))]
 # headline, comment. The numbers are filled in from the grids by note(), the chip by firm().
 VERDICT={
  "80":("Even in every direction","The 80 m wire does nearly all the radiating here, as intended."),
  "40":("Steady, low-angle DX band","The result least affected by anything that is still unmeasured."),
  "30":("Fires upward","There is no 30 m element. The 80 m wire and the 40 m wire share the current and send most of it overhead, so little is left at low angles."),
- "20":("Modest but dependable","A normal vertical pattern."),
+ "20":("Modest but dependable","A vertical\u2019s pattern, within about 1 dB whatever the unmeasured details turn out to be."),
  "17":("Not settled","The result changes by several dB with small changes in wire length."),
  "15":("Not settled toward Japan","The 40 m wire does most of the work. The gain toward Japan depends on the leg bearing."),
- "12":("Not settled","The 80 m wire carries a quarter of the current, so its bearing decides where the lobes fall."),
- "10":("Not settled","The owner reports that 10 m works on the real antenna. The model matches best at %.1f MHz, and its gain there is several dB lower than at the CW frequency."%MT["ab_10"]["res"]),
+ "12":("Not settled","Small changes in wire length or leg bearing move the gain by several dB."),
+ "10":("Not settled","The owner reports that 10 m works on the real antenna. The high gain toward Japan at 28.025 MHz is not an advantage to count on: the model is far off match there, and at its best match, %.2f MHz, the gain is %.0f dB lower."%(MT["ab_10"]["res"],SM["10"]["JA10"]-OF["ab_10"]["JA"])),
  "6":("Many lobes","No element is cut for 6 m. Several long wires share the current."),
 }
 def note(cfg,b,r):
@@ -56,14 +56,14 @@ def nolrow(b):
         b, a[10].min(), a[10].max(), n[10].min(), n[10].max(), n[pk], pk[0]))
 SS=json.load(open("stock_summary.json")); SSM={r["band"]:r for r in SS}
 SVERDICT={
- "40":("Clean ring","Within 1 dB of the as-built antenna."),
+ "40":("Clean ring","Less than 1 dB below the as-built antenna."),
  "30":("The clear gain from removing the L","With its own element back, 30 m becomes a normal low-angle vertical."),
- "20":("Same as as built","The difference is too small to notice."),
- "17":("Not settled","At the CW frequency it looks far weaker than as built. At the model\u2019s best match the two are within about 1 dB."),
- "15":("Not settled","Depends on the exact path of the 40 m wire near the pole top."),
- "12":("Not settled","At the CW frequency it looks far weaker than as built. At the model\u2019s best match the difference is small."),
- "10":("Not settled","At the model\u2019s best match it does slightly better than as built; at the CW frequency, worse."),
- "6":("Not usable as a prediction","The model\u2019s nulls fall near the DX bearings and move with every detail."),
+ "20":("Not settled at the CW frequency","The model is off match at 14.025 MHz, where small changes in wire length matter. At its best match it is within 0.5 dB of as built."),
+ "17":("Not settled","At the CW frequency it looks 4 to 5 dB weaker than as built. At the model\u2019s best match the two are within about 1 dB."),
+ "15":("Not settled","The 40 m wire does the work here, and the result depends on its exact length and on the spreader sizes."),
+ "12":("Not settled","At the model\u2019s best match it is within about 0.5 dB of as built."),
+ "10":("Not settled","At the CW frequency it looks 4 to 5 dB weaker than as built; at the model\u2019s best match, about 1 dB stronger. Neither difference is larger than the uncertainty."),
+ "6":("Not usable as a prediction","No element is cut for 6 m, and the gain moves by more than 10 dB with small changes."),
 }
 def srow(b):
     r=SSM[b]; c=CHIP[firm("st_"+b)]
@@ -226,7 +226,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>""" + CSS + """</style>
 <main>
-<div class="warn" role="note" id="sitewarn" style="max-width:none;margin:22px 0;"><strong>Provisional: don't act on these results yet (8 December 2026).</strong> The antenna model has been corrected and re-solved: radials on the earth, insulated wire, the manufacturer's Signature 9 cut lengths. The effect of the bluff is still an approximation that has not been checked. A separate simulation with the radials on the real slope is under way, and gains on every page may change when the two are compared.</div>
+<div class="warn" role="note" id="sitewarn" style="max-width:none;margin:22px 0;"><strong>Provisional: don't act on these results yet (8 December 2026).</strong> The antenna model has been corrected and re-solved: radials on the earth, insulated wire, the manufacturer's Signature 9 cut lengths and fold-backs. The effect of the bluff is still an approximation that has not been checked. A separate simulation with the radials on the real slope (openEMS) is under way. Every terrain-corrected gain on this site is awaiting that comparison and may change.</div>
 
 <div class="kicker">Antenna \u00b7 Terrain \u00b7 Propagation study</div>
 <h1>Signature 9 Terrain Patterns</h1>
@@ -261,9 +261,9 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <tr><th>Band</th><th>Freq MHz</th><th>Flat-ground peak dBi @ el</th><th>EU (40\u00b0)</th><th>JA (325\u00b0)</th><th>SA (150\u00b0)</th><th>VK (250\u00b0)</th><th>Model matches best at (MHz)</th><th>EU / JA there</th><th>Confidence</th></tr>
 %ROWS%
 </table></div>
-<p class="note">Gains toward the four regions include terrain and the bluff; the peak column is over flat ground. The model uses the chart wire lengths without tuning, so its bands sit up to a few percent away from the CW frequencies. On a narrow band that matters: compare the gains at the CW frequency with those at the model’s own best match. DX arrival angles on these paths concentrate between 1° and 12°.</p>
+<p class="note">Gains toward the four regions include terrain and the bluff; the peak column is over flat ground. The model uses the chart wire lengths without tuning, so its bands sit up to a few percent away from the CW frequencies. On a narrow band that matters: compare the gains at the CW frequency with those at the model’s own best match. %SWRNOTE% DX arrival angles on these paths concentrate between 1° and 12°.</p>
 <h3 class="srch">How much could these numbers move?</h3>
-<p>Gain toward Europe and Japan at 10°, as built, when each unmeasured or assumed detail is changed one at a time: wire length (−1% to +3.5%), leg bearing (323° to 002°), wire order, insulation, plate and spreader sizes and heights, fold-back gaps and pole height. The range also includes the model’s best-match frequency. Soil (dry to wet) is shown separately.</p>
+<p>Gain toward Europe and Japan at 10°, as built, when each unmeasured or assumed detail is changed one at a time: wire length (−1% to +3.5%), leg bearing (323° to 002°), wire order, insulation, plate and spreader sizes and heights, fold-back details and pole height. The range also includes the model’s best-match frequency. Soil (dry to wet) is shown separately.</p>
 <div class="twrap"><table><tr><th>Band</th><th>EU range</th><th>JA range</th><th>Largest cause</th><th>EU, dry to wet soil</th><th>JA, dry to wet soil</th></tr>
 %SENSROWS%
 </table></div>
@@ -275,7 +275,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 
 
 <h2>Stock patterns — cuts &amp; 3-D</h2>
-<p>The stock configuration in the same views and conventions as the as-built and upgrade sets: EU plane (40°/220°) and JA plane (325°/145°) cuts with 3 dB rings, and the full hemisphere. 40, 30 and 20 m are even rings. The other bands depend on details that are not settled.</p>
+<p>The stock configuration in the same views and conventions as the as-built and upgrade sets: EU plane (40°/220°) and JA plane (325°/145°) cuts with 3 dB rings, and the full hemisphere. 40 and 30 m are steady, even rings. The other bands depend on details that are not settled.</p>
 %SPLATES3%
 
 <h2>The 80 m L experiment \u2014 what disconnecting it buys you</h2>
@@ -284,7 +284,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <tr><th>Band</th><th>With L \u2014 g@10\u00b0 range (dBi)</th><th>Without L \u2014 g@10\u00b0 range</th><th>Without L \u2014 pattern peak</th></tr>
 %NOLROWS%
 </table></div>
-<p><strong>Read:</strong> 30 m changes from an upward-firing pattern to an even low-angle ring. That result holds across every assumption tested. The apparent losses on 17, 15 and 12 m do not: they shrink or vanish at the model’s own best-match frequencies.</p>
+<p><strong>Read:</strong> 30 m changes from an upward-firing pattern to an even low-angle ring. Toward Japan, that improvement is larger than the uncertainty. No other difference in this table is: on 20, 17 and 12 m the two versions come within about 1 dB of each other at the model’s own best match.</p>
 
 
 
@@ -372,7 +372,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <tr><th>Band</th><th>Freq MHz</th><th>Flat-ground peak dBi @ el</th><th>EU (40°)</th><th>JA (325°)</th><th>SA (150°)</th><th>VK (250°)</th><th>Model matches best at (MHz)</th><th>EU / JA there</th><th>Confidence</th></tr>
 %STOCKROWS%
 </table></div>
-<p><strong>Read:</strong> stock is clearly better on 30 m, and the same within 1 dB on 40 and 20 m. On 17 through 6 m the model can’t yet rank the two.</p>
+<p><strong>Read:</strong> stock is clearly better on 30 m toward Japan. Toward Europe on 30 m the two are about equal at 10°, and stock looks better at 5°. On 40 m as built is better, by less than 1 dB. On 20 m and from 17 through 6 m, the differences are smaller than the uncertainty, so the model can’t rank them.</p>
 %STOCKPLATES%
 
 
@@ -392,17 +392,17 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <tr><th>Loss mechanism</th><th>Size</th><th>Comment</th></tr>
 <tr><td>Far-field ground absorption</td><td><strong>%LOSS% dB</strong></td><td>The dominant term — the efficiency table above. Low-angle vertical-pol energy grazing εr=13 soil near the pseudo-Brewster angle. Fixed by geography, partly offset by the bluff on the high bands; only salt water removes it.</td></tr>
 <tr><td>Pattern misplacement (L bands)</td><td>several dB toward DX</td><td>Not ohmic loss, but power sent to 40–90° elevation, worst on 30 m, is spent, not delivered. This is why the as-built antenna “measures efficient” on 30 m yet can’t work DX there.</td></tr>
-<tr><td>Tuner loss (ATU bands: 30/15/6 m as built; SG-230 on 160 m)</td><td>0.5 – 2 dB (160 m: 1 – 3 dB)</td><td>L-networks matching reactive loads; worst on 160 m into ~10 Ω.</td></tr>
+<tr><td>Tuner loss (bands without an element, such as 30 and 6 m as built; SG-230 on 160 m)</td><td>0.5 – 2 dB (160 m: 1 – 3 dB)</td><td>L-networks matching reactive loads; worst on 160 m into ~10 Ω.</td></tr>
 <tr><td>Near-field / radial ground loss</td><td>~0.5 – 1 dB</td><td>Already minimized: 64 × 10 m radials is past diminishing returns (literature values for dense screens).</td></tr>
 <tr><td>20 ft LMR-400 feed line</td><td><strong>0.05 – 0.18 dB matched</strong>; 0.2 – 0.8 dB even at 10:1 SWR</td><td>Innocent. Matched loss at 3.5/28/50 MHz is 0.05/0.13/0.18 dB; SWR multiplication barely registers on a run this short. On bands with SWR below 2 the whole line costs less than 0.2 dB.</td></tr>
 <tr><td>Conductor loss (elements, radials)</td><td>&lt; 0.1 dB</td><td>Negligible at HF wire gauges.</td></tr>
 </table></div>
 <p class="note">Takeaway: nothing in the shack or the feed system is worth chasing — the budget is dominated by dirt physics and, on the L-polluted bands, by pattern shape. The levers that move real decibels are antenna height and where the main lobe points.</p>
-<p>The first figure plots |I| against distance along each element; the second draws the same currents on the antenna, viewed side-on in the plane of the L. The L carries %SH80%% of the current moment on 80 m, as designed, %SH30%% on 30 m, and between a quarter and a half on every other band. (Opposing currents in a fold-back cancel, and are counted that way.) A parallel-fed vertical always radiates as a group.</p>
+<p>The first figure plots |I| against distance along each element; the second draws the same currents on the antenna, viewed side-on in the plane of the L. The L carries %SH80%% of the current moment on 80 m, as designed, %SH30%% on 30 m, and %SHREST%% on the other bands. (Opposing currents in a fold-back cancel, and are counted that way.) A parallel-fed vertical always radiates as a group.</p>
 
 <h2>The path to Japan</h2>
 <div class="cards">
-<div class="card"><span class="no">JA — 1</span><br><b>The low bands are dependable</b><p>At 10° the model gives %JA40% dBi toward Japan on 40 m and %JA20% on 20 m, whatever the unmeasured details turn out to be.</p></div>
+<div class="card"><span class="no">JA — 1</span><br><b>The low bands are dependable</b><p>At 10° the model gives %JA40% dBi toward Japan on 40 m and %JA20% on 20 m. The unmeasured details move these by about 1 dB or less; the soil can move them more.</p></div>
 <div class="card"><span class="no">JA — 2</span><br><b>30 m is the problem band</b><p>It shows %JA30% dBi at 10° and %JA30L% dBi at 5°, where many Japan signals arrive. Restoring the 30 m element brings these to %JAS30% and %JAS30L% dBi.</p></div>
 <div class="card"><span class="no">JA — 3</span><br><b>The hill helps the high bands</b><p>Toward 325° the horizon is only 0.4° and the ground falls away by about 8 m. In the model that adds %HILLHI% dB at 10° on 15, 12 and 10 m, and changes 80, 40 and 20 m by less than 1 dB. This part is an approximation that has not been checked.</p></div>
 </div>
@@ -412,7 +412,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 </div>
 <p>The same comparison with the L removed, at the lower 5° angle:</p>
 <figure><img src="%JAFIX%" alt="JA gain at 5 degrees, as built and stock"></figure>
-<p><strong>Read:</strong> toward Japan, removing the L helps 30 m a great deal. It makes no real difference on 20 m, and the other bands are not settled. Turning the L to run south was also tried: it recovers about %LEGS30% dB on 30 m at 10°, less than restoring the 30 m element does.</p>
+<p><strong>Read:</strong> toward Japan, removing the L helps 30 m a great deal. On the other bands the differences are smaller than the uncertainty, so the bars there don’t show which version is better. The as-built 10 m figures in particular are for a frequency where the model is far off match. Turning the L to run south was also tried: it recovers about %LEGS30% dB on 30 m at 10°, less than restoring the 30 m element does.</p>
 
 
 <h2>The property — planning view</h2>
@@ -481,7 +481,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 </ul>
 <p>What survives both attempts is the terrain itself. The bare-earth DEM, the bluff, the horizon mask and every antenna pattern in this study rest on <em>ground</em> returns, which are properly classified and consistent with the USGS DEM. Only the vegetation inference failed.</p>
 <p><strong>What is needed to finish the flat-top analysis:</strong> how many usable support trees there are, roughly where each stands relative to the mast \u2014 a pace count and a compass bearing is ample, and more accurate than GNSS under canopy \u2014 and an estimate of usable height on each. With those three numbers the span modelling is a short exercise: the machinery is built and validated, it is only waiting on correct inputs.</p>
-<p class="note">The 80 m L leg bearing used throughout this study is %LEG%\u00b0, the direction from the mast toward the north-west corner of the lot, from a description rather than a measurement. Earlier revisions used 323\u00b0, 341\u00b0 and 2\u00b0. The choice changes results by several dB on 30, 17 and 12 m, so a compass sighting along the wire is needed.</p>
+<p class="note">The 80 m L leg bearing used throughout this study is %LEG%\u00b0, the direction from the mast toward the north-west corner of the lot, from a description rather than a measurement. Earlier revisions used 323\u00b0, 341\u00b0 and 2\u00b0. The choice changes results by 2 dB or more on 30, 17, 15, 12 and 10 m, so a compass sighting along the wire is needed.</p>
 
 <h2>Appendix: standalone SG-230 wires at the NW corner (superseded)</h2>
 <p class="note">Kept for the record. These wires also depend on trees whose positions are not confirmed.</p>
@@ -499,11 +499,11 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 
 <h2>Recommendations, in order of payoff</h2>
 <ol class="rec">
-<li><b>Measure the leg bearing.</b> A compass sighting along the 80 m wire takes minutes. It is the largest unknown on 30, 15 and 12 m.</li>
+<li><b>Measure the leg bearing.</b> A compass sighting along the 80 m wire takes minutes. It is the largest unknown on 30, 15 and 10 m.</li>
 <li><b>Record analyzer readings on each band.</b> The frequency of best match, and the SWR there, would show how close the model is and could settle much of the doubt on 17, 12 and 10 m.</li>
-<li><b>Keep the antenna as it is unless 30 m matters to you.</b> Restoring the 30 m element improves 30 m toward Japan by about %GAIN30% dB at 10° and %GAIN30L% dB at 5°, but you lose 80 m unless the L can be switched. No other band shows a clear gain or loss.</li>
+<li><b>Keep the antenna as it is unless 30 m matters to you.</b> Restoring the 30 m element improves 30 m toward Japan by about %GAIN30% dB at 10° and %GAIN30L% dB at 5°, but you lose 80 m unless the L can be switched. On 40 m you would lose less than 1 dB. No other band shows a clear gain or loss.</li>
 <li><b>Expect more to the north.</b> The horizon is low toward Europe, Japan and the pole. From 080° to 200° it is 2–2.9° high, which costs gain at low angles.</li>
-<li><b>Best-supported DX bands: 40 and 20 m.</b> They barely move with anything still unmeasured. Judge 17 through 6 m on the air, not from this model.</li>
+<li><b>Best-supported DX bands: 40 and 20 m.</b> Apart from soil, nothing still unmeasured moves them by more than about 1 dB. Judge 17 through 6 m on the air, not from this model.</li>
 <li><b>Survey the support trees before planning a flat-top.</b> If a 15 m high span on the assumed axis exists, it is the largest improvement modelled here: %DBADV% dB toward Europe on 30 through 10 m, more than the uncertainty on 30 and 20 m. Until then it is an idea, not a plan.</li>
 <li><b>Leave the base where it is.</b> The siting sweep finds no better back-yard spot worth moving 64 radials for.</li>
 <li><b>Nothing to fix in the radial field.</b> 64 × 10 m is past the point of diminishing returns.</li>
@@ -762,6 +762,8 @@ INPUTS = [
  ("Other fold-backs", "Folded against the wire, jackets touching, including the 6 cm end loops on 10, 12, 17 and 80 m", "Owner; electrical values calculated from the wire\u2019s cross-section (pair2d.py)"),
  ("Soil", "\u03b5r 13, \u03c3 8 mS/m", "Assumed")]
 FILL = {
+ "SHREST": "%.0f\u2013%.0f" % (min(v["80m L"] for b,v in SH.items() if b not in ("80","30")), max(v["80m L"] for b,v in SH.items() if b not in ("80","30"))),
+ "SWRNOTE": "At the listed frequencies the model\u2019s SWR is below 1.5 only on " + " and ".join("%s (%s)" % (", ".join(b+" m" for b in F if MT.get(c+"_"+b,{}).get("ok")) or "no band", n) for c,n in (("ab","as built"),("st","stock"))) + ". That is a limit of the model, not a sign that the real antenna is mismatched: no readings have been taken.",
  "LEG": "%.0f" % B80, "SH80": "%.0f" % SH["80"]["80m L"], "SH30": "%.0f" % SH["30"]["80m L"], "SH12": "%.0f" % SH["12"]["80m L"],
  "JA20": sg(_g("ab_20",10,325)), "JAS30L": sg(_g("st_30",5,325)), "GAIN30L": "%.0f" % (_g("st_30",5,325) - _g("ab_30",5,325)),
  "LOWR": _rng([_g("ab_"+b,10,a) for b in ("80","40","20") for a in (40,325)]), "HILLHI": "%.0f\u2013%.0f" % tuple(sorted(_g("ab_"+b,10,325) - float(_CF[b+"_flat"][10,325]) for b in ("15","12","10"))[i] for i in (0,-1)),

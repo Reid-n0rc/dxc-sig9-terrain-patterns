@@ -865,12 +865,12 @@
   "step": "refine"
  },
  "report.html": {
-  "code": "5a280ac7af2f1f6f",
-  "content": "42d81f887bb56520",
+  "code": "207b211f9b29bdaf",
+  "content": "9c2e5fc30bfbe4c6",
   "step": "mkreport"
  },
  "reproduction-prompt.txt": {
-  "code": "5a280ac7af2f1f6f",
+  "code": "207b211f9b29bdaf",
   "content": "bdd9f4eed50c2c03",
   "step": "mkreport"
  },
@@ -895,38 +895,38 @@
   "step": "sg230"
  },
  "site_asbuilt.html": {
-  "code": "4ac6077394de67d8",
-  "content": "6bd0fc9a534c842a",
+  "code": "2d8aa5f0a68308c9",
+  "content": "c6f4ee4479be8e39",
   "step": "mksite"
  },
  "site_explorer.html": {
-  "code": "4ac6077394de67d8",
-  "content": "de6e73897cdf18bc",
+  "code": "2d8aa5f0a68308c9",
+  "content": "31fa6cd548982a92",
   "step": "mksite"
  },
  "site_index.html": {
-  "code": "4ac6077394de67d8",
-  "content": "39efbcb866bc0925",
+  "code": "2d8aa5f0a68308c9",
+  "content": "dcf77ef7b5b222bd",
   "step": "mksite"
  },
  "site_method.html": {
-  "code": "4ac6077394de67d8",
-  "content": "4ca0421fe2be3b25",
+  "code": "2d8aa5f0a68308c9",
+  "content": "cbeb64d3d7fd70c0",
   "step": "mksite"
  },
  "site_stock.html": {
-  "code": "4ac6077394de67d8",
-  "content": "4b6e9c8d6bf741c1",
+  "code": "2d8aa5f0a68308c9",
+  "content": "1ad8b9d76176835b",
   "step": "mksite"
  },
  "site_terrain.html": {
-  "code": "4ac6077394de67d8",
-  "content": "c2261a54142baeb6",
+  "code": "2d8aa5f0a68308c9",
+  "content": "f5d67f3ba904a067",
   "step": "mksite"
  },
  "site_upgrades.html": {
-  "code": "4ac6077394de67d8",
-  "content": "071844df8055534f",
+  "code": "2d8aa5f0a68308c9",
+  "content": "a6430a84226923ae",
   "step": "mksite"
  },
  "site_z.json": {

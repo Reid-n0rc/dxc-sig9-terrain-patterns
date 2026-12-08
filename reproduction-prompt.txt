@@ -4,22 +4,36 @@ elevation patterns for the CW segments of 80/40/30/20/17/15/12/10/6 m
 (3.525, 7.025, 10.110, 14.025, 18.080, 21.025, 24.895, 28.025, 50.095 MHz).
 
 ANTENNA (as built)
-- 9 m pole, all elements parallel-fed at a common plate 0.35 m up; spreader
-  fan-out r=0.08 m at the plate, 0.30 m at 2.5 m, 0.35 m at 5 m. Modelling the
-  elements as parallel verticals without this fan-out exaggerates coupling.
-  MODEL THE PLATE: six 0.08 m spokes, 60 deg apart. Letting every element leave
-  one point gave average gains of 1.4-2.25 and errors of several dB.
-- Cut chart: 10m 2.45, 12m 2.78, 17m 3.83, 20m 4.82+0.2, 40m 11.15 (folded back
-  down from the 9 m top; doubles as 3/4-wave on 15 m); the 30 m element is
-  replaced by the 80 m L: 19.5 m total, bent at the 5 m spreader, horizontal
-  leg on bearing 346 deg (NOT YET MEASURED - ask the owner for a compass
-  sighting along the wire).
-- The real wires are close to the cut chart. SWR below 1.5:1 in each
-  CW segment confirms the modelled lengths; it says nothing about the pattern.
-  Adjust model lengths to series resonance, repeating over all elements until
-  they settle. Accept only a resonance that survives +/-1% in length; if
-  there is none, keep the cut-chart length and say so. Report model SWR beside
-  every gain and mark bands above 1.5:1 provisional.
+- Fiberglass pole, top at 9.05 m. All elements are fed in parallel from an
+  aluminium plate 2 in above a matching radial plate that lies on the ground.
+- Plates and lower four spreaders 180 mm diameter, fifth spreader 75 mm (DX
+  Engineering MK2 listing; that this kit is the MK2 is assumed). Wires and
+  radials attach about 1/4 in inside the edge. Spreader HEIGHTS are not published:
+  assumed 1.5, 3.2, 4.9, 7.0 and 8.2 m.
+- Order clockwise from the 80 m (or 30 m) wire, 60 deg apart: 10, 17, 40, 12, 20
+  (the Signature 9 ring in the DX Commander guide, assumed seen from above).
+- MODEL THE PLATE as a wheel of spokes and rim. Letting every element leave one
+  point gave average gains of 1.4-2.25 and errors of several dB.
+- Signature 9 cut chart, total length with the fold-back included: 10m 2.50,
+  12m 2.83, 17m 3.86 (6 cm folds), 20m 5.78 (104 cm fold), 30m 7.47 (78 cm
+  fold), 40m 11.55 (over the pole top and taped down the other side, 8.8 mm
+  apart; also works on 15 m). Don't use the Classic chart.
+- As built, an 80 m wire replaces the 30 m element: 19.5 m total, bent at the
+  third spreader, horizontal leg on bearing 346 deg (NOT YET MEASURED - ask
+  the owner for a compass sighting along the wire).
+- MODEL THE FOLD-BACKS as two real wires, the 6 cm end loops included. Except
+  on 40 m they lie against the wire, jackets touching. Solve the cross-section
+  for the pair's capacitance and inductance, and stand in a slightly wider NEC
+  pair of the SAME radius, with loads that reproduce both. Never step the wire
+  radius partway up an element: NEC-2 gets the resonance wrong. Use
+  segments about as long as the gap at both ends of the pair AND on the wire
+  just below it, and no longer than 12 cm where wires run side by side. Halve
+  every segment to check: resonance must not move.
+- The wire is insulated: 24 x 0.2 mm copper, 2.44 mm over PVC (er about 3.5,
+  assumed). In NEC-2 use radius a*(b/a)^(1-1/er) and a series inductance of
+  2e-7*(1-1/er)*ln(b/a) H/m on an LD 2 card.
+- DO NOT TUNE the lengths. Solve at chart lengths and compare the resonances
+  with the bands: that is an independent test. Tuning first makes it circular.
 - 64 x 10 m radials ON the ground: NEC-2 GN 0 radial-screen approximation
   (er=13, sigma=8 mS/m). Engine: PyNEC, or 4nec2's
   nec2dxs5k0.exe on Windows.
@@ -35,8 +49,7 @@ PATTERN SAMPLING  <-- do not skip
   1 deg costs ~1.8 s per run. EVERY downstream array is (90, 360).
 - The zenith is single-valued. NEC theta=0 and theta=1 both map to el 89/90, so
   carry the true zenith separately: close polar elevation cuts and 3-D apexes
-  on the azimuthal mean of the el-89 ring (verified within 0.11 dB of the NEC
-  theta=0 value). Otherwise the two halves of a cut end 1 deg apart where the
+  on the azimuthal mean of the el-89 ring. Otherwise the two halves of a cut end 1 deg apart where the
   pattern is steep and visibly fail to meet - up to 4.6 dB.
 
 AVERAGE GAIN TEST (absolute calibration)
@@ -80,9 +93,11 @@ TERRAIN CORRECTIONS
   pattern's 1 deg azimuth grid and laterally smoothed (Gaussian, sigma ~3.5
   deg). Looking them up per 5 deg bin stamps 2.5 dB azimuthal steps into grids
   whose raw patterns are smooth to 0.1 dB.
-- BLUFF/MESA SPLICE: solve each band twice - over local ground (radial screen)
-  and as a mesa model (whole structure raised 8 m over real ground with 8
-  explicit base-level radials). Blend per (az, el) cell with a reflection-zone
+- BLUFF: the antenna and its radials lie ON the earth at the top of the bluff.
+  Never raise the model on wires hanging in the air. Take the segment currents
+  from the ground-mounted solution and recompute the far field as direct ray
+  plus Fresnel reflection from a plane 8 m lower. With zero drop this must match
+  NEC (0.2 dB limit). Blend the two per (az, el) cell with a reflection-zone
   tracking weight: the zone a ray uses sits at d = max(h_eff/tan(el),
   lam/(4 sin^2 el)) (specular point or Fresnel scale, whichever dominates);
   read the LiDAR profile over [0.5d, 1.5d]; weight = measured drop / 8 m,
@@ -99,10 +114,13 @@ TERRAIN CORRECTIONS
   the same reflection-zone tracking.
 
 ALSO PRODUCE
-- Stock 10-40 m configuration (no L, 30 m element 6.74 m restored, re-pruned),
+- Stock 10-40 m configuration (no L, 30 m element restored),
   same terrain treatment.
 - JA-path study (az 325, gain vs elevation 0-20 deg).
-- Sensitivity: element lengths +/-1% and every plausible leg bearing.
+- Sensitivity: every assumed or unmeasured quantity, one at a time: lengths,
+  leg bearing, element order, insulation, plate and spreader sizes and heights,
+  fold-back gaps, pole height, soil, segment size. Report the whole range and
+  only rank configurations whose difference exceeds it.
 - Efficiency table and per-band current distributions (NEC segment currents -
   note the currents table prints segment lengths in WAVELENGTHS, not metres -
   grouped per element, dominant element by current moment), plus EZNEC-style
@@ -148,10 +166,11 @@ VALIDATION GATE - build this and run it before every publish
   for every deck and within 0.9-1.1; (5) ground efficiency within 10-95%;
   (6) zenith azimuth spread sane; (7) no composite grid exceeding its own raw
   pattern's azimuthal gradients by more than ~2 dB (the splice-seam test);
-  (8) published HTML table values matching the grids they claim to show;
+  (8) EVERY published table row, summary and explorer grid matching the grids;
   (9) no unreplaced template tokens outside <pre> blocks; (10) every
   figure newer than the data it depicts; (11) all site pages built;
-  (12) every grid was solved from the current decks (store a hash of the decks).
+  (12) every grid was solved from the current decks, and every result, figure
+  and page is the file its step wrote with the current code (store hashes).
   Never run pipeline steps with output redirected to /dev/null - masked errors
   left stale 72-bin grids and stale backups in the published set more than once.
 

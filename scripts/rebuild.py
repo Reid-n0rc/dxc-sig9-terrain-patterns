@@ -12,6 +12,7 @@ then run it again: it starts over."""
 import glob, json, os, shutil, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); B = os.path.join(ROOT, "build")
 import provenance
+for v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"): os.environ.setdefault(v, "1")     # each worker is one thread; numpy would start one per CPU
 INPUTS = ["lidar_dem.npz", "terrain_profiles.npz", "terrain_profiles.csv", "horizon_profiles.csv", "site_z.json", "siting.json",
           "dem_datum.json", "parcel_mine.geojson", "parcels_nearby.geojson", "buildings_nearby.geojson", "streets_osm.json"]
 FIGS = ["siting", "rigging", "tmode_diagram", "modeswitch"]   # terrain only, or drawings: copied, not redrawn
