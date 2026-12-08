@@ -22,15 +22,17 @@ VERDICT={
  "10":("ok","Promising, not settled","The modelled 10 m element has no usable resonance beside the 12 m element, so other wires do most of the radiating."),
  "6":("good","Strong toward Japan","The bluff and several long wires combine on the Japan path."),
 }
+TUNER={"ab_30","ab_6","st_6"}      # no element of their own
 def note(cfg,b,r):
     m=MT[cfg+"_"+b]; q=SN[cfg+"_"+b]; t=" %s EU / %s JA dBi @10\u00b0; flat-ground peak %.1f dBi at %d\u00b0."%(sg(r["EU10"]),sg(r["JA10"]),r["pk"],r["pkel"])
     w=[k for k in ("EU","JA") if max(q.get(x,q["length"])[k][1]-q.get(x,q["length"])[k][0] for x in ("length","bearing"))>3]
     if "bearing" in q and w: t+=" Across the leg bearings this study has used, %s."%" and ".join("%s runs %s to %s"%(k,sg(min(q["bearing"][k][0],q["length"][k][0])),sg(max(q["bearing"][k][1],q["length"][k][1]))) for k in w)
     elif w: t+=" A 1%% change in element length moves %s."%" and ".join("%s between %s and %s"%(k,sg(q["length"][k][0]),sg(q["length"][k][1])) for k in w)
-    if not m["ok"]: t+=" <strong>Provisional:</strong> the model shows SWR %.1f:1 here."%m["swr"]
+    if cfg+"_"+b in TUNER: t+=" No element is cut for this band, so the modelled SWR of %.1f:1 is no surprise and it needs a tuner."%m["swr"]
+    elif not m["ok"]: t+=" <strong>Provisional:</strong> the model shows SWR %.1f:1 here."%m["swr"]
     return t
 def swrcell(k):
-    m=MT[k]; return "<td>%.1f%s</td>"%(m["swr"],"" if m["ok"] else " \u2020")
+    m=MT[k]; return "<td>%.1f%s</td>"%(m["swr"],"" if m["ok"] else " \u2021" if k in TUNER else " \u2020")
 CHIP={"good":("#0f7a3d","#e4f3ea","\u25b2 good"),"ok":("#2a6fc4","#e8eff9","\u25cf ok"),
       "warn":("#9a6a00","#f7efdc","\u25c6 compromised"),"bad":("#b23030","#f9e7e7","\u25bc poor")}
 def row(b):
@@ -226,7 +228,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <div class="card"><span class="no">FINDING 3 \u2014 GROUND PHYSICS</span><br><b>Average soil caps low-angle gain</b><p>Below ~6\u00b0 elevation, a ground-mounted vertical's gain is set by Fresnel reflection in the far field \u2014 terrain your 64 radials can't reach. Over NE Kansas soil (\u03b5r\u224813, \u03c3\u22488 mS/m) that costs ~4\u20136 dB at 5\u00b0 versus salt water. The radial field is excellent; the dirt beyond it is just dirt.</p></div>
 </div>
 <p><strong>Net effect:</strong> as built, the model favours Japan on 15, 12, 10 and 6 m (%JAHI% dBi at 10°) and is near or above 0 dBi toward Europe on 17 through 6 m. 80 through 20 m run below 0 dBi in every DX direction. Removing the 80 m L clearly helps 30 m and helps 10 m, but costs gain on 20, 17, 15 and 12 m. A high flat-top would add far more toward Europe, but only if suitable supports exist, and they have not been confirmed. <a href="upgrades.html">The plan →</a></p>
-<p class="warn"><strong>How firm is this?</strong> The real antenna is matched below 1.5:1 in each CW segment. The model reproduces that on %OKB% m. On %BADB% m it does not (marked † in the tables), so treat those bands as provisional. The leg bearing has not been measured either, and it matters most on 30, 17 and 12 m.</p>
+<p class="warn"><strong>How firm is this?</strong> Two separate questions. <em>Are the modelled wire lengths right?</em> SWR below 1.5:1 in the CW segment is the check. %OKB% m pass; %BADB% m fail (marked †), so those bands are provisional. 30 and 6 m have no element of their own (‡), so it can’t be checked there. <em>Is the pattern right?</em> SWR can’t tell you that. 12 m passes with a near-perfect match, yet its gain toward Europe and Japan swings by 7 to 10 dB with the direction of the 80 m leg, which has not been measured. 30 and 17 m also depend on it. 40 m hardly changes.</p>
 
 <h2>Terrain horizon</h2>
 <figure><img src="%HORIZON%" alt="horizon angle vs azimuth"></figure>
@@ -247,7 +249,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <tr><th>Band</th><th>Freq MHz</th><th>Peak dBi @ el</th><th>EU (40\u00b0)</th><th>JA (325\u00b0)</th><th>SA (150\u00b0)</th><th>VK (250\u00b0)</th><th>Model SWR</th><th>Verdict</th></tr>
 %ROWS%
 </table></div>
-<p class="note">All values include the bluff refinement and Average-Gain-Test normalization. Model SWR includes a 10 Ω allowance for ground loss the model leaves out; † = above the 1.5:1 the real antenna achieves, so provisional. DX arrival angles on these paths concentrate between 1° and 12°.</p>
+<p class="note">All values include the bluff refinement and Average-Gain-Test normalization. Model SWR includes a 10 Ω allowance for ground loss the model leaves out; SWR checks the modelled wire lengths, not the pattern. † = above 1.5:1, so provisional; ‡ = no element cut for this band, so a mismatch is expected. DX arrival angles on these paths concentrate between 1° and 12°.</p>
 <h3 class="srch">How much could these numbers move?</h3>
 <p>Gain toward Europe and Japan at 10° if every element is 1% longer or shorter, and if the leg lies on any of the bearings this study has used (323° to 002°):</p>
 <div class="twrap"><table><tr><th>Band</th><th>EU, length ±1%</th><th>JA, length ±1%</th><th>EU, leg bearing</th><th>JA, leg bearing</th></tr>
@@ -385,7 +387,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <p class="note">Takeaway: nothing in the shack or the feed system is worth chasing — the budget is dominated by dirt physics and, on the L-polluted bands, by pattern shape. The levers that move real decibels are antenna height and where the main lobe points.</p>
 <p>The first figure plots |I| against distance along each element; the second draws the same currents on the antenna, viewed side-on in the plane of the L. The L carries %SH80%% of the current moment on 80 m, as designed, %SH30%% on 30 m, %SH12%% on 12 m and roughly a quarter to a third on every other band. A parallel-fed vertical always radiates as a group.</p>
 
-<h2>The Japan problem</h2>
+<h2>The path to Japan</h2>
 <div class="cards">
 <div class="card"><span class="no">JA — 1</span><br><b>The high bands do well</b><p>At 10° the model gives %JAHI% dBi toward Japan on 15, 12, 10 and 6 m. 40 m is the best of the lower bands at %JA40% dBi.</p></div>
 <div class="card"><span class="no">JA — 2</span><br><b>30 m is the problem band</b><p>It shows %JA30% dBi at 10° and %JA30L% dBi at 5°, where many Japan signals arrive. Restoring the 30 m element brings 10° gain to %JAS30% dBi.</p></div>
@@ -411,7 +413,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 
 <h2>Lowering the 20 m takeoff: the tree dipole</h2>
 <p class="warn"><strong>Provisional.</strong> This design assumes a 15 m high wire on an axis of 126° between two supports 42 m apart. Two attempts to survey the trees failed, so those supports are <em>not confirmed</em>. A different span or height changes both the gain and the direction. Don't buy parts for it until the supports are measured.</p>
-<p>The 20 m radiation angle cannot be tuned down at the vertical’s base — a ground-mounted vertical’s lobe is set by Fresnel reflection off the far-field soil . More radials, pruning, or re-siting don’t move it. Height does. A λ/2 dipole (10.3 m, ~69 Ω direct coax feed) hung at 15 m in the assumed T1→T3 span is 0.70 λ high: main lobe at <strong>%DIPLOBE%°</strong>, broadside az 36°/216° — aimed almost exactly at Europe and the VK/ZL long path.</p>
+<p>The 20 m radiation angle cannot be tuned down at the vertical’s base — a ground-mounted vertical’s lobe is set by Fresnel reflection off the far-field soil. More radials, pruning, or re-siting don’t move it. Height does. A λ/2 dipole (10.3 m, ~69 Ω direct coax feed) hung at 15 m in the assumed T1→T3 span is 0.70 λ high: main lobe toward Europe at <strong>%DIPLOBE%°</strong>, broadside az 36°/216° — aimed almost exactly at Europe and the VK/ZL long path.</p>
 <div class="twrap"><table>
 <tr><th>20 m @ 14.025 (terrain + bluff, AGT-normalized)</th><th>EU 10°</th><th>EU 5°</th><th>JA 10°</th><th>JA 5°</th><th>SA 10°</th><th>VK 10°</th><th>main lobe</th></tr>
 %DIPROWS%
@@ -439,7 +441,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <figure><img src="%MODESW%" alt="schematic of DPDT relay switching between strapped T-mode and doublet-via-balun at the SG-230 enclosure"></figure>
 <p class="note">The whole mode change is one DPDT antenna relay in the tuner box: released, the ladder line feeds through the 1:1 choke as a doublet; energized, both conductors land on a strap bus tied to the SG-230 hot terminal for 80/160 m T-mode. One extra pair in the control cable and a toggle in the shack.</p>
 <h3 class="srch">Relay selection</h3>
-<p>Design point: <strong>100 W RTTY/FT8 — full carrier, 100% duty during transmissions</strong> (FT-710). Worst-case voltage at the relay is a doublet-mode anti-node on 10 m: ~670 V RMS / ~950 V peak, held continuously through a transmission, not just on peaks. Worst current is strapped-T 160 m: ~4.5 A RMS continuous. Spec: ≥2 kV standoff (2× margin over the sustained 1 kV-class RMS stress), ≥10 A <em>continuous</em> contact rating, 12 V coil, and <strong>never hot-switch</strong> — change modes with the carrier off (the SG-230 retunes on the next key-down anyway). Digital duty also moves two other items: wind the Guanella choke for continuous dissipation (three stacked FT240-size cores, not two — a warm core at 50% FT8 duty is a hot core on RTTY), and respect the SG-230's own continuous rating: it is a 200 W PEP / ~100 W continuous box, so 100 W RTTY runs it at its limit — on 160 m into the ~5 Ω strap load the tuner itself dissipates tens of watts, so keep long 160 m RTTY overs moderate or shade/ventilate the enclosure.</p>
+<p>Design point: <strong>100 W RTTY/FT8 — full carrier, 100% duty during transmissions</strong> (FT-710). Worst-case voltage at the relay is a doublet-mode anti-node on 10 m: ~670 V RMS / ~950 V peak, held continuously through a transmission, not just on peaks. Worst current is strapped-T 160 m: ~4 A RMS continuous. Spec: ≥2 kV standoff (2× margin over the sustained 1 kV-class RMS stress), ≥10 A <em>continuous</em> contact rating, 12 V coil, and <strong>never hot-switch</strong> — change modes with the carrier off (the SG-230 retunes on the next key-down anyway). Digital duty also moves two other items: wind the Guanella choke for continuous dissipation (three stacked FT240-size cores, not two — a warm core at 50% FT8 duty is a hot core on RTTY), and respect the SG-230's own continuous rating: it is a 200 W PEP / ~100 W continuous box, so 100 W RTTY runs it at its limit — on 160 m into the ~7 Ω strap load the tuner itself dissipates tens of watts, so keep long 160 m RTTY overs moderate or shade/ventilate the enclosure.</p>
 <div class="twrap"><table>
 <tr><th>Option</th><th>Part</th><th>Ratings</th><th>Notes</th></tr>
 <tr><td>Best — vacuum, surplus</td><td>2 × Soviet V1V / В1В-1В — <a href="https://www.ebay.com/sch/i.html?_nkw=V1V+vacuum+relay+B1B" target="_blank">eBay search: “V1V vacuum relay”</a> (NOS listings rotate; $17–30 typical)</td><td>3 kV, 10 A, rated to 30 MHz</td><td>$17–30 each — the 100 W sweet spot. Coils are 27 V nominal: run both from a small 12→24 V boost module, or they pull in fine around 20 V. Two SPSTs + changeover wiring, or buy the SPDT variants (V1V-1T1).</td></tr>
@@ -466,7 +468,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 </ul>
 <p>What survives both attempts is the terrain itself. The bare-earth DEM, the bluff, the horizon mask and every antenna pattern in this study rest on <em>ground</em> returns, which are properly classified and consistent with the USGS DEM. Only the vegetation inference failed.</p>
 <p><strong>What is needed to finish the flat-top analysis:</strong> how many usable support trees there are, roughly where each stands relative to the mast \u2014 a pace count and a compass bearing is ample, and more accurate than GNSS under canopy \u2014 and an estimate of usable height on each. With those three numbers the span modelling is a short exercise: the machinery is built and validated, it is only waiting on correct inputs.</p>
-<p class="note">The 80 m L leg bearing used throughout this study is 346\u00b0, the direction from the mast toward the north-west corner of the lot, from a description rather than a measurement. Earlier revisions used 323\u00b0, 341\u00b0 and 2\u00b0. The choice changes results by several dB on 30, 17 and 12 m, so a compass sighting along the wire is needed.</p>
+<p class="note">The 80 m L leg bearing used throughout this study is %LEG%\u00b0, the direction from the mast toward the north-west corner of the lot, from a description rather than a measurement. Earlier revisions used 323\u00b0, 341\u00b0 and 2\u00b0. The choice changes results by several dB on 30, 17 and 12 m, so a compass sighting along the wire is needed.</p>
 
 <h2>Appendix: standalone SG-230 wires at the NW corner (superseded)</h2>
 <p class="note">Kept for the record. These wires also depend on trees whose positions are not confirmed.</p>
@@ -487,11 +489,11 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <li><b>Measure the leg bearing.</b> A compass sighting along the 80 m wire takes minutes and settles the largest uncertainty on 30, 17 and 12 m.</li>
 <li><b>Keep the 80 m L for now.</b> In the model it helps 20, 17, 15 and 12 m. If 30 m DX matters to you, restoring the 30 m element and making the L switchable is worthwhile: 30 m toward Japan improves by about %GAIN30% dB.</li>
 <li><b>Point your effort north.</b> The terrain helps toward Japan and over the pole, and to a lesser degree toward Europe. Africa and South America sit behind a 2–3° horizon.</li>
-<li><b>Best-supported DX band: 40 m.</b> It barely moves with leg bearing or pruning, and the model matches the real antenna's SWR. 12 m looks strong and is also matched, but depends on the leg bearing. 15, 10 and 6 m look good but are provisional.</li>
+<li><b>Best-supported DX band: 40 m.</b> It barely moves with leg bearing or pruning, and its modelled length passes the SWR check. 12 m looks strong, but don’t act on it, or on 17 m, until the leg bearing is measured. 15 and 10 m look good but are provisional, and 6 m rests on the untested bluff model.</li>
 <li><b>Survey the support trees before planning a flat-top.</b> If a 15 m high span on the assumed axis exists, it is the largest improvement modelled here: %DBADV% dB toward Europe on 30 through 10 m. Until then it is an idea, not a plan.</li>
 <li><b>Leave the base where it is.</b> The siting sweep finds no better back-yard spot worth moving 64 radials for.</li>
 <li><b>Nothing to fix in the radial field.</b> 64 × 10 m is past the point of diminishing returns.</li>
-<li><b>Don't re-cut elements to the model's lengths.</b> Your antenna is already matched. The model needs somewhat different lengths (for example %L40% m on 40 m against 11.15 m on the cut chart), which says the model's fold-back, plate or wire details differ from the real antenna.</li>
+<li><b>Don't re-cut elements to the model's lengths.</b> Trust your analyzer: if a band is below 1.5:1 in the CW segment, leave it alone. The model needs somewhat different lengths (for example %L40% m on 40 m against 11.15 m on the cut chart), which suggests the model's fold-back, plate or wire details differ from the real antenna.</li>
 </ol>
 
 <h2>The NEC models</h2>
@@ -507,9 +509,9 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 
 
 <h2>Method &amp; limitations</h2>
-<p class="note">Model: elements fed in parallel from a plate 0.35 m up, modelled as six spokes 0.08 m long, then fanning out to 0.30 m at 2.5 m and 0.35 m at 5 m. The 80 m L bends at the 5 m spreader and its %HLEG% m horizontal leg runs on %LEG%°. Solved with NEC-2 (PyNEC, which reproduced 4nec2's stock patterns to within 0.01 dB in shape), over εr = 13, σ = 8 mS/m ground with a 64-radial 10 m screen approximation. <strong>Lengths</strong> are adjusted in the model until each element is resonant at its CW frequency: the real antenna is matched below 1.5:1, so a resonant model represents it better than the raw cut-chart lengths, which are not resonant in the model. As-built model lengths: %ABLEN%. The 10 m element finds no stable resonance and keeps its cut-chart length. Terrain: LiDAR + USGS 1″ profiles on 72 azimuths to 10 km, with a downslope tilt credit (≤3°, downhill only) and a single knife edge at each horizon (ITU-R P.526). <strong>Not modelled:</strong> houses, trees, feedline common-mode current, wire insulation, tuner loss and near-field ground loss. <strong>Assumed, not measured:</strong> leg bearing, element order on the plate, plate height, 40 m fold-back spacing and soil.</p>
+<p class="note">Model: elements fed in parallel from a plate 0.35 m up, modelled as six spokes 0.08 m long, then fanning out to 0.30 m at 2.5 m and 0.35 m at 5 m. The 80 m L bends at the 5 m spreader and its %HLEG% m horizontal leg runs on %LEG%°. Solved with NEC-2 (PyNEC, which reproduced 4nec2's stock patterns to within 0.01 dB in shape), over εr = 13, σ = 8 mS/m ground with a 64-radial 10 m screen approximation. <strong>Lengths</strong> are adjusted in the model until each element is resonant at its CW frequency: the owner reports wires close to the cut chart and uses SWR below 1.5:1 to confirm them, so a resonant model represents the antenna better than the raw cut-chart lengths, which are not resonant in the model. As-built model lengths: %ABLEN%. The 10 m element finds no stable resonance and keeps its cut-chart length. Terrain: LiDAR + USGS 1″ profiles on 72 azimuths to 10 km, with a downslope tilt credit (≤3°, downhill only) and a single knife edge at each horizon (ITU-R P.526). <strong>Not modelled:</strong> houses, trees, feedline common-mode current, wire insulation, tuner loss and near-field ground loss. <strong>Assumed, not measured:</strong> leg bearing, element order on the plate, plate height, 40 m fold-back spacing and soil.</p>
 <h2>Files &amp; reproducibility</h2>
-<p>Every input used to generate these results is embedded below — click a filename to expand, copy out what you need. NEC decks: <code>dxc*</code> = as built (80 m L on %LEG%°), <code>stock_*</code> = factory 10–40 m config, <code>legsouth_*</code> = the whole antenna turned so the L runs south; all open directly in 4nec2. The bulk outputs — full 1°×5° gain grids (flat and terrain-corrected, CSV + NumPy), 72-azimuth terrain profiles, and the 2 m LiDAR DEM — are too large to embed and are in the <a href="https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns/tree/main/data">repository</a>.</p>
+<p>Every input used to generate these results is embedded below — click a filename to expand, copy out what you need. NEC decks: <code>dxc*</code> = as built (80 m L on %LEG%°), <code>stock_*</code> = factory 10–40 m config, <code>legsouth_*</code> = the whole antenna turned so the L runs south; all open directly in 4nec2. The bulk outputs — full 1°×1° gain grids (flat and terrain-corrected, CSV + NumPy), 72-azimuth terrain profiles, and the 2 m LiDAR DEM — are too large to embed and are in the <a href="https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns/tree/main/data">repository</a>.</p>
 %SRCBLOCKS%
 <p class="note">To re-solve everything from the stored terrain profiles, run <code>python scripts/rebuild.py</code> with numpy, scipy, matplotlib, pyproj and PyNEC installed. See <a href="https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns/blob/main/AGENTS.md">AGENTS.md</a> for the run order and for adapting the method to another site.</p>
 
@@ -534,9 +536,10 @@ ANTENNA (as built)
   replaced by the 80 m L: 19.5 m total, bent at the 5 m spreader, horizontal
   leg on bearing %LEG% deg (NOT YET MEASURED - ask the owner for a compass
   sighting along the wire).
-- The real antenna is close to the cut chart and matched below 1.5:1 in each CW
-  segment. Adjust model lengths to series resonance, repeating over all elements
-  until they settle. Accept only a resonance that survives +/-1% in length; if
+- The real wires are close to the cut chart. SWR below 1.5:1 in each
+  CW segment confirms the modelled lengths; it says nothing about the pattern.
+  Adjust model lengths to series resonance, repeating over all elements until
+  they settle. Accept only a resonance that survives +/-1% in length; if
   there is none, keep the cut-chart length and say so. Report model SWR beside
   every gain and mark bands above 1.5:1 provisional.
 - 64 x 10 m radials ON the ground: NEC-2 GN 0 radial-screen approximation
@@ -668,7 +671,7 @@ VALIDATION GATE - build this and run it before every publish
   (6) zenith azimuth spread sane; (7) no composite grid exceeding its own raw
   pattern's azimuthal gradients by more than ~2 dB (the splice-seam test);
   (8) published HTML table values matching the grids they claim to show;
-  (9) no unreplaced %PLACEHOLDER% tokens outside <pre> blocks; (10) every
+  (9) no unreplaced template tokens outside &lt;pre&gt; blocks; (10) every
   figure newer than the data it depicts; (11) all site pages built;
   (12) every grid was solved from the current decks (store a hash of the decks).
   Never run pipeline steps with output redirected to /dev/null - masked errors
@@ -707,7 +710,7 @@ FILL = {
  "LEG": "%.0f" % B80, "SH80": "%.0f" % SH["80"]["80m L"], "SH30": "%.0f" % SH["30"]["80m L"], "SH12": "%.0f" % SH["12"]["80m L"],
  "JAHI": _rng([_g("ab_"+b,10,325) for b in ("15","12","10","6")]), "JA40": sg(_g("ab_40",10,325)), "JA30": sg(_g("ab_30",10,325)),
  "JA30L": sg(_g("ab_30",5,325)), "JAS30": sg(_g("st_30",10,325)), "GAIN30": "%.0f" % (_g("st_30",10,325) - _g("ab_30",10,325)),
- "OKB": _lst([b for b in F if MT["ab_"+b]["ok"]]), "BADB": _lst([b for b in F if not MT["ab_"+b]["ok"]]),
+ "OKB": _lst([b for b in F if MT["ab_"+b]["ok"]]), "BADB": _lst([b for b in F if not MT["ab_"+b]["ok"] and "ab_"+b not in TUNER]),
  "STOK": _lst([b for b in F if b != "80" and MT["st_"+b]["ok"]]),
  "SENSROWS": "".join("<tr><td>%s m</td>%s</tr>" % (b, "".join("<td>%s</td>" % _rng(SN["ab_"+b][k][d]) for k in ("length","bearing") for d in ("EU","JA"))) for b in F),
  "STLEN": _ln(ELS, ["40","30","20","17","12","10"]), "ABLEN": _ln(EL, ["80","40","20","17","12","10"]), "L40": "%.1f" % EL["40"], "HLEG": "%.1f" % (EL["80"] - 4.66),
@@ -715,7 +718,7 @@ FILL = {
  "EFFROWS": "".join("<tr><td>%s m</td>%s</tr>" % (b, "".join("<td>%s</td>" % (mn("%.0f%% (%.1f dB)" % (100*_eff[b][c], 10*_np.log10(_eff[b][c]))) if c in _eff[b] else "\u2014") for c in ("ab","st"))) for b in F),
  "EF30": "%.0f" % (100*_eff["30"]["ab"]), "EFS30": "%.0f" % (100*_eff["30"]["st"]),
  "LOSS": "%.1f \u2013 %.1f" % tuple(sorted(-10*_np.log10(v["ab"]) for v in _eff.values())[i] for i in (0,-1)),
- "DIPLOBE": "%d" % _lobe(_DB["db_20"], 36), "DIPGAIN": "%.0f" % _adv[1], "DBEU": _rng([float(_DB["db_"+b][10,40]) for b in _hb]),
+ "DIPLOBE": "%d" % _lobe(_DB["db_20"]), "DIPGAIN": "%.0f" % _adv[1], "DBEU": _rng([float(_DB["db_"+b][10,40]) for b in _hb]),
  "DBADV": "%.0f\u2013%.0f" % (min(_adv), max(_adv)), "TMEU": sg(float(_DB["tm_80"][10,40])), "TMJA": sg(float(_DB["tm_80"][10,325])), "DB40Z": zt(DZ["db_40"]),
 }
 for _k, _v in FILL.items():
@@ -775,5 +778,5 @@ html = html.replace("%NOLROWS%", "".join(nolrow(b) for b in ["30","20","17","15"
 html = html.replace("%SRCBLOCKS%", SRC)
 _p = html[html.index('<pre id="ptext">') + 16:]; _p = H.unescape(_p[:_p.index("</pre>")]).strip() + "\n"
 open("reproduction-prompt.txt","w",encoding="utf-8",newline="\n").write(_p)
-open("report.html","w",encoding="utf-8").write(html)
+open("report.html","w",encoding="utf-8").write('<meta charset="utf-8">\n' + html)
 print("report.html", os.path.getsize("report.html")//1024, "KB")

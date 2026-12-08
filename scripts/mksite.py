@@ -27,10 +27,10 @@ PAGEMAP = [
     ("The 80", "stock"),
     ("Efficiency", "asbuilt"),
     ("Current distribution", "asbuilt"),
-    ("The Japan problem", "asbuilt"),
+    ("The path to Japan", "asbuilt"),
     ("planning view", "terrain"),
     ("better spot", "terrain"),
-    ("Surveyed support trees", "upgrades"),
+    ("Support trees", "upgrades"),
     ("Appendix: standalone SG-230", "upgrades"),
     ("Lowering the 20", "upgrades"),
     ("Ladder line", "upgrades"),
@@ -121,7 +121,7 @@ for i, pg in enumerate(ORDER):
         body = ('<div class="pagehead"><h1>%s</h1><p class="sub">%s</p></div>' % (t, sub)) + "".join(pages[pg])
     nxt = ORDER[(i + 1) % len(ORDER)]
     body += '<p class="nextlink">Next: <a href="%s.html">%s →</a></p>' % (nxt, TITLES[nxt][0])
-    page = ("<title>%s</title>\n<link rel=\"icon\" href=\"data:,\">\n"
+    page = ("<meta charset=\"utf-8\">\n<title>%s</title>\n<link rel=\"icon\" href=\"data:,\">\n"
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap\">\n"
             "<style>%s%s</style>\n%s\n<main>%s</main>\n") % (
             t if pg == "index" else t + " · Signature 9 Terrain Patterns",

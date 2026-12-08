@@ -7,18 +7,16 @@ transfer to any other site or antenna.
 
 ## Status: read before quoting any result
 
-The NEC geometry was fixed after the published pages, figures and `data/` grids were made.
-Until everything is re-tuned and re-solved:
+Everything on the site comes from one `scripts/rebuild.py` run on the current decks, apart from
+`bluff.html`, which is an older standalone page that nothing links to. Open limits:
 
-- `scripts/` and `nec/` are current. `*.html`, `figs/` and the solved files in `data/` are **stale**.
-- The published as-built grids (`data/patterns_final.npz` and everything derived from it) match the
-  superseded model in `tune_run.py` (323° leg, untuned lengths), not the model the report describes.
-- `data/final_el.json` and `data/stock_el.json` were tuned on the old geometry. Re-tune first.
-- The support-tree positions were retracted, so the flat-top, doublet and T results describe an
-  assumed span, not a surveyed one.
-- The terrain inputs (`lidar_dem.npz`, `terrain_profiles.npz`) are not affected by the NEC fix.
-
-Delete this section once the re-solve is done and `validate.py` passes.
+- The 80 m leg bearing (345.6°) is **not measured**. It moves 30, 17 and 12 m by several dB.
+- `data/match.json` checks the modelled lengths against SWR 1.5:1. It does not validate patterns. Bands that fail are marked † and are provisional.
+  As built: 80, 15 and 10 m. Stock: 20, 17, 15, 12 and 10 m.
+- The modelled 10 m element has no stable resonance and keeps its cut-chart length (`data/untuned.json`).
+- Model lengths are tuned, not measured. 40 m needs 13.1 m against 11.15 m on the cut chart; unexplained.
+- Support positions are assumed, so the flat-top, doublet, T and SG-230 results are provisional.
+- The bluff model is unvalidated and supplies several dB toward Japan on 15–6 m.
 
 ## Using this for another location
 
@@ -30,7 +28,7 @@ Work in a new repo or directory. Don't overwrite this site's data.
 |---|---|
 | Antenna coordinates, converted to the LiDAR's UTM zone | `SX, SY` in `build_dem2.py`, `profiles.py`, `siting.py`, `planning_map.py` and others; CRS `EPSG:26915` (zone 15N) |
 | Measured antenna geometry: heights, lengths, spacing, wire radius | `model2.py`, `nol.py` |
-| Bearing of any horizontal wire, from a compass sighting along the wire (apply declination) | `B80` in `model2.py` |
+| Bearing of any horizontal wire, from a compass sighting along the wire (apply declination) | `B80` in `model2.py`, the only place it is set |
 | Radials: count, length, wire | `GN` card in `model2.py`, `sg230.py`, `doublet.py` |
 | Support positions and usable heights, measured on the ground | `doublet.py`, `sg230.py` |
 | Bands and frequencies | `BANDS` in `model2.py`; repeated as `F`/`freqs` elsewhere |
@@ -44,7 +42,7 @@ Work in a new repo or directory. Don't overwrite this site's data.
 | Height of any drop-off or rise near the antenna | `DH = 8.0` in `mesa.py`; `full_drop`, `full_rise` in `terrain_w.py`; `HS` in `southfix.py` |
 
 Run `grep -nE "340630|4319903|26915|345\.6|kc0id|4nec2" scripts/*.py` to find the site constants
-and Windows paths. Better: put them all in one config module in your copy.
+and any remaining Windows paths. Better: put them all in one config module in your copy.
 
 On flat ground, skip the mesa and rise models (`mesa.py`, `southfix.py`, the splice in `refine.py`).
 
@@ -63,29 +61,30 @@ before publishing them.
 
 ### NEC engine
 
-The scripts call 4nec2's `nec2dxs5k0.exe` on Windows through `model2.run()`. On macOS or Linux,
-replace that one function. `PyNEC` (pip) works: it reproduced the stock patterns made by the Windows
-engine to within 0.01 dB in shape. Some scripts also read `C:\4nec2\out\*.out` directly (`parse2.py`,
-`currents*.py`, `ja_study.py`), so they need the same change.
+`model2.run()` uses 4nec2's `nec2dxs5k0.exe` if it is installed, otherwise PyNEC (`pip install PyNEC`)
+through `pynec_engine.py`. The published results use PyNEC. It matched the Windows engine's earlier stock
+patterns to within 0.01 dB in shape; the current decks have not been run on 4nec2.
 
 ## Run order
 
-Scripts expect a flat working directory holding the scripts and data files together, plus a `figs/`
-folder. Check each step's output before the next, and never hide errors.
+    python scripts/rebuild.py            # solve, plot, build and validate in build/ (about 4 minutes)
+    python scripts/rebuild.py --install  # the same, then copy the results into the repo
 
-1. `build_dem2.py`: merge LiDAR surveys onto one vertical datum. Then `profiles.py`: terrain profiles and horizon.
-2. `write_decks.py`: write and check the decks. Needs no engine. Uses `../data` and `../nec`, so run it in the repo.
-3. `tune2.py`, then `parse2.py`: prune the as-built elements to resonance, then read the patterns.
-4. `nol_tune.py`, then `stock.py`: the same for the stock antenna.
-5. `mesa.py`, `sg230.py`: raised-ground versions and alternative wires.
-6. Delete any `raw_*.npz`, then `agt.py`, `apply_agt.py`. The old backups would otherwise be reused silently.
-7. `analyze.py`, `stock_an.py`, then `refine.py`: terrain corrections and the splice.
-8. `doublet.py`, then `southfix.py`. Run `southfix.py` once per `doublet.py` run; it edits its input.
-9. Figure scripts, `mkreport.py`, `mksite.py`, then `validate.py`.
+It needs numpy, scipy, matplotlib, pyproj and PyNEC. It starts from an empty `build/`, stops at the first
+error and keeps a log per step. The order is in `SOLVE` and `PLOT` at the top of the script:
 
-Known gaps: no committed script creates `sg230_refined.npz`, `sg230_shortL.npz` or the per-band CSVs.
-`mkreport.py` needs the first. `ja_study.py` still indexes azimuth in 5° bins, so its results are wrong
-on 1° grids until fixed.
+1. `tune2`, `parse2`, `stock`: tune lengths until the whole set settles (`tune.py`), then solve over flat ground.
+2. `mesa`, `sg230`: raised-ground versions and alternative wires.
+3. `agt`, `apply_agt`: average gain test, then normalise.
+4. `analyze`, `stock_an`, `refine`, `southfix`, `sg230_refine`: terrain corrections. `southfix` also solves the doublet and T.
+5. `ja_study`, `sensitivity`, `match`, `export_csv`: variants, error ranges, SWR test, CSVs.
+6. Figures, `write_decks`, `mkreport`, `mksite`, `validate`.
+
+Terrain is a separate, earlier stage because it needs the LiDAR downloads: `build_dem2.py`, then `profiles.py`,
+then `siting.py` and `bluff_figs.py`. Copy their outputs into `data/` and `figs/` before rebuilding.
+
+`provenance.py` stores a hash of the decks and inputs behind each result. `validate.py` fails if a result
+was not made from the current ones. Call `stamp()` in any new script that writes a result.
 
 ## NEC model rules
 
@@ -102,6 +101,10 @@ yourself with:
 - **Model plates and hubs.** Here six elements left a single point at narrow angles. Adding the real
   0.08 m plate changed some bands by up to 8 dB.
 - **Match segments at joints:** lengths within 5:1, similar radii, several segments in the feed wire.
+- **Grade segments at a driven hub.** Long radial segments meeting a short feed segment pulled the average gain
+  to 0.90. Matching the first few segments fixed it.
+- **Tune to a resonance someone could cut.** Reject a zero crossing that vanishes with a 1% length change, and
+  repeat over all elements until none moves.
 - **Average gain test:** solve over perfect ground (`GN 1`). The result must be 0.9–1.1. Outside that,
   fix the model. Scaling the gain does not repair a bad current distribution, which was the
   mistake here (factors reached 2.25).
@@ -163,11 +166,11 @@ Leave the repo describing one current model. Git history is the archive.
 
 | Changed | Also do |
 |---|---|
-| Geometry, bearing or lengths | `write_decks.py`, then steps 3–9 |
+| Geometry, bearing or lengths | `rebuild.py --install` |
 | Soil or radials | Same |
-| Terrain data or site position | Steps 1 and 7–9; recheck `DH`, `full_drop`, `full_rise`, `HS` |
+| Terrain data or site position | The terrain stage, then `rebuild.py --install`; recheck `DH`, `full_drop`, `full_rise`, `HS` |
 | Frequencies or target bearings | Every duplicate listed above, then re-run |
-| Any result | The prose and verdicts in `mkreport.py` and `mksite.py`. Much of it is typed by hand and will not update itself |
+| Any result | The verdicts and prose in `mkreport.py` and `mksite.py`. Most numbers are filled in from the data, but the wording around them is typed by hand |
 | Files, run order or method | `README.md`, this file, and the reproduction prompt in `mkreport.py` |
 
 If you can't re-run a step, mark its outputs stale in the status section above. Don't leave old numbers
@@ -178,8 +181,8 @@ looking current.
 1. Search for the old value (for example `grep -rnE "323|341" README.md scripts`) and fix each leftover.
    This repo has published several different leg bearings at once.
 2. Edit the generators, not the built HTML.
-3. Run `check_continuity.py` and `validate.py`. `validate.py` does not prove that a grid came from the
-   current deck or that prose matches the tables, so check both yourself.
+3. Run `check_continuity.py` and `validate.py`. `validate.py` cannot tell whether the prose matches the
+   tables, so read the pages yourself.
 4. Review `git status` for files you made but don't need.
 
 **Remove what is stale or no longer needed:**
@@ -194,10 +197,10 @@ looking current.
 
 Current candidates, not yet removed (confirm each first):
 
-- Old models: `gennec.py`, `tune_run.py`, `tune_seq.py`, `final_run.py`, `parse_out.py`, `build_dem.py`.
-  **Don't run the model scripts:** they overwrite the current `dxc*` decks with the old geometry.
+- Old readers: `parse_out.py`, `build_dem.py`.
 - Applied patches: `bigpatch.py`, `final_patch.py`, `newprompt.py`, `patch_report.py`, `refresh_text.py`,
   `retract.py`, `tables_patch.py`.
 - Retracted tree work: `canopy.py`, `treefind.py`, `treesec.py`, `supports_map.py`, `data/chm.npz`,
   `data/trees_lidar.json`, `data/inlot_spans.json`.
 - Old outputs: `data/tuned.json`, `data/patterns_flat.npz`.
+- Unlinked pages: `bluff.html`, `bluff_artifact_stub.html`, `mk_bluff.py`.

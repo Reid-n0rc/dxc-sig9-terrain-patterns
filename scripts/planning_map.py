@@ -83,7 +83,7 @@ def draw(W, fname, title, contour_int, label_streets, lw_parcel=2.4):
     ux,uy=math.sin(math.radians(B80)),math.cos(math.radians(B80))
     ax.plot([0,14.8*ux],[0,14.8*uy],color="#eb6834",lw=2,zorder=8)
     ax.plot(0,0,marker="*",ms=15,color="#e34948",mec="white",mew=1.1,zorder=9)
-    for b,lab,c in [(323,"JA","#eb6834"),(30,"EU","#2a78d6")]:
+    for b,lab,c in [(325,"JA","#eb6834"),(40,"EU","#2a78d6")]:
         u=(math.sin(math.radians(b)),math.cos(math.radians(b)))
         ax.annotate(lab,(u[0]*W*0.9,u[1]*W*0.9),color=c,fontsize=10,fontweight="bold",ha="center",zorder=9)
     ax.set_xlim(-W,W); ax.set_ylim(-W,W)

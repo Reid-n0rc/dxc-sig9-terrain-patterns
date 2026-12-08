@@ -1,0 +1,98 @@
+{
+ "agt.json": {
+  "content": "4f952500b3bc8c66",
+  "decks": "f7cc51c2b7986b30",
+  "inputs": {}
+ },
+ "corrected.npz": {
+  "content": "6b6390af8de95e45",
+  "decks": null,
+  "inputs": {
+   "patterns_final.npz": "0bfd12875adb1fdb",
+   "terrain_profiles.npz": "b8130574859d67b9"
+  }
+ },
+ "doublet_refined.npz": {
+  "content": "4509ad198da76a4b",
+  "decks": "44794940edfb58ea",
+  "inputs": {
+   "terrain_profiles.npz": "b8130574859d67b9"
+  }
+ },
+ "legsouth.npz": {
+  "content": "4087b990d6bb324d",
+  "decks": "886ffd86f4d9420f",
+  "inputs": {}
+ },
+ "match.json": {
+  "content": "c2f69dcd818e288f",
+  "decks": null,
+  "inputs": {
+   "final_el.json": "83e4fb6aec63fce9",
+   "stock_el.json": "634c10b90c39a7b0"
+  }
+ },
+ "mesa_grids.npz": {
+  "content": "7c36988057ff2fac",
+  "decks": "9532b97fba7a015b",
+  "inputs": {
+   "agt.json": "4f952500b3bc8c66"
+  }
+ },
+ "patterns_final.npz": {
+  "content": "0bfd12875adb1fdb",
+  "decks": "8538a6bbc31d282d",
+  "inputs": {
+   "agt.json": "4f952500b3bc8c66"
+  }
+ },
+ "refined.npz": {
+  "content": "8190f90c8cff5d90",
+  "decks": null,
+  "inputs": {
+   "corrected.npz": "6b6390af8de95e45",
+   "mesa_grids.npz": "7c36988057ff2fac",
+   "stock_corrected.npz": "b6eff5b385f3a45e",
+   "terrain_profiles.npz": "b8130574859d67b9"
+  }
+ },
+ "sensitivity.json": {
+  "content": "ff3896ea8838125f",
+  "decks": null,
+  "inputs": {
+   "final_el.json": "83e4fb6aec63fce9",
+   "refined.npz": "8190f90c8cff5d90",
+   "stock_el.json": "634c10b90c39a7b0"
+  }
+ },
+ "sg230_grids.npz": {
+  "content": "47df10161ccb99f3",
+  "decks": "24d793bf80f0e015",
+  "inputs": {
+   "agt.json": "4f952500b3bc8c66"
+  }
+ },
+ "sg230_refined.npz": {
+  "content": "97317ab4626106a5",
+  "decks": null,
+  "inputs": {
+   "sg230_grids.npz": "47df10161ccb99f3",
+   "terrain_profiles.npz": "b8130574859d67b9"
+  }
+ },
+ "stock_corrected.npz": {
+  "content": "b6eff5b385f3a45e",
+  "decks": null,
+  "inputs": {
+   "stock_grids.npz": "fa35e40b1bbaf658",
+   "terrain_profiles.npz": "b8130574859d67b9"
+  }
+ },
+ "stock_grids.npz": {
+  "content": "fa35e40b1bbaf658",
+  "decks": "62ec71f51e3332a1",
+  "inputs": {
+   "agt.json": "4f952500b3bc8c66"
+  }
+ }
+}
