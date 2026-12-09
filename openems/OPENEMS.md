@@ -149,7 +149,7 @@ Each run stores a fingerprint of the files that define the model: `openems_model
 
 `scripts/model2.py` has since changed its ground: 64 explicit radials 20 mm above Sommerfeld ground, instead of NEC's radial-screen card. openEMS
 never used that card. It takes only the antenna from `model2.py` and lays its own radials on the soil. The NEC scripts here
-(`openems_nec.py`, `openems_terrain.py`, `openems_converge.py`, `singlewire.py nec`) use `scripts/model2.py` through `paths.nec()`.
+(`openems_nec.py`, `openems_converge.py`, `singlewire.py nec`) use `scripts/model2.py` through `paths.nec()`.
 `check_repo.py` confirms that both copies describe the same wires, loads, feed and frequencies, and that the soil and the number and length of
 radials match what openEMS uses. Two things differ on purpose. openEMS radials are bare mesh edges with no wire radius, and the thickness
 of the NEC feed wire has no counterpart, because openEMS feeds through a port.
