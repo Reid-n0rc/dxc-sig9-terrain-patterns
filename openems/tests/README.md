@@ -22,5 +22,12 @@ The solving scripts were run from a scratch folder; from this folder only the `c
 | `rules.py` → `rules.json` | Four rules for the ground height outside the box, applied to the saved fields of `ref_site.py` | its `runs/` |
 | `highangle.py`, `highangle2.py` | Where the error above 30° comes from (the far-field step) | its `runs/` |
 | `sweep15.py` | NEC at shifted frequencies against openEMS on flat ground: is a band's difference a frequency offset? | PyNEC, `../openems_results.json` |
+| `sweep_band.py` → `sweep_10.json`, `sweep_10fine.json`, `sweep_12.json` | As-built NEC on flat ground in fine frequency steps: feed impedance and the 10° ring | PyNEC |
+| `oems_flat_z.json` | openEMS feed impedance, 24 to 29.4 MHz in 20 kHz steps, copied from the flat run's saved sweep (`model.pkl`, not in the repo) | a finished `ab_flat_hf` run |
+| `offset.py` | Three estimates of the 10 m and 12 m frequency offset between the engines: impedance curves, equal reactance, closest pattern | the two rows above |
+| `res10.py` → `res10.json` | Where NEC puts the resonances near 10 m with shorter segments and with openEMS's stepped 40 m wire | PyNEC |
+
+The sweep and `res10` JSONs were solved in a scratch folder on 9 December 2026 with these scripts' code (the sweeps also held 5°, 15° and
+20° rings, dropped here); from this folder only `offset.py` has been run.
 
 Limits were set before the results were read: 0.3 dB at 10° for the turning tests, 0.1 dB for convergence.

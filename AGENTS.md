@@ -39,7 +39,9 @@ moved by 2 dB or less on 80, 40, 20, 17, 12 and 6 m, fell by 3 to 11 dB on 15 an
     -0.1 to +0.9), toward Europe +0.6 to +1.5 dB (bluff: +0.2 to +1.8), and -2.4 to -4.0 dB toward 100° to 150°, uphill, where the bluff
     method can show no loss. The swing is terrain, not the 80 m leg: on flat ground 20, 17 and 12 m vary by 0.8 to 1.9 dB around the compass.
   - **Don't compare openEMS and NEC gains directly on 15 m or 10 m.** On flat ground they differ by 3.2 dB (15 m, a 1.5% resonance offset)
-    and by 1.6 dB mean, 12.6 dB at worst (10 m, **unexplained, open**). Elsewhere openEMS is 0.2 to 1.2 dB higher, 0.2 to 0.4 dB of it from thick radials.
+    and by 1.6 dB mean, 12.6 dB at worst (10 m, a 0.4% resonance offset: with NEC solved 0.45% higher the shapes agree to 0.43 dB RMS). NEC's 10 m
+    gain toward Japan changes by 6 dB between 28.08 and 28.24 MHz, so **no single-frequency 10 m gain from either engine is the band's result.**
+    Open: why the resonances differ, which engine is nearer the antenna, and a remaining +1.9 dB (10 m) and +1.1 dB (12 m) in openEMS. Elsewhere openEMS is 0.2 to 1.2 dB higher, 0.2 to 0.4 dB of it from thick radials.
   - Open: an error shared by all 64 stepped radials is unmeasured; four sloping radials in air differ from NEC by 0.4 to 1.3 dB at 21 MHz.
   - Stock and 6 m cases are not solved. No measurement confirms either model.
 - **The model is not on frequency.** At chart lengths its best matches are 0.4 to 2.8% from the CW frequencies, except as-built

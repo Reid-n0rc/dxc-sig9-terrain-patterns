@@ -579,7 +579,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <div class="twrap"><table><tr><th>Band</th><th>Mean difference</th><th>Difference in shape (RMS)</th><th>Largest at one bearing</th></tr>
 %OEMS_ETABLE%
 </table></div>
-<p>On 80, 40, 20 and 17 m the shapes agree and openEMS is a little higher. Part of that is known: its radials behave like wire about 70 mm thick, worth roughly 0.2 to 0.4 dB. On 15 m the two programs put the resonance about 1.5 percent apart, and the pattern changes quickly with frequency. <strong>On 10 m they differ by several decibels and this is not yet explained.</strong> So gains from the two programs should not be compared directly on 15 m and 10 m; the terrain effect above avoids this by comparing openEMS with itself.</p>
+<p>On 80, 40, 20 and 17 m the shapes agree and openEMS is a little higher. Part of that is known: its radials behave like wire about 70 mm thick, worth roughly 0.2 to 0.4 dB. On 15 m the two programs put the resonance about 1.5 percent apart, and the pattern changes quickly with frequency. <strong>On 10 m the cause is the same, with a smaller offset.</strong> The model is fed far off resonance at 28.025 MHz, and its pattern there changes by about 6 dB between 28.0 and 28.25 MHz. The two programs put the resonance 0.4 percent apart, which is enough to move nulls by more than 10 dB at one frequency. Compared at the same point on the impedance curve, their shapes agree to 0.4 dB, with openEMS 1.9 dB higher. Why the resonances differ, and which program is nearer the real antenna, is not known. So no 10 m gain at a single frequency, from either program, should be read as the band's result, and gains from the two programs should not be compared directly on 15 m and 10 m; the terrain effect above avoids this by comparing openEMS with itself.</p>
 <figure style="margin:12px 0"><img src="%OEMS_ring%" alt="Eight panels, one per band: gain at 10 degrees around the compass from openEMS on the slope, openEMS on flat ground, NEC on flat ground and the NEC bluff method"><figcaption>Gain at 10° around the compass in all four versions.</figcaption></figure>
 <h3 class="srch">How far to trust it</h3>
 <p>The test: a simple vertical with 64 radials was solved on the real terrain three times, with the mesh turned 0°, 22.5° and 45°. A correct model gives the same answer each time. The limit, set beforehand, was 0.3 dB at 10°.</p>
@@ -611,6 +611,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <ul>
 <li>The soil surface and radials are fine staircases, not smooth slopes.</li>
 <li>The 40 m wire steps in toward the pole instead of slanting. openEMS puts the 15 m resonance at 21.32 MHz and NEC near 21.0.</li>
+<li>On 10 m openEMS puts the resonance at 28.34 MHz and NEC at 28.45. The stepped 40 m wire is not the cause, and the cause is not known.</li>
 <li>The ground is assumed flat outside a 120 m wide box. Loss over the distant horizon is not included.</li>
 <li>Only the as-built antenna on 80 to 10 m is solved. Stock and 6 m are not.</li>
 <li>Soil values are assumed and uniform. Radials are assumed straight and evenly spaced.</li>

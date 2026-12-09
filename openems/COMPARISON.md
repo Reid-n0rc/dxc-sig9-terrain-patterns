@@ -9,7 +9,10 @@
 - **The NEC bluff method is right about where gain is added and wrong about the rest.** It never subtracts, so it shows none of the uphill
   loss, and it gives less toward Japan than the direct model on 20, 17, 12 and 10 m (-0.1 to +0.9 dB against +1.9 to +3.6 dB at 10°).
 - **On flat ground the two engines agree on 80, 40, 20 and 17 m** (pattern shape within 0.3 dB RMS at 10°; openEMS 0.2 to 0.8 dB higher).
-  **They do not agree on 15 m and 10 m** (several dB), so NEC and openEMS gains on those two bands should not be compared directly.
+  **They do not agree on 15 m and 10 m at the same frequency** (several dB). The cause on both is a resonance offset between the engines
+  (1.5% on 15 m, 0.4% on 10 m) on bands where the pattern changes by several dB within 0.5 to 2% of frequency. Compared at the same point
+  on the impedance curve, the 10 m shapes agree to 0.4 dB RMS. NEC and openEMS gains on those two bands should not be compared directly,
+  and no single-frequency 10 m gain from either engine is the band's result.
 - **Trust limits.** These openEMS results hold at 5° to 20° on 20, 17, 15, 12 and 10 m. 40 m, 30 m and 80 m are outside the test limit
   (80 m by 0.4 dB), 6 m failed it and was not solved, and nothing above 30° is reliable. No measurement on the real antenna confirms either model.
 
@@ -42,6 +45,8 @@ far-field power below the power leaving the box on every band. No guard failed a
 - An error shared by all 64 stepped radials is not measured by any test. Four sloping radials in air left a 0.4 to 1.3 dB gap at 21 MHz that is unexplained. Most of it should cancel in slope minus flat, but that is not proven: radials on the slope follow longer stepped paths than on the flat.
 - The uphill loss depends on the assumed ground height outside the box. Moving it ±2 m changes the 10° gain by 0.2 dB toward Japan, up to 0.5 dB toward 250°, and up to 0.8 dB toward 150° (uphill). The effects below are several times larger.
 - 15 m: the engines put resonance 1.5% apart, and NEC's mean gain at 10° moves 3.4 dB over 2% in frequency.
+- 10 m: the engines put resonance 0.4% apart (28.34 and 28.45 MHz), and NEC's gain at 10° toward Japan moves 6 dB between 28.08 and 28.24 MHz.
+  12 m: 0.3% apart, a smaller effect.
 
 ## Results
 Tables below are written by `slope_compare.py` (`slope_compare.md`, `data/slope_compare.json`); figures by `slope_figs.py`. Model, tests and run order: [OPENEMS.md](OPENEMS.md).
@@ -175,11 +180,36 @@ Tables below are written by `slope_compare.py` (`slope_compare.md`, `data/slope_
    30 m +0.9 (0.4); 12 m +1.2 (0.4). Of the level difference, 0.2 to 0.4 dB is the thick radials; the rest is unexplained.
    15 m: +3.2 dB mean, 1.6 RMS (the resonance offset). 10 m: +1.6 dB mean, 3.1 RMS, 12.6 dB at worst: both models are far off resonance there
    (7-79j) with deep nulls that sit at slightly different bearings. This is the first 10 m and 12 m comparison with correct field sampling.
-8. **Open item: 10 m on flat ground.** The 12.6 dB worst case has not been investigated. Until it is, treat 10 m absolute gains from both engines as unsettled; the 10 m terrain effect is a difference inside one engine and passed the mesh-turn test, but it describes a model that is far off resonance.
-9. **What would settle it:** analyzer readings on the real antenna (which resonance is right on 15 and 10 m), and on-air comparison of
+8. **10 m on flat ground: the cause is a 0.4% resonance offset** (NEC sweeps on 9 December 2026: `tests/sweep_band.py`, `tests/offset.py`,
+   `tests/res10.py`; nothing was tuned, only NEC's solve frequency was changed). Three estimates that do not depend on each other agree:
+
+   | Estimate | 10 m | 12 m |
+   |---|---|---|
+   | Frequency scale that lays NEC's impedance curve on openEMS's | 0.40 to 0.45% (misfit in reflection coefficient 0.29 unshifted, 0.05 shifted) | 0.25 to 0.30% (0.21, 0.04) |
+   | Where NEC's reactance equals openEMS's at the band frequency | -79 Ω at 28.16 MHz: 0.48% | -32 Ω at 24.97 MHz: 0.29% |
+   | NEC frequency whose 10° ring is closest in shape to openEMS's | 28.15 MHz: 0.45% | 24.95 MHz: 0.22% |
+   | Shape difference at 10°, same frequency, then shifted | 3.1 dB RMS (12.6 at worst), then 0.43 dB RMS (1.0 at worst) | 0.4 dB RMS, then 0.22 |
+   | Series resonance, openEMS and NEC | 28.344 and 28.454 MHz | 25.048 and 25.117 MHz |
+
+   - **Why 10 m is so sensitive.** 28.025 MHz lies between an anti-resonance (27.0 to 27.2 MHz) and the series resonance, where the feed
+     resistance is lowest (7 to 9 Ω) and currents on several wires nearly cancel. In NEC the gain at 10° toward Japan goes from -8.6 dBi at
+     28.08 MHz to -2.6 dBi at 28.24 MHz (about 0.5 dB per 10 kHz), and toward Europe from -6.8 dBi at 28.00 MHz to -1.0 dBi at 28.24 MHz.
+     **No single-frequency 10 m gain, from either engine, is the band's result.**
+   - **Not explained: the 0.4% offset itself.** NEC's own segment length gives 0.05% of it (resonance 28.454, 28.444, 28.440 MHz with
+     segments at 1.0, 0.7 and 0.5 times the published length). openEMS's stepped 40 m wire gives none (solved in NEC: 28.442 MHz). A single
+     insulated 10 m wire agreed within 0.1% between the engines, so the rest comes from the coupled wires and the 80 m leg, in one engine
+     or both. Nothing here says which engine is nearer the real antenna.
+   - **Not explained: a level difference that remains after the shift.** openEMS is higher by 1.9 dB on 10 m and 1.1 dB on 12 m, against 0.2 to
+     0.8 dB on the lower bands. Its feed resistance is lower at the same reactance (7.1 against about 8.8 Ω on 10 m, 18.9 against about 21 Ω
+     on 12 m). If that difference is loss it accounts for 0.9 and 0.4 dB. That is a guess, not a result.
+   - Not tested: the current on each wire in openEMS. The run stores the port record and the far-field box only.
+   - The 10 m terrain effect (slope minus flat) is taken inside one engine at one frequency, so the offset does not enter it. It still
+     describes a model that is far off resonance, at one frequency in a band where the flat pattern changes quickly.
+9. **What would settle it:** analyzer readings on the real antenna (which resonance is right on 15 and 10 m; a sweep from 27 to 29.5 MHz
+   would place the real antenna on the 10 m impedance curve), and on-air comparison of
    signals from the downhill and uphill sides. Neither model has been checked against a measurement.
 
 ## What may be said, and what may not
 - May: on 20, 17, 12 and 10 m at 5° to 20°, the real slope favours 300° to 30° and penalises 100° to 150° by a few dB each, per this model.
 - May: the bluff method understates the effect toward Japan on those bands and misses the uphill loss.
-- May not: quote absolute gains on 15 m or 10 m from either engine as agreed; quote 40, 30 or 80 m terrain effects as tested; quote anything above 30°.
+- May not: quote absolute gains on 15 m or 10 m from either engine as agreed, or any single-frequency 10 m gain as the band's result; quote 40, 30 or 80 m terrain effects as tested; quote anything above 30°.

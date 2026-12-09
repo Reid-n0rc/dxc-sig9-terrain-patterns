@@ -905,12 +905,12 @@
   "step": "refine"
  },
  "report.html": {
-  "code": "050e12a1f9bd4857",
-  "content": "594005352671e8b3",
+  "code": "f967538b2858c35d",
+  "content": "b44b7250a16f8916",
   "step": "mkreport"
  },
  "reproduction-prompt.txt": {
-  "code": "050e12a1f9bd4857",
+  "code": "f967538b2858c35d",
   "content": "8832eca626b730d0",
   "step": "mkreport"
  },
@@ -951,7 +951,7 @@
  },
  "site_method.html": {
   "code": "2aad4aca98ec1501",
-  "content": "35d142156aa31b9c",
+  "content": "05567213b82c11a1",
   "step": "mksite"
  },
  "site_stock.html": {

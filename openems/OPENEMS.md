@@ -7,7 +7,7 @@
 - Usable: **20, 17, 15, 12 and 10 m at 5° to 20° elevation.** 40 m and 30 m are outside the test limit (0.51 and up to 0.54 dB against 0.3).
   80 m fails it (0.67 dB at 3.5 MHz). 6 m fails it (0.83 dB at 50.1 MHz), so no 6 m case was solved. Nothing above 30° is reliable (1 to 4 dB).
 - Quote the **terrain effect as slope minus flat inside openEMS**. On flat ground openEMS and NEC differ by 0.2 to 0.9 dB on most bands
-  and by several dB on 15 m and 10 m.
+  and by several dB on 15 m and 10 m. On both the cause is a resonance offset between the engines (1.5% and 0.4%), not the ground.
 - No measurement on the real antenna confirms either model.
 
 **New to this? To use the method for another antenna, site or frequency, go to [Using this for another antenna, site or frequency](#using-this-for-another-antenna-site-or-frequency).**
@@ -179,7 +179,7 @@ on 20, 17 and 12 m, so the swing is the terrain. NEC's bluff method shows the ga
 | Gain does not depend on how the mesh lies on the real terrain, at 5° to 20° | Mesh turned 0°, 22.5°, 45°: 0.16 to 0.25 dB on 20, 17, 15, 12, 10 m | **Fails on 40 m (0.51 dB), near 30 m (0.35, 0.54 dB) and on 6 m (0.83 dB at 50.1 MHz; 0.33 at 42.6, 0.70 at 57.6) and on 80 m (0.67 dB at 3.5 MHz; 0.47 at 3.0, 0.52 at 4.1)** |
 | Gain above 30° elevation | **Not proven: 1 to 4 dB with mesh orientation**, mostly toward the downhill side | Far-field step assumes flat ground outside the box |
 | Stepped radials | No test measures an error common to all 64 | Four sloping radials in air: fixed by cell factors except 21 MHz (0.4 to 1.3 dB, open) |
-| Full antenna on flat ground against NEC with explicit radials | Pattern shape within 0.4 dB RMS at 10° on 80, 40, 30, 20, 17 and 12 m; openEMS +0.2 to +1.2 dB | **15 m: +3.2 dB, 1.6 RMS. 10 m: +1.6 dB, 3.1 RMS, 12.6 dB at worst. 10 m is unexplained (open)** |
+| Full antenna on flat ground against NEC with explicit radials | Pattern shape within 0.4 dB RMS at 10° on 80, 40, 30, 20, 17 and 12 m; openEMS +0.2 to +1.2 dB | **15 m: +3.2 dB, 1.6 RMS. 10 m: +1.6 dB, 3.1 RMS, 12.6 dB at worst. Both are resonance offsets (1.5% and 0.4%); with NEC shifted 0.45% the 10 m shape agrees to 0.43 dB RMS. The offsets themselves, and a remaining +1.9 dB on 10 m, are unexplained** |
 
 Radials are bare mesh edges and act about 70 mm thick (NEC: +0.2 to +0.4 dB at 10° against 0.5 mm wire, rough). The 40 m wire is stepped in at
 7.6 and 8.4 m, which puts the 15 m resonance about 1.5% above NEC's; 15 m patterns change by several dB over 2% in frequency.
@@ -225,6 +225,11 @@ one 5 cm segment there put the 20 m wire at 13.96 MHz, 1.4% low. The decks used 
 the frequency matches openEMS's to 0.25 dB RMS, and its mean gain at 10° moves 3.4 dB over 2% (`tests/sweep15.py`). So 15 m differences between
 the engines are a frequency offset, not a terrain result.
 
+**10 m is a frequency offset too, from another cause.** openEMS puts the 10 m series resonance at 28.34 MHz and NEC at 28.45 (0.4%). The
+stepped 40 m wire does not move it, and NEC's segment length moves it 0.05%. At 28.025 MHz the antenna is fed far off resonance and NEC's gain
+toward Japan changes by 0.5 dB per 10 kHz, so 0.4% is enough to move nulls by more than 10 dB. With NEC solved 0.45% higher the shapes agree to
+0.43 dB RMS (`tests/offset.py`; analysis in [COMPARISON.md](COMPARISON.md), finding 8). 12 m shows the same effect at 0.3%.
+
 ## Using this for another antenna, site or frequency
 
 Work in a copy. Run the validation ladder above on your own mesh and terrain before any production case, and set each limit before you look.
@@ -266,6 +271,12 @@ The lessons behind each rule, with the numbers, are in the ladder and in COMPARI
 - Run the results step with the exact code the case was solved with, and have it refuse anything else (the fingerprint).
 - Guard every run against non-finite, zero and unsettled records. A dead probe returns zeros, not an error.
 - Report each band's feed impedance beside its pattern. Off resonance, closely coupled elements change by decibels per percent of frequency.
+- **Before comparing two engines on a band, compare their impedance curves across it.** Where a band is fed off resonance, compare patterns
+  at the same point on the impedance curve as well as at the same frequency, and report both. Call frequency the cause only if the
+  impedance offset and the offset that gives the closest pattern agree.
+- **Check how fast the pattern changes with frequency before comparing or quoting it.** Sweep the band segment in the cheaper engine. Where
+  the gain moves by decibels across the segment, give the range, not one value.
+- Save a broadband impedance sweep with every time-domain run. Here it settled the 10 m question without another run.
 - Check the outside-ground assumption on the uphill side as well: it is larger there (0.8 dB for 2 m here) than downhill (0.2 dB).
 
 ### Test scripts (`tests/`)
@@ -282,7 +293,8 @@ Each is a record of a test that was run; `tests/README.md` gives one line per sc
 ## Known limits
 
 - **Usable range:** 5° to 20° on 20, 17, 15, 12 and 10 m. 40 and 30 m are outside the mesh-turn limit, and so are 6 m (0.83 dB) and 80 m (0.67 dB); above 30° the gains change by 1 to 4 dB with mesh orientation.
-- **Open: 10 m on flat ground differs from NEC by up to 12.6 dB at single bearings** (3.1 dB RMS at 10°). Both models are far off resonance there (7 − j79 Ω) with deep nulls. Not investigated.
+- **10 m on flat ground differs from NEC by up to 12.6 dB at single bearings** (3.1 dB RMS at 10°) because the engines' resonances are 0.4% apart and the pattern changes by about 6 dB between 28.0 and 28.25 MHz. No single-frequency 10 m gain from either engine is the band's result.
+- **Open:** why the 10 m resonances differ by 0.4% (NEC's segment length explains 0.05%), which engine is nearer the real antenna, and why openEMS stays 1.9 dB (10 m) and 1.1 dB (12 m) higher after the shift. An analyzer sweep of the real antenna from 27 to 29.5 MHz would answer the second.
 - **Open: four sloping radials in air differ from NEC by 0.4 to 1.3 dB at 21 MHz.** No test measures an error common to all 64 stepped radials on soil.
 - Radials are bare mesh edges and act about 70 mm thick: about +0.2 to +0.4 dB at 10° (NEC estimate, rough). This cancels in slope minus flat.
 - The soil surface and the radials are fine staircases. A stepped radial's path is 1.27 times its length on flat ground and 1.42 times on the slope.
