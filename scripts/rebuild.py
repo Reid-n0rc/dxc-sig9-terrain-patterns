@@ -14,8 +14,10 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE);
 import provenance
 for v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"): os.environ.setdefault(v, "1")     # each worker is one thread; numpy would start one per CPU
 INPUTS = ["lidar_dem.npz", "terrain_profiles.npz", "terrain_profiles.csv", "horizon_profiles.csv", "site_z.json", "siting.json",
-          "dem_datum.json", "parcel_mine.geojson", "parcels_nearby.geojson", "buildings_nearby.geojson", "streets_osm.json"]
-OEMS = ["oems_section", "oems_ab", "oems_st", "oems_detail", "oems_mesh"]     # drawn by openems/openems_figs.py
+          "dem_datum.json", "parcel_mine.geojson", "parcels_nearby.geojson", "buildings_nearby.geojson", "streets_osm.json",
+          "slope_compare.json"]            # openEMS results against NEC, written by openems/slope_compare.py; mkreport.py fills its tables from it
+OEMS = ["oems_section", "oems_ab", "oems_st", "oems_detail", "oems_mesh",     # drawn by openems/openems_figs.py
+        "oems_terrain", "oems_ring"]                                          # drawn by openems/slope_figs.py
 FIGS = ["siting", "rigging", "tmode_diagram", "modeswitch"] + OEMS   # terrain only, or drawings: copied, not redrawn
 SOLVE = ["asbuilt", "parse2", "stock", "mesa", "sg230", "agt", "apply_agt", "analyze", "stock_an", "refine", "southfix",
          "sg230_refine", "ja_study", "match", "onfreq", "sensitivity", "export_csv"]
@@ -62,7 +64,7 @@ if "--pages" in sys.argv:
     for f in provenance.results(): t = os.stat(f); SEEN[f] = (t.st_mtime_ns, t.st_size)
     os.chdir(cwd)
     if bad: raise SystemExit("build/ files were changed, run a full rebuild: " + ", ".join(bad[:5]))
-    copy([f + ".png" for f in OEMS], ROOT + "/figs", B + "/figs"); record("source")
+    copy([f + ".png" for f in OEMS], ROOT + "/figs", B + "/figs"); copy(["slope_compare.json"], ROOT + "/data", B); record("source")
     for m in [os.path.basename(f) for f in glob.glob(HERE + "/*.py")]: shutil.copy(os.path.join(HERE, m), os.path.join(B, m))
 else:
     if os.path.exists(B): shutil.rmtree(B)

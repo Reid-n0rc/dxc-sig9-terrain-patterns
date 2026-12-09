@@ -55,12 +55,22 @@ def same_antenna(a, b):
         if len(gq) != 1 or gq[0][1:3] != ["2", "0"] or [float(x) for x in gq[0][5:7]] != [b.G["eps"], b.G["sig"]]: bad.append("%s m: NEC ground card is %s" % (n, gq))
         if [float(x) for x in gp[0][5:9]] != [b.G["eps"], b.G["sig"], b.G["lr"], b.G["rr"]] or int(gp[0][2]) != b.G["nr"]: bad.append("%s m: soil or radials in openems/model2.py are %s" % (n, gp))
     s, e = openems_ground(); return bad + e + ["openEMS uses %s = %s, NEC uses %s" % (k, v, b.G[k]) for k, v in s.items() if v != b.G[k]]
+def results(model):
+    """the published openEMS results: solved with this model, compared with the NEC data now in ../data, and drawn from that comparison"""
+    if not os.path.exists("openems_results.json"): return []            # nothing published yet
+    bad = []; O, C, F = (json.load(open(f)) for f in ("openems_results.json", "../data/slope_compare.json", "slope_figs.json"))
+    if O["inputs"] != model: bad.append("openems_results.json is from model %s: solve the cases again and run openems_results.py" % O["inputs"])
+    bad += ["%s changed since slope_compare.py ran" % f for f, h in C["made_from"].items() if sha(f) != h]
+    if F["drawn_from"] != sha("../data/slope_compare.json") or F["drawn_by"] != sha("slope_figs.py"): bad.append("data/slope_compare.json or slope_figs.py changed since the result figures were drawn: run slope_figs.py")
+    bad += ["figs/oems_%s.png is not the image slope_figs.py drew" % k for k, h in F["figures"].items() if sha("../figs/oems_%s.png" % k) != h]
+    return bad
 if __name__ == "__main__":
     bad = []; old, new = json.load(open("figs.json")), state()
     bad += ["%s changed since the images were drawn: run openems_figs.py" % k for k in ("model", "drawn_by") if old[k] != new[k]]
     bad += ["figs/oems_%s.png is not the image openems_figs.py drew" % f for f in FIGS if old["figures"].get(f) != new["figures"][f]]
     bad += same_antenna(module("model2.py"), module("../scripts/model2.py"))
     if sha("pair2d.py") != sha("../scripts/pair2d.py"): bad.append("pair2d.py differs from scripts/pair2d.py")
+    bad += results(new["model"])
     for m in bad: print("FAIL", m)
     print("intended differences, not checked: openEMS radials are bare mesh edges on the soil (no wire radius), NEC radials are round wires held above it; the NEC feed wire has a radius, the openEMS port has none")
     print("openEMS folder: %d problems (model %s)" % (len(bad), new["model"])); sys.exit(bool(bad))

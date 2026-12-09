@@ -7,7 +7,7 @@ at 39.013654, -94.840761, 253 m ASL. 64×10 m radials. The decks put the 80 m le
 **Adapting this to another site, or maintaining it? Read [AGENTS.md](AGENTS.md) first.**
 
 **Status: provisional, don't act on these results yet.** The bluff correction is an approximation, waiting to be compared
-with a simulation of the radials on the real slope. That simulation ([openems/](openems/OPENEMS.md)) has no slope results yet. Open measurements are tracked in
+with a simulation of the radials on the real slope. That simulation ([openems/](openems/OPENEMS.md)) now has results for the as-built antenna, and it disagrees with the bluff correction on several bands ([comparison](openems/COMPARISON.md)); the site's gains have not been changed to match. Open measurements are tracked in
 [Issues](https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns/issues).
 
 **Changed on 2026-12-09.** Two errors in the earlier results were corrected: the 80 m leg is at 324° true, not the assumed 345.6°, and
@@ -34,7 +34,7 @@ every bearing.
 - `nec/`            — NEC-2 input decks: dxc* (as built), stock_* (factory 10–40 m), legsouth_* (antenna turned so the L runs 180°); written by `scripts/write_decks.py`
 - `scripts/`        — Python pipeline (see Rebuild below)
 - `data/`           — wire lengths, band summaries, horizon mask, full gain grids (CSV + .npz), 2 m LiDAR DEM
-- `openems/`        — the second model, with radials on the real slope (work in progress): description, scripts and inputs
+- `openems/`        — the second model, with radials on the real slope: description, results and comparison with NEC, tests, and how to reuse the method
 - `figs/`           — all rendered PNG plots
 
 ## Rebuild

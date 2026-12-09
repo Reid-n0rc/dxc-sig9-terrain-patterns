@@ -1,0 +1,10 @@
+ab_flat_hf: settled() passed; 25349688 cells; 128 min
+ 80 m   3.525 MHz  Z    9.7  -38.6j  tail -0.003 dB  input 2.018e-22 W  leaves box: sides+top 0.494, bottom -0.000, total 0.494  far field 0.310 (-5.1 dB)
+ 40 m   7.025 MHz  Z   26.7  -67.2j  tail +0.001 dB  input 1.242e-21 W  leaves box: sides+top 0.569, bottom -0.000, total 0.569  far field 0.357 (-4.5 dB)
+ 30 m  10.110 MHz  Z   87.2 -380.7j  tail -0.007 dB  input 6.982e-22 W  leaves box: sides+top 0.682, bottom 0.000, total 0.682  far field 0.644 (-1.9 dB)
+ 20 m  14.025 MHz  Z   13.7  -66.0j  tail +0.001 dB  input 4.118e-21 W  leaves box: sides+top 0.581, bottom 0.000, total 0.581  far field 0.488 (-3.1 dB)
+ 17 m  18.080 MHz  Z   16.3  -49.7j  tail -0.003 dB  input 5.692e-21 W  leaves box: sides+top 0.667, bottom 0.000, total 0.667  far field 0.609 (-2.2 dB)
+ 15 m  21.025 MHz  Z   22.5  -31.7j  tail +0.003 dB  input 5.220e-21 W  leaves box: sides+top 0.833, bottom 0.000, total 0.833  far field 0.808 (-0.9 dB)
+ 12 m  24.895 MHz  Z   18.9  -32.2j  tail -0.000 dB  input 1.343e-21 W  leaves box: sides+top 0.610, bottom 0.000, total 0.610  far field 0.570 (-2.4 dB)
+ 10 m  28.025 MHz  Z    7.1  -79.3j  tail -0.034 dB  input 6.731e-23 W  leaves box: sides+top 0.532, bottom 0.000, total 0.532  far field 0.511 (-2.9 dB)
+ALL CHECKS PASSED

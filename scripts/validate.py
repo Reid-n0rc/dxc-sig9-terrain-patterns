@@ -211,12 +211,12 @@ for f in ["report.html"] + glob.glob("site_*.html"):
 if not any("placeholder" in x for x in FAIL): ok("no unreplaced placeholders in page bodies")
 
 print("10. FIGURE FRESHNESS")
-OEMS = ("section", "ab", "st", "detail", "mesh")
+OEMS = ("section", "ab", "st", "detail", "mesh", "terrain", "ring")
 import base64
 for p in ("report.html", "site_method.html"):
     t = open(p, encoding="utf-8").read(); miss = [k for k in OEMS if base64.b64encode(open("figs/oems_%s.png" % k, "rb").read()).decode() not in t]
     if miss: fail("%s does not show the current openEMS image(s): %s" % (p, ", ".join(miss)))
-    else: ok("%s shows the %d current openEMS model images" % (p, len(OEMS)))
+    else: ok("%s shows the %d current openEMS images" % (p, len(OEMS)))
 if os.path.exists("refined.npz"):
     dt = os.path.getmtime("refined.npz")
     SCHEMATIC = {"rigging.png", "tmode_diagram.png", "modeswitch.png",        # concept drawings

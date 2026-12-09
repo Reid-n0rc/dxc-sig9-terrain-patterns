@@ -253,7 +253,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>""" + CSS + """</style>
 <main>
-<div class="warn" role="note" id="sitewarn" style="max-width:none;margin:22px 0;"><strong>Provisional: don't act on these results yet (9 December 2026).</strong> The effect of the bluff is still an approximation that has not been checked. A separate simulation with the radials on the real slope (openEMS) has no results yet. Every terrain-corrected gain on this site is awaiting that comparison and may change. <strong>Changed on 9 December 2026:</strong> two errors in the results published before were corrected. The 80 m leg runs at 324\u00b0 true (read with a phone compass), not the 345.6\u00b0 assumed before. The 64 radials are now modelled as wires over lossy soil; NEC\u2019s radial-screen shortcut left out ground loss near the antenna. As built, gains at 10\u00b0 toward Europe and Japan moved by 2 dB or less on 80, 40, 20, 17, 12 and 6 m. They fell by 3 to 11 dB on 15 and 10 m, and by 3 dB on 30 m toward Japan.</div>
+<div class="warn" role="note" id="sitewarn" style="max-width:none;margin:22px 0;"><strong>Provisional: don't act on these results yet (9 December 2026).</strong> The effect of the bluff is still an approximation that has not been checked. A separate simulation with the radials on the real slope (openEMS) now has results, and it disagrees with that approximation. On 20, 17, 12 and 10 m it gives %OEMS_JA% dB of terrain gain toward Japan at 10\u00b0, where the method used on this site gives %OEMS_JABLUFF% dB. It also shows a loss of %OEMS_UP% dB toward the south-east, uphill, which the method used here cannot show. The gains on this site have not been changed to match, and neither model has been checked against a measurement. <a href="#openems">The comparison and its limits</a>. <strong>Changed on 9 December 2026:</strong> two errors in the results published before were corrected. The 80 m leg runs at 324\u00b0 true (read with a phone compass), not the 345.6\u00b0 assumed before. The 64 radials are now modelled as wires over lossy soil; NEC\u2019s radial-screen shortcut left out ground loss near the antenna. As built, gains at 10\u00b0 toward Europe and Japan moved by 2 dB or less on 80, 40, 20, 17, 12 and 6 m. They fell by 3 to 11 dB on 15 and 10 m, and by 3 dB on 30 m toward Japan.</div>
 <div class="kicker">Antenna \u00b7 Terrain \u00b7 Propagation study</div>
 <h1>Signature 9 Terrain Patterns</h1>
 <div class="byline">N0RC \u00b7 39.013654 \u221294.840761 \u00b7 253 m ASL \u00b7 DX Commander Signature 9 + 80 m inverted-L (leg \u2192 %LEG%\u00b0 true, read by the owner with a phone compass) \u00b7 64 \u00d7 10 m radials \u00b7 NEC-2 + LiDAR + USGS 1\u2033 DEM \u00b7 2026-12-09</div>
@@ -280,7 +280,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <figure><img src="%BLARC%" alt="ground drop at 60 m by bearing"></figure>
 </div>
 <figure><img src="%BLMAP%" alt="LiDAR relief map around the antenna"></figure>
-<p class="note"><strong>Terrain model (applied to every number and plot on this page):</strong> the antenna and its 64 radials lie on the ground at the top of the bluff, so the wire currents come from one solution on local ground. The far field is then worked out twice: with the reflecting ground level with the base, and with it 8 m lower. The radials lie on the local soil, so they keep reflecting from it in both. The second calculation adds the direct and ground-reflected rays from every wire segment, radials included; with no drop it matches NEC’s own pattern within %HYB% dB. The two are blended for each azimuth and elevation, at every bearing, by how far the ground has dropped where that ray reflects: the zone each ray actually uses sits at d = max(h/tanθ, λ/4sin²θ) (specular point or Fresnel-zone scale, whichever dominates), the LiDAR profile is read there, and the weight is the measured drop toward the valley over the full 8 m bluff height — faded for zones under 60 m (the mesa top) and smoothed ±7° in azimuth for the reflection zone’s lateral width. Horizontal wires get the mirror treatment where the ground rises (re-solved at 9.5 m effective height, rise/5.5 m weight). The horizon knife-edge (ITU-R P.526) uses a 3-bin smoothed horizon and the same lateral smoothing. All patterns Average-Gain-Test normalized. All gains are dBi — referenced to an isotropic radiator (subtract 2.15 dB for dBd vs a free-space half-wave dipole); configurations are compared against each other rather than an abstract reference because any real reference antenna over this ground would carry its own terrain gains and losses. A quantitative seam audit (azimuthal first-differences vs raw-component gradients) finds no splice artifacts beyond ~2 dB residuals at genuine terrain transitions. <strong>This terrain method is an approximation and has not been checked against on-air measurements or a ray-tracing tool.</strong> In this model the whole terrain correction changes the as-built gain at 10° by %HILLJA% dB toward Japan and %HILLEU% dB toward Europe, depending on the band. A second model, with the radials lying on the real slope, is <a href="#openems">being solved in openEMS</a>; it has no results yet.</p>
+<p class="note"><strong>Terrain model (applied to every number and plot on this page):</strong> the antenna and its 64 radials lie on the ground at the top of the bluff, so the wire currents come from one solution on local ground. The far field is then worked out twice: with the reflecting ground level with the base, and with it 8 m lower. The radials lie on the local soil, so they keep reflecting from it in both. The second calculation adds the direct and ground-reflected rays from every wire segment, radials included; with no drop it matches NEC’s own pattern within %HYB% dB. The two are blended for each azimuth and elevation, at every bearing, by how far the ground has dropped where that ray reflects: the zone each ray actually uses sits at d = max(h/tanθ, λ/4sin²θ) (specular point or Fresnel-zone scale, whichever dominates), the LiDAR profile is read there, and the weight is the measured drop toward the valley over the full 8 m bluff height — faded for zones under 60 m (the mesa top) and smoothed ±7° in azimuth for the reflection zone’s lateral width. Horizontal wires get the mirror treatment where the ground rises (re-solved at 9.5 m effective height, rise/5.5 m weight). The horizon knife-edge (ITU-R P.526) uses a 3-bin smoothed horizon and the same lateral smoothing. All patterns Average-Gain-Test normalized. All gains are dBi — referenced to an isotropic radiator (subtract 2.15 dB for dBd vs a free-space half-wave dipole); configurations are compared against each other rather than an abstract reference because any real reference antenna over this ground would carry its own terrain gains and losses. A quantitative seam audit (azimuthal first-differences vs raw-component gradients) finds no splice artifacts beyond ~2 dB residuals at genuine terrain transitions. <strong>This terrain method is an approximation and has not been checked against on-air measurements or a ray-tracing tool.</strong> In this model the whole terrain correction changes the as-built gain at 10° by %HILLJA% dB toward Japan and %HILLEU% dB toward Europe, depending on the band. A second model, with the radials lying on the real slope, has been <a href="#openems">solved in openEMS</a>. On 20, 17, 12 and 10 m at 10° it gives %OEMS_JA% dB toward Japan and %OEMS_EU% dB toward Europe as the terrain effect, and a loss toward the south-east. The numbers on this page do not include it.</p>
 
 <h2>Band summary \u2014 terrain-corrected gain at 10\u00b0 elevation (dBi)</h2>
 <div class="twrap"><table>
@@ -435,7 +435,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <div class="cards">
 <div class="card"><span class="no">JA — 1</span><br><b>The low bands are dependable</b><p>At 10° the model gives %JA40% dBi toward Japan on 40 m and %JA20% on 20 m. The unmeasured details move these by less than 1 dB; the soil can move them more.</p></div>
 <div class="card"><span class="no">JA — 2</span><br><b>30 m is the problem band</b><p>It shows %JA30% dBi at 10° and %JA30L% dBi at 5°, where many Japan signals arrive. Restoring the 30 m element brings these to %JAS30% and %JAS30L% dBi.</p></div>
-<div class="card"><span class="no">JA — 3</span><br><b>The hill adds little in this model</b><p>Toward 325° the horizon is only 0.4° and the ground falls away by about 8 m. In the model the terrain changes the as-built gain toward Japan at 10° by %HILLJA% dB, depending on the band. The results published before 9 December gave it 3 to 6 dB on 15, 12 and 10 m. This part is an approximation that has not been checked.</p></div>
+<div class="card"><span class="no">JA — 3</span><br><b>The hill adds little in this model</b><p>Toward 325° the horizon is only 0.4° and the ground falls away by about 8 m. In the model the terrain changes the as-built gain toward Japan at 10° by %HILLJA% dB, depending on the band. The results published before 9 December gave it 3 to 6 dB on 15, 12 and 10 m. This part is an approximation. <strong>The direct model disagrees:</strong> with the radials on the real slope, openEMS gives %OEMS_JA% dB toward Japan at 10° on 20, 17, 12 and 10 m, more than this card says. On 15 m both models have a null toward Japan and neither figure is settled. <a href="#openems">Details and limits</a>.</p></div>
 </div>
 <div class="figs">
 <figure><img src="%JAELEV%" alt="gain toward JA vs arrival angle, all bands"></figure>
@@ -553,10 +553,10 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 </div>
 
 
-<h2>Radials on the real slope: the openEMS model (work in progress)</h2>
-<p id="openems" style="scroll-margin-top:90px"><strong>The full-antenna runs are still going. There are no slope results yet, and no number on this site comes from this model.</strong> This section shows what is being solved and which checks are done.</p>
+<h2>Radials on the real slope: the openEMS model</h2>
+<p id="openems" style="scroll-margin-top:90px"><strong>The as-built antenna has been solved on the real slope and on flat ground, 80 to 10 m. The gains elsewhere on this site still come from NEC; this model is shown beside them.</strong> Its results can be used at 5° to 20° elevation on 20, 17, 15, 12 and 10 m. No measurement on the real antenna confirms either model.</p>
 <p><strong>Why another program?</strong> NEC-2 has one flat, endless ground, so it can’t lay radials on a hillside. Here the ground 10 m from the mast is 3.8 m lower to the north and 0.9 m higher to the south. The NEC results on this site use flat-ground currents and a lower reflecting plane instead.</p>
-<p><strong>What openEMS does instead.</strong> It divides the soil, air and antenna into small cells and solves the fields in all of them. The soil takes its shape from LiDAR, and all 64 radials lie on its surface. The antenna, radials and nearby slope are solved together. It is solved only with the leg at its nominal bearing, %LEG%°.</p>
+<p><strong>What openEMS does instead.</strong> It divides the soil, air and antenna into small cells and solves the fields in all of them. The soil takes its shape from LiDAR, and all 64 radials lie on its surface. The antenna, radials and nearby slope are solved together. It is solved only with the leg at its nominal bearing, %LEG%°. The same antenna is also solved on flat ground, and the difference between the two runs is the effect of the terrain.</p>
 <figure style="margin:12px 0"><img src="%OEMS_section%" alt="Section through the mast in the openEMS model: the soil surface falls away on one side and the radials follow it"><figcaption>Section through the mast. The radials follow the soil surface, downhill on one side.</figcaption></figure>
 <div class="figs even" style="margin:12px 0">
 <figure><img src="%OEMS_ab%" alt="3-D view of the as-built antenna in openEMS, with the 80 m leg above sloping ground and 64 radials lying on it"><figcaption>As built, with the 80 m wire. It runs at %LEG%° true, read by the owner with a phone compass.</figcaption></figure>
@@ -564,7 +564,34 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 </div>
 <figure style="margin:12px 0"><img src="%OEMS_detail%" alt="Left: feed plate from above with the position of each wire. Right: the folded tops of the 40, 30 and 20 m wires"><figcaption>Feed plate and fold-backs. Widths on the right are stretched. The 20 and 30 m folds really touch; they are drawn 6 mm apart and given the electrical values of a touching pair.</figcaption></figure>
 <figure style="margin:12px 0"><img src="%OEMS_mesh%" alt="Left: the 64 radials from above, each following mesh lines in small steps. Right: section along the 80 m leg with the soil surface as a fine staircase"><figcaption>The mesh. Radials (left) and soil surface (right) follow the cells, so both are fine staircases. Cells are 1 cm at wire ends, 3 cm beside wires and up to 0.6 m farther out.</figcaption></figure>
-<h3 class="srch">Checks done so far</h3>
+<h3 class="srch">What the slope does</h3>
+<p><strong>The ground adds gain toward the downhill side and takes it away uphill.</strong> At 10° on 20, 17, 12 and 10 m the terrain adds %OEMS_MAX% dB at its best bearing, toward the north or north-west, and takes away %OEMS_UP% dB at its worst, toward the south-east. It is largest at 5° and fades by 20°.</p>
+<p><strong>The swing is the terrain, not the 80 m wire.</strong> On flat ground the same antenna, wire included, varies around the compass by %OEMS_FLATSW% dB on 20, 17 and 12 m. On the slope it varies by %OEMS_SLOPESW% dB.</p>
+<figure style="margin:12px 0"><img src="%OEMS_terrain%" alt="Eight panels, one per band: terrain effect at 10 degrees elevation around the compass, from openEMS and from the NEC bluff method. openEMS swings from positive toward north to negative toward south-east; the NEC method is never negative"><figcaption>Terrain effect at 10° around the compass. Black: openEMS, slope minus flat. Orange: the method used on this site, minus NEC on flat ground. Panel titles say which bands are outside the test limit or untested.</figcaption></figure>
+<p>Terrain effect in dB at 5° / 10° / 15° / 20° elevation. “This site” is the bluff method behind every other number on these pages, with its distant-horizon loss left out so that the two can be compared.</p>
+<div class="twrap"><table><tr><th>Band</th><th>Test of the openEMS model</th><th>Europe: openEMS</th><th>Europe: this site</th><th>Japan: openEMS</th><th>Japan: this site</th></tr>
+%OEMS_TTABLE%
+</table></div>
+<p><strong>Where the two agree and differ.</strong> Toward Europe they agree within about half a decibel at 10° to 20° on 20, 17 and 12 m; this site’s method gives more at 5° on 15, 12 and 10 m. Toward Japan the direct model gives more on 20, 17, 12 and 10 m. This site’s method can only add gain, so it shows none of the loss uphill.</p>
+<p><strong>15 m toward Japan is a null in both models.</strong> The slope moves it, and the two programs differ by several decibels there even on flat ground. Neither 15 m figure toward Japan is settled.</p>
+<h3 class="srch">Do the two programs agree on flat ground?</h3>
+<p>openEMS minus NEC, same antenna, flat ground, 10° elevation, around the compass:</p>
+<div class="twrap"><table><tr><th>Band</th><th>Mean difference</th><th>Difference in shape (RMS)</th><th>Largest at one bearing</th></tr>
+%OEMS_ETABLE%
+</table></div>
+<p>On 80, 40, 20 and 17 m the shapes agree and openEMS is a little higher. Part of that is known: its radials behave like wire about 70 mm thick, worth roughly 0.2 to 0.4 dB. On 15 m the two programs put the resonance about 1.5 percent apart, and the pattern changes quickly with frequency. <strong>On 10 m they differ by several decibels and this is not yet explained.</strong> So gains from the two programs should not be compared directly on 15 m and 10 m; the terrain effect above avoids this by comparing openEMS with itself.</p>
+<figure style="margin:12px 0"><img src="%OEMS_ring%" alt="Eight panels, one per band: gain at 10 degrees around the compass from openEMS on the slope, openEMS on flat ground, NEC on flat ground and the NEC bluff method"><figcaption>Gain at 10° around the compass in all four versions.</figcaption></figure>
+<h3 class="srch">How far to trust it</h3>
+<p>The test: a simple vertical with 64 radials was solved on the real terrain three times, with the mesh turned 0°, 22.5° and 45°. A correct model gives the same answer each time. The limit, set beforehand, was 0.3 dB at 10°.</p>
+<ul>
+<li><strong>Passed (0.17 to 0.20 dB):</strong> 20, 17, 15, 12 and 10 m, from 5° to 20°.</li>
+<li><strong>Failed:</strong> 40 m (0.51 dB) and 30 m (0.35 and 0.54 dB at the nearest test frequencies).</li>
+<li><strong>Not tested:</strong> 80 m and 6 m.</li>
+<li><strong>Not usable above 30°</strong> on any band: the answers there change by 1 to 4 dB.</li>
+<li>This test finds errors that change with direction. It cannot find an error shared by all 64 radials, which follow the mesh in steps. Four sloping radials in air left a gap of 0.4 to 1.3 dB against NEC at 21 MHz that is not explained.</li>
+<li>The uphill loss depends on the ground height assumed beyond the 120 m box. Moving it by 2 m changes the gain at 10° by up to 0.8 dB uphill and 0.2 dB toward Japan.</li>
+</ul>
+<h3 class="srch">Single-wire checks</h3>
 <p>One wire alone on flat ground, where NEC-2 can be used for comparison:</p>
 <div class="twrap"><table><tr><th>Wire</th><th>NEC-2</th><th>openEMS</th></tr>
 <tr><td>Bare 10 m tall vertical at 7.025 MHz</td><td>32.1 − j30.6 Ω</td><td>31.1 − j33.1 Ω</td></tr>
@@ -578,17 +605,18 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <tr><td>30 m</td><td>0.9890</td><td>0.9881</td><td>0.9888</td></tr>
 <tr><td>20 m test wire, perfect ground</td><td>0.9795</td><td>0.9780</td><td>0.9790</td></tr>
 </table></div>
-<p class="note">These checks cover single wires on flat ground. They don’t test the full antenna or the slope.</p>
+<p class="note">These checks cover single wires on flat ground. The tests of the full method are listed in the repository.</p>
 <h3 class="srch">Known limits</h3>
 <ul>
 <li>The soil surface and radials are fine staircases, not smooth slopes.</li>
-<li>The 40 m wire steps in toward the pole instead of slanting. In an earlier NEC version this moved the 15 m resonance from 21.03 to 21.22 MHz.</li>
-<li>The ground is assumed flat outside a 120 m wide box. Loss over the distant horizon is estimated separately.</li>
+<li>The 40 m wire steps in toward the pole instead of slanting. openEMS puts the 15 m resonance at 21.32 MHz and NEC near 21.0.</li>
+<li>The ground is assumed flat outside a 120 m wide box. Loss over the distant horizon is not included.</li>
+<li>Only the as-built antenna on 80 to 10 m is solved. Stock and 6 m are not.</li>
 <li>Soil values are assumed and uniform. Radials are assumed straight and evenly spaced.</li>
 <li>About 12% of the LiDAR cells within 12 m of the mast were empty and filled from their neighbours.</li>
 <li>The 80 m leg bearing is %LEG%° true, read by the owner with a phone compass, with no second sighting as a check. Also, the 80 m end loop was not tested separately.</li>
 </ul>
-<p class="note">Model details, scripts and run instructions: <a href="https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns/tree/main/openems">openems folder in the repository</a>.</p>
+<p class="note">Model details, every test, the full comparison and how to use the method for another antenna or site: <a href="https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns/tree/main/openems">openems folder in the repository</a>.</p>
 
 
 <h2>Method &amp; limitations</h2>
@@ -737,7 +765,8 @@ TERRAIN CORRECTIONS
   the verticals, 15 m for the flat-top, 8 m for T-mode.
   This is an approximation: NEC-2 cannot lay radials on a slope. The repo's
   openems/ folder has a second model that does (3-D FDTD, soil shaped by LiDAR;
-  read OPENEMS.md). It has no slope results yet, so do not quote any.
+  read OPENEMS.md and COMPARISON.md there). Quote its results only at 5-20 deg on
+  20, 17, 15, 12 and 10 m, as slope minus flat, with its stated limits.
 - As elevation -> 90 deg the specular point moves directly beneath the antenna
   and the Fresnel zone becomes a centred disc: converge the weight onto its
   azimuthal mean over el 40-85 deg, or the composite is multi-valued at the
@@ -885,11 +914,26 @@ FILL = {
  "DIPLOBE": "%d" % _lobe(_DB["db_20"]), "DIPGAIN": "%.0f" % _adv[1], "DBEU": _rng([float(_DB["db_"+b][10,40]) for b in _hb]),
  "DBADV": "%.0f\u2013%.0f" % (min(_adv), max(_adv)), "TMEU": sg(float(_DB["tm_80"][10,40])), "TMJA": sg(float(_DB["tm_80"][10,325])), "DB40Z": zt(DZ["db_40"]),
 }
+# openEMS slope results (data/slope_compare.json, written by openems/slope_compare.py)
+_SC = json.load(open("slope_compare.json")); _SR = _SC["r"]; _OK = [b for b in ("20","17","12","10")]
+assert _SC["bearing"] == B80, "openEMS results are for another leg bearing"
+_f4 = lambda v: " / ".join(("%+.1f" % x).replace("-", "\u2212") for x in v)
+_tst = lambda t: "not tested" if t is None else ("passed (%.2f dB)" % t if t <= .3 else "failed (%.2f dB)" % t)
+_mm = lambda v: "%s to %s" % tuple(("%+.1f" % x).replace("-", "\u2212") for x in (min(v), max(v)))
+FILL.update({
+ "OEMS_TTABLE": "\n".join("<tr><td>%s m</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (b, _tst(d["turn"]), _f4(d["terrain_dx"]["EU"]["oems"]), _f4(d["terrain_dx"]["EU"]["bluff"]), _f4(d["terrain_dx"]["JA"]["oems"]), _f4(d["terrain_dx"]["JA"]["bluff"])) for b, d in _SR.items()),
+ "OEMS_ETABLE": "\n".join("<tr><td>%s m</td><td>%s dB</td><td>%.1f dB</td><td>%.1f dB</td></tr>" % (b, ("%+.1f" % d["ring"]["flat-flat"]["mean"]).replace("-", "\u2212"), d["ring"]["flat-flat"]["rms"], d["ring"]["flat-flat"]["max"]) for b, d in _SR.items()),
+ "OEMS_JA": _mm([_SR[b]["terrain_dx"]["JA"]["oems"][1] for b in _OK]), "OEMS_EU": _mm([_SR[b]["terrain_dx"]["EU"]["oems"][1] for b in _OK]),
+ "OEMS_JABLUFF": _mm([_SR[b]["terrain_dx"]["JA"]["bluff"][1] for b in _OK]),
+ "OEMS_MAX": _mm([_SR[b]["ring"]["terrain_oems"]["max"] for b in _OK]), "OEMS_UP": "%.1f to %.1f" % (min(-_SR[b]["ring"]["terrain_oems"]["min"] for b in _OK), max(-_SR[b]["ring"]["terrain_oems"]["min"] for b in _OK)),
+ "OEMS_FLATSW": "%.1f to %.1f" % (min(_SR[b]["ring"]["swing"]["flat"] for b in ("20","17","12")), max(_SR[b]["ring"]["swing"]["flat"] for b in ("20","17","12"))),
+ "OEMS_SLOPESW": "%.1f to %.1f" % (min(_SR[b]["ring"]["swing"]["slope"] for b in ("20","17","12")), max(_SR[b]["ring"]["swing"]["slope"] for b in ("20","17","12"))),
+})
 for _k, _v in FILL.items():
     assert "%" + _k + "%" in html, _k
     html = html.replace("%" + _k + "%", _v)
 for _k in ("asbuilt","stock","plate","bluff","doublet","tmode"): html = html.replace("%NEC_" + _k + "%", b64("figs/nec_%s.png" % _k))
-for _k in ("section","ab","st","detail","mesh"): html = html.replace("%OEMS_" + _k + "%", b64("figs/oems_%s.png" % _k))
+for _k in ("section","ab","st","detail","mesh","terrain","ring"): html = html.replace("%OEMS_" + _k + "%", b64("figs/oems_%s.png" % _k))
 html = html.replace("%HORIZON%", b64("figs/horizon.png"))
 html = html.replace("%BLSECT%", b64("figs/bluff_sections.png"))
 html = html.replace("%BLARC%", b64("figs/bluff_arc.png"))

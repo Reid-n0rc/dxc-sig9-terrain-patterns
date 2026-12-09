@@ -134,7 +134,8 @@ def build(path, wires, freqs, terrain, gap=0.051, plate=0.084, rw=0.00055, ae=0.
     for q, k in enumerate("xyz"):
         for e, sg in ((0, "m"), (1, "p")):
             lo, hi = [v[0] for v in c], [v[1] for v in c]; lo[q] = hi[q] = c[q][e]
-            for t, dt in (("E", 10), ("H", 11)): CS.AddDump(t + k + sg, dump_type=dt, dump_mode=1, file_type=1, frequency=list(freqs)).AddBox(lo, hi)
+            for t, dt in (("E", 10), ("H", 11)):
+                d = CS.AddDump(t + k + sg, dump_type=dt, dump_mode=1, file_type=1, frequency=list(freqs)); d.SetOverSampling(4); d.AddBox(lo, hi)      # default 1 folds energy above the pulse's band edge onto the top frequency
     cells = len(x) * len(y) * len(z); print("%s: mesh %d x %d x %d = %.1f M cells, %d radial edges" % (os.path.basename(path), len(x), len(y), len(z), cells / 1e6, len(R)), flush=True)
     M = dict(freqs=freqs, eps=eps, sig=sig, terrain=terrain, mesh=L3, wires=wires, radials=sorted(R), cells=cells, gap=gap, plate=plate)
     for q in report: print("  wire %s %s %.2f m: eps factor %s, 1/mu factor %s" % q)
@@ -149,6 +150,16 @@ def build(path, wires, freqs, terrain, gap=0.051, plate=0.084, rw=0.00055, ae=0.
         fs = np.arange(np.ceil(f0 * 0.9 / 2e4), f1 * 1.05 / 2e4) * 2e4; port.CalcPort(path, fs); M["sweep"] = (fs, port.uf_tot / port.if_tot)
         print("%s: solved in %.0f s" % (os.path.basename(path), M["seconds"]), flush=True)
     pickle.dump(M, open(path + "/model.pkl", "wb")); return M
+
+def settled(path):
+    """Raises unless the port voltage and current are finite, have died away, and are no longer growing at the end of the run."""
+    for q in ("ut", "it"):
+        v = np.abs(np.loadtxt("%s/port_%s_1" % (path, q), comments="%", usecols=1)); n = len(v)
+        if not np.isfinite(v).all(): raise RuntimeError("UNSTABLE %s: port %s is not finite" % (path, q))
+        a, b, top = v[int(.8 * n):int(.9 * n)].max(), v[int(.9 * n):].max(), v.max()
+        if top == 0: raise RuntimeError("BAD PROBE %s: port %s is zero throughout" % (path, q))
+        if b > 1e-2 * top: raise RuntimeError("NOT SETTLED %s: port %s still at %.1e of its peak" % (path, q, b / top))
+        if b > 1.2 * a and b > 1e-5 * top: raise RuntimeError("UNSTABLE %s: port %s is growing at the end (%.1e to %.1e of its peak)" % (path, q, a / top, b / top))
 
 def tail(path, freqs, part=0.9):
     """Has the run settled? Change in accepted power (dB) per frequency if the port record is cut to its first 90%."""

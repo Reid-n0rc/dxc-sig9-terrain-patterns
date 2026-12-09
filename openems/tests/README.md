@@ -1,0 +1,26 @@
+# Reference tests for the openEMS model
+
+Records of the tests behind the validation ladder in [../OPENEMS.md](../OPENEMS.md). Each `ref_*` script solves small cases (GPU unless
+`ENGINE=cpu`) into `runs/` here and writes one small JSON per case; each `compare_*` script only reads those JSONs. The JSONs from the
+runs of 8 and 9 December 2026 are kept beside the scripts, so every `compare_*` script prints the published numbers without solving.
+The solving scripts were run from a scratch folder; from this folder only the `compare_*` scripts have been run.
+
+| Script | Purpose | Needs |
+|---|---|---|
+| `straight.py`, `dip.py` | Straight wire in free space at the production cell size: is its resonance right? | openEMS (CPU) |
+| `fit.py` → `fit.json` | Cell factors that make a stepped wire resonate like a straight one, by path ratio | `dip.py` |
+| `ref_oems.py` | One vertical on flat soil: raised radials (E4) or 64 radials (R7, R14, R25), with box, soil-cell and radial-cell variants | openEMS |
+| `ref_nec.py` → `ref_nec.json` | The same antennas in NEC with `GN 2` and explicit radials at 10, 20, 50 mm | PyNEC |
+| `compare.py` | openEMS minus NEC for those cases | the two above |
+| `alias2.py` | Share of port current that folds onto each saved frequency at a given field-sampling rate | a finished run |
+| `ref_turn.py` | Four radials turned on the mesh, on flat soil (S4) and sloping in air (D4); `c` cases apply `step_fit.json` and need a hook (the script says how) | openEMS |
+| `turn_nec.py` → `turn_nec.json` | NEC answers for the D4 cases | PyNEC |
+| `compare_turn.py`, `compare_fix.py` | Change with mesh angle, without and with the step correction | the two above |
+| `ref_rot.py`, `compare_rot.py` | 64-radial fan turned on flat soil. Blind: every position has the same mix of steps | openEMS |
+| `ref_tilt.py`, `compare_tilt.py` | 64 radials on a uniform tilted plane. Not a valid test: gain keeps moving with box size | openEMS |
+| `ref_site.py`, `compare_site.py` | **Acceptance test:** real terrain, production box and mesh, one vertical with 64 radials, mesh turned 0°, 22.5°, 45° | openEMS, `../terr.npz` |
+| `rules.py` → `rules.json` | Four rules for the ground height outside the box, applied to the saved fields of `ref_site.py` | its `runs/` |
+| `highangle.py`, `highangle2.py` | Where the error above 30° comes from (the far-field step) | its `runs/` |
+| `sweep15.py` | NEC at shifted frequencies against openEMS on flat ground: is a band's difference a frequency offset? | PyNEC, `../openems_results.json` |
+
+Limits were set before the results were read: 0.3 dB at 10° for the turning tests, 0.1 dB for convergence.

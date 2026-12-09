@@ -31,8 +31,17 @@ moved by 2 dB or less on 80, 40, 20, 17, 12 and 6 m, fell by 3 to 11 dB on 15 an
   too moves as-built 10 m toward Japan by 2.4 dB and other bands by about 1 dB or less.
 - **Radial height is a modelling choice** (20 mm). Between 10 and 50 mm the gains at 10° move by 0.3 dB or less, except 15 m (up to
   1.0 dB), stock 10 m (0.9) and 6 m (0.7). On flat ground at 60° elevation the effect reached 1.7 dB, so NEC is not a firm reference at high angles.
-- **The openEMS slope model has no results yet.** `openems/` holds the model, images and finished single-wire and fold-back checks.
-  Don't quote or predict a slope result. It is solved at the nominal bearing only.
+- **The openEMS slope model is solved for the as-built antenna, 80 to 10 m, on the real slope and on flat ground** (9 December 2026,
+  nominal bearing only; `openems/COMPARISON.md`). The site's gains still come from NEC and were not changed to match.
+  - Quote openEMS only at **5° to 20° on 20, 17, 15, 12 and 10 m**, and as **slope minus flat** (the terrain effect). 40 m and 30 m failed the
+    mesh-turn test (0.51 and up to 0.54 dB against 0.3); 80 m and 6 m are untested; nothing above 30° is usable.
+  - **It contradicts the bluff method.** At 10° on 20, 17, 12 and 10 m the terrain effect toward Japan is +1.9 to +3.6 dB (bluff method:
+    -0.1 to +0.9), toward Europe +0.6 to +1.5 dB (bluff: +0.2 to +1.8), and -2.4 to -4.0 dB toward 100° to 150°, uphill, where the bluff
+    method can show no loss. The swing is terrain, not the 80 m leg: on flat ground 20, 17 and 12 m vary by 0.8 to 1.9 dB around the compass.
+  - **Don't compare openEMS and NEC gains directly on 15 m or 10 m.** On flat ground they differ by 3.2 dB (15 m, a 1.5% resonance offset)
+    and by 1.6 dB mean, 12.6 dB at worst (10 m, **unexplained, open**). Elsewhere openEMS is 0.2 to 1.2 dB higher, 0.2 to 0.4 dB of it from thick radials.
+  - Open: an error shared by all 64 stepped radials is unmeasured; four sloping radials in air differ from NEC by 0.4 to 1.3 dB at 21 MHz.
+  - Stock and 6 m cases are not solved. No measurement confirms either model.
 - **The model is not on frequency.** At chart lengths its best matches are 0.4 to 2.8% from the CW frequencies, except as-built
   40 m (4.4%) and 80 m (6.8%). The offsets are unexplained; don't tune them away. As-built 80 m never matches well: best SWR 3.3 at
   3.76 MHz (about 15 Ω). At the CW frequencies only as-built 15 m is below SWR 1.5. `data/onfreq.json` gives gains at the model's own
@@ -137,8 +146,12 @@ new script that writes a grid, and add the script to `SOLVE` or `PLOT`.
 ### openEMS (radials on the real slope)
 
 Read [openems/OPENEMS.md](openems/OPENEMS.md) for the model, checks, run order and limits. It is separate from `rebuild.py`, which only
-copies its five images (`figs/oems_*.png`) and runs `openems/check_repo.py`. That check fails if an image is out of date, or if
-`openems/model2.py` and `scripts/model2.py` no longer describe the same antenna, soil and radials. The way they model the ground differs on purpose.
+copies its seven images (`figs/oems_*.png`), reads `data/slope_compare.json` (written by `openems/slope_compare.py`) and runs `openems/check_repo.py`. That check fails if an image
+or result is out of date, or if `openems/model2.py` and `scripts/model2.py` no longer describe the same antenna, soil and radials. The way they
+model the ground differs on purpose. The report's openEMS tables are filled from `data/slope_compare.json`; the sentences around them are typed by hand.
+
+To use the openEMS method for another antenna, site or frequency, start at "Using this for another antenna, site or frequency" in
+`openems/OPENEMS.md`: it has the validation ladder, how to choose mesh, box and field sampling, what is site-specific, and the tests in `openems/tests/`.
 
 **Don't edit these while cases are running or their results are in use:** `openems_model.py`, `openems_geo.py`, `openems_run_cases.py`,
 `thinwire.py`, `pair2d.py`, `model2.py` and `terr.npz` in `openems/`. Every run is tied to their exact bytes, so any change means solving

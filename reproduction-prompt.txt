@@ -122,7 +122,8 @@ TERRAIN CORRECTIONS
   the verticals, 15 m for the flat-top, 8 m for T-mode.
   This is an approximation: NEC-2 cannot lay radials on a slope. The repo's
   openems/ folder has a second model that does (3-D FDTD, soil shaped by LiDAR;
-  read OPENEMS.md). It has no slope results yet, so do not quote any.
+  read OPENEMS.md and COMPARISON.md there). Quote its results only at 5-20 deg on
+  20, 17, 15, 12 and 10 m, as slope minus flat, with its stated limits.
 - As elevation -> 90 deg the specular point moves directly beneath the antenna
   and the Fresnel zone becomes a centred disc: converge the weight onto its
   azimuthal mean over el 40-85 deg, or the composite is multi-valued at the

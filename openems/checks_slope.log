@@ -1,0 +1,10 @@
+ab_slope_hf: settled() passed; 28060032 cells; 121 min
+ 80 m   3.525 MHz  Z   16.0  -40.0j  tail -0.003 dB  input 2.828e-22 W  leaves box: sides+top 0.590, bottom -0.000, total 0.589  far field 0.370 (-4.3 dB)
+ 40 m   7.025 MHz  Z   23.8  -67.7j  tail +0.002 dB  input 1.148e-21 W  leaves box: sides+top 0.577, bottom -0.000, total 0.577  far field 0.356 (-4.5 dB)
+ 30 m  10.110 MHz  Z  110.5 -370.5j  tail +0.007 dB  input 8.887e-22 W  leaves box: sides+top 0.674, bottom 0.000, total 0.674  far field 0.613 (-2.1 dB)
+ 20 m  14.025 MHz  Z   14.1  -65.9j  tail +0.003 dB  input 4.217e-21 W  leaves box: sides+top 0.564, bottom 0.000, total 0.564  far field 0.457 (-3.4 dB)
+ 17 m  18.080 MHz  Z   16.3  -50.6j  tail -0.012 dB  input 5.639e-21 W  leaves box: sides+top 0.633, bottom 0.000, total 0.633  far field 0.565 (-2.5 dB)
+ 15 m  21.025 MHz  Z   20.6  -33.1j  tail +0.003 dB  input 4.920e-21 W  leaves box: sides+top 0.775, bottom 0.000, total 0.775  far field 0.744 (-1.3 dB)
+ 12 m  24.895 MHz  Z   17.2  -35.0j  tail -0.006 dB  input 1.234e-21 W  leaves box: sides+top 0.566, bottom 0.000, total 0.566  far field 0.518 (-2.9 dB)
+ 10 m  28.025 MHz  Z    8.0  -74.9j  tail -0.013 dB  input 8.044e-23 W  leaves box: sides+top 0.513, bottom 0.000, total 0.513  far field 0.475 (-3.2 dB)
+ALL CHECKS PASSED

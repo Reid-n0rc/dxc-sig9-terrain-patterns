@@ -4,3 +4,5 @@ check_passed
 terrain_profiles.npz
 *.log
 necout/
+!checks_slope.log
+!checks_flat.log
