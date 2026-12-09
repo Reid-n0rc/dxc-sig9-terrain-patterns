@@ -436,7 +436,7 @@
  },
  "figs/oems_ring.png": {
   "code": null,
-  "content": "8a75773f6a6fe4df",
+  "content": "9d26071734a379a1",
   "step": "source"
  },
  "figs/oems_section.png": {
@@ -905,12 +905,12 @@
   "step": "refine"
  },
  "report.html": {
-  "code": "1776f016cca45b3c",
-  "content": "4a97d2007cc5d6e3",
+  "code": "c303d0aae66b51a0",
+  "content": "4b871fe2943bc01d",
   "step": "mkreport"
  },
  "reproduction-prompt.txt": {
-  "code": "1776f016cca45b3c",
+  "code": "c303d0aae66b51a0",
   "content": "8832eca626b730d0",
   "step": "mkreport"
  },
@@ -951,7 +951,7 @@
  },
  "site_method.html": {
   "code": "2aad4aca98ec1501",
-  "content": "b14fabf064076ec2",
+  "content": "9c07bb412d2f787e",
   "step": "mksite"
  },
  "site_stock.html": {
@@ -981,7 +981,7 @@
  },
  "slope_compare.json": {
   "code": null,
-  "content": "1788645027c9dcb1",
+  "content": "f742db3586b914c3",
   "step": "source"
  },
  "south_rise.json": {

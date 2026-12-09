@@ -586,7 +586,8 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <ul>
 <li><strong>Passed (0.17 to 0.20 dB):</strong> 20, 17, 15, 12 and 10 m, from 5° to 20°.</li>
 <li><strong>Failed:</strong> 40 m (0.51 dB) and 30 m (0.35 and 0.54 dB at the nearest test frequencies).</li>
-<li><strong>Not tested:</strong> 80 m and 6 m.</li>
+<li><strong>Not tested:</strong> 80 m.</li>
+<li><strong>6 m failed</strong> (0.83 dB at 50.1 MHz), so no 6 m case was solved with this model.</li>
 <li><strong>Not usable above 30°</strong> on any band: the answers there change by 1 to 4 dB.</li>
 <li>This test finds errors that change with direction. It cannot find an error shared by all 64 radials, which follow the mesh in steps. Four sloping radials in air left a gap of 0.4 to 1.3 dB against NEC at 21 MHz that is not explained.</li>
 <li>The uphill loss depends on the ground height assumed beyond the 120 m box. Moving it by 2 m changes the gain at 10° by up to 0.8 dB uphill and 0.2 dB toward Japan.</li>

@@ -11,7 +11,7 @@ from model2 import B80 as B
 DX = {"EU": 40, "JA": 325, "SA": 150, "VK": 250}; ELS = list(range(2, 31)) + list(range(33, 91, 3)); AZS = list(range(0, 360, 5))
 LIMITS = [  # measured 2026-12-08 on the real terrain with one vertical and 64 radials, mesh turned 0, 22.5 and 45 deg (tests/ref_site.py). Carried with every result.
     "Mesh-orientation error at 10 deg elevation (largest change over eight directions): 0.38, 0.51, 0.54 dB at 6.0, 7.0, 8.1 MHz; 0.35, 0.20, 0.30 dB at 11.9, 14.0, 16.1 MHz; 0.23, 0.20, 0.18 dB at 15.4, 18.1, 20.8 MHz; 0.17, 0.18, 0.18 dB at 21.2, 24.9, 28.6 MHz. The limit set beforehand was 0.3 dB.",
-    "Within that limit at 10 deg: 20, 17, 15, 12 and 10 m. Not within it: 40 m (0.66 dB in a 40 m box, 0.51 in the 60 m box), and 30 m by its nearest tests. Not tested: 80 m and 6 m.",
+    "Within that limit at 10 deg: 20, 17, 15, 12 and 10 m. Not within it: 40 m (0.66 dB in a 40 m box, 0.51 in the 60 m box), and 30 m by its nearest tests. Not tested: 80 m. 6 m fails it (0.83 dB at 50.1 MHz) and has no case.",
     "Above 30 deg elevation the gains are NOT reliable: they change by 1 to 4 dB with mesh orientation, mostly toward the downhill side. Cause: the far-field step assumes flat ground outside the box.",
     "The ground height assumed outside the box (mean terrain 60 to 150 m out) is a model assumption. A reflection-zone rule changes gain at 10 deg by up to 0.9 dB at 12 MHz, 0.6 dB at 16 MHz and 0.25 dB or less from 21 MHz up.",
     "Radials are bare mesh edges and act about 70 mm thick. NEC puts thick against 0.5 mm wire at +0.2 to +0.4 dB at 10 deg (rough).",

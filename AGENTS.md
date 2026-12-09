@@ -34,7 +34,7 @@ moved by 2 dB or less on 80, 40, 20, 17, 12 and 6 m, fell by 3 to 11 dB on 15 an
 - **The openEMS slope model is solved for the as-built antenna, 80 to 10 m, on the real slope and on flat ground** (9 December 2026,
   nominal bearing only; `openems/COMPARISON.md`). The site's gains still come from NEC and were not changed to match.
   - Quote openEMS only at **5° to 20° on 20, 17, 15, 12 and 10 m**, and as **slope minus flat** (the terrain effect). 40 m and 30 m failed the
-    mesh-turn test (0.51 and up to 0.54 dB against 0.3); 80 m and 6 m are untested; nothing above 30° is usable.
+    mesh-turn test (0.51 and up to 0.54 dB against 0.3); 80 m is untested; 6 m fails the same test (0.83 dB) and has no openEMS case; nothing above 30° is usable.
   - **It contradicts the bluff method.** At 10° on 20, 17, 12 and 10 m the terrain effect toward Japan is +1.9 to +3.6 dB (bluff method:
     -0.1 to +0.9), toward Europe +0.6 to +1.5 dB (bluff: +0.2 to +1.8), and -2.4 to -4.0 dB toward 100° to 150°, uphill, where the bluff
     method can show no loss. The swing is terrain, not the 80 m leg: on flat ground 20, 17 and 12 m vary by 0.8 to 1.9 dB around the compass.

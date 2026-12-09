@@ -34,7 +34,8 @@ far-field power below the power leaving the box on every band. No guard failed a
 | 20, 17, 15, 12, 10 m | 0.17 to 0.20 dB | 5° to 20° |
 | 40 m | 0.51 dB: **outside by 0.2 dB** | shown, not reliable to better than 0.5 dB |
 | 30 m | 0.35 and 0.54 dB at its nearest tests: **outside by up to 0.24 dB** | shown, not reliable to better than 0.5 dB |
-| 80 m, 6 m | **not tested** (6 m not run) | 80 m shown for information only |
+| 80 m | **not tested** | shown for information only |
+| 6 m | **outside** (0.83 dB at 50.1 MHz) | no 6 m case was solved; the mesh would need to be finer first |
 | All | above 30°: 1 to 4 dB with mesh orientation | **not usable** |
 
 - openEMS reads high by an estimated 0.2 to 0.4 dB at 10° because its radials act about 70 mm thick. This cancels in slope minus flat.
