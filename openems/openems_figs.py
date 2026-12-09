@@ -37,12 +37,20 @@ a[1].set_xlim(-14, 22); a[1].set_ylim(-8, 7); a[1].set_aspect("equal"); a[1].set
 for q in a: q.set_facecolor(SUR)
 f.tight_layout(); f.savefig("../figs/oems_mesh.png", dpi=120, facecolor=SUR); plt.close(f); 
 # close-up: plate from above, and the folded tops
-f, a = plt.subplots(1, 2, figsize=(11, 5.4), facecolor=SUR); t = np.linspace(0, 2 * np.pi, 200)
+import model2 as m2
+f = plt.figure(figsize=(12.5, 5.6), facecolor=SUR); gs = f.add_gridspec(1, 4, width_ratios=(1.55, 1, 1, 1)); a = [f.add_subplot(gs[0, i]) for i in range(4)]; t = np.linspace(0, 2 * np.pi, 200)
 a[0].fill(90 * np.cos(t), 90 * np.sin(t), color="#e6e4dd", lw=0); a[0].plot(1e3 * R * np.cos(t), 1e3 * R * np.sin(t), color=INK2, ls=":", lw=1)
 for k in ("80", "10", "17", "40", "12", "20"): u, v = xy(k); a[0].plot(1e3 * u, 1e3 * v, "o", ms=9, color=EC[k]); a[0].text(1.35e3 * u, 1.35e3 * v, "80 m L\n(stock: 30 m)" if k == "80" else k + " m", ha="center", va="center")
-a[0].plot(0, 0, "x", color=INK); a[0].text(5, -9, "feed", color=INK2); a[0].set_xlim(-135, 135); a[0].set_ylim(-135, 135); a[0].set_title("Feed plate from above\n(up = direction of the 80 m leg)"); a[0].set_xlabel("mm"); a[0].set_ylabel("mm")
-for i, (k, cfg) in enumerate((("40", "ab"), ("30", "st"), ("20", "ab"))):
-    p = np.array(wires(cfg)[k]); c = 1 if k != "20" else 0; h = 1e3 * p[:, c]; a[1].plot(h - h.max() + 150 * i + 100, p[:, 2], color=EC[k], lw=1.6); a[1].text(150 * i + 108, p[:, 2].max() - 0.12, "%s m" % k)
-a[1].set_ylim(3, 9.6); a[1].set_xlim(0, 470); a[1].set_title("Fold-backs as drawn in openEMS\n(width stretched; 20 and 30 m really touch)"); a[1].set_xlabel("mm"); a[1].set_ylabel("height (m)")
+a[0].plot(0, 0, "x", color=INK); a[0].text(5, -9, "pole axis\nand feed", color=INK2, va="top"); a[0].set_xlim(-135, 135); a[0].set_ylim(-135, 135); a[0].set_title("Feed plate from above\n(up = direction of the 80 m leg)"); a[0].set_xlabel("mm from the pole axis"); a[0].set_ylabel("mm from the pole axis")
+# Each folded top in its own vertical plane through the pole axis: x is the true distance from the axis, toward the element's hole in the plate.
+for q, (k, cfg, zr) in zip(a[1:], (("40", "ab", (6.3, 9.25)), ("30", "st", (5.75, 6.9)), ("20", "ab", (3.55, 4.95)))):
+    u, v = xy(k); n = math.hypot(u, v); u, v = u / n, v / n; p = np.array(wires(cfg)[k]); q.plot(1e3 * (p[:, 0] * u + p[:, 1] * v), p[:, 2], color=EC[k], lw=1.8, label="openEMS (follows the mesh)")
+    ux, uy = m2.bu(m2.B80 + m2.SLOT[k]); N = m2.element(k, m2.CHART[k][0])
+    if N:
+        for w in N: q.plot([1e3 * (w[0][0] * ux + w[0][1] * uy), 1e3 * (w[1][0] * ux + w[1][1] * uy)], [w[0][2] - m2.G["gap"] + GAP, w[1][2] - m2.G["gap"] + GAP], color=INK, lw=0.9, ls=(0, (3, 2)), label="NEC" if w is N[0] else None)
+    q.axvline(0, color=INK2, lw=0.8, ls="-."); q.axvline(1e3 * R, color=GRD, lw=3, zorder=0); q.set_xlim(-22, 100); q.set_ylim(*zr); q.set_xlabel("mm from the pole axis"); q.set_title("%s m%s" % (k, " (stock)" if k == "30" else ""))
+a[1].set_ylabel("height (m), not to the same scale as the width"); a[1].legend(frameon=False, fontsize=8, loc="lower right"); a[1].text(3, 9.12, "over the pole tip,\nabout 6 mm (1/4 in) thick", fontsize=8, color=INK2, va="bottom"); a[1].set_ylim(6.3, 9.45)
+a[2].text(1e3 * R - 3, 5.8, "radius of the\nplate holes", fontsize=8, color=INK2, ha="right", va="bottom"); a[2].text(2, 5.8, "pole\naxis", fontsize=8, color=INK2, va="bottom")
+f.suptitle("Tops of the folded elements as modelled. 20 and 30 m fold-backs really touch their own wire; openEMS draws them 6 mm apart.", fontsize=10, x=0.63, y=0.995)
 for q in a: q.set_facecolor(SUR); q.grid(color=GRD, lw=0.5)
 a[0].set_aspect("equal"); f.tight_layout(); f.savefig("../figs/oems_detail.png", dpi=120, facecolor=SUR); plt.close(f); import check_repo; check_repo.write(); print("5 model figures")

@@ -46,6 +46,9 @@ nothing is raised, and no separate solutions are blended.
 
 ![Plate layout and fold-backs](../figs/oems_detail.png)
 
+Every panel is measured from the pole axis at 0 mm. The wires stand around the pole at the radius of the plate holes. Dashed lines are
+the NEC model, coloured lines the openEMS one. The 40 m wire runs up the pole, over the tip (about 6 mm thick) and back down the other side.
+
 Wires must follow the mesh, so `openems_geo.py` rounds positions to 1 mm and makes the 40 m wire step in to the
 pole instead of slanting. **NEC is run on this same stepped shape**, so that differences between the engines
 are not differences in geometry.

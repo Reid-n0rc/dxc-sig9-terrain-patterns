@@ -426,7 +426,7 @@
  },
  "figs/oems_detail.png": {
   "code": null,
-  "content": "9fd0a7e2d2045cc4",
+  "content": "c3d8aa45ec2ae015",
   "step": "source"
  },
  "figs/oems_mesh.png": {
@@ -905,12 +905,12 @@
   "step": "refine"
  },
  "report.html": {
-  "code": "f967538b2858c35d",
-  "content": "b44b7250a16f8916",
+  "code": "c1301226b89a8c0d",
+  "content": "671c5cb8f4f72e45",
   "step": "mkreport"
  },
  "reproduction-prompt.txt": {
-  "code": "f967538b2858c35d",
+  "code": "c1301226b89a8c0d",
   "content": "8832eca626b730d0",
   "step": "mkreport"
  },
@@ -951,7 +951,7 @@
  },
  "site_method.html": {
   "code": "2aad4aca98ec1501",
-  "content": "05567213b82c11a1",
+  "content": "e2d5dff1deef3080",
   "step": "mksite"
  },
  "site_stock.html": {
