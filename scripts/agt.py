@@ -16,7 +16,7 @@ USED = dict(ab={}, st={}, sg={})
 def do(tag, txt, grp, key):
     USED[grp][key] = txt
     g = parse_grid(run("agt_" + tag, to_pec(txt)))
-    AGT[tag] = avg_gain(g)
+    AGT[tag] = avg_gain(g, True)
     print("%-10s avgPEC=%.3f  (corr %.1f dB)%s" % (tag, AGT[tag], 10*np.log10(AGT[tag]),
           "" if 0.9 <= AGT[tag] <= 1.1 else "  WARNING: outside 0.9-1.1, fix the model"))
 

@@ -1,5 +1,7 @@
 """The insulated 10 m element alone on flat ground, without its end loop, in both engines. Usage: singlewire.py nec|openems"""
-import paths, math, sys, numpy as np, openems_geo as g
+import paths, math, sys, numpy as np
+if sys.argv[1] == "nec": paths.nec()
+import openems_geo as g
 x, y = g.xy("10"); T = g.r3(g.GAP + 2.44)
 def cross(f, z): return [(round(float(f[i] - z[i].imag * (f[i+1] - f[i]) / (z[i+1].imag - z[i].imag)), 3), round(float(z[i].real), 1)) for i in range(len(f) - 1) if z[i].imag < 0 <= z[i+1].imag]
 if sys.argv[1] == "nec":
@@ -12,7 +14,7 @@ if sys.argv[1] == "nec":
         for q in f:
             # write_deck expects a fold-back, so build this plain wire with the same plate and loads by hand
             t = m.write_deck("t", q, []).splitlines(); ae, li = m.insulation(); n = max(int(l.split()[1]) for l in t if l.startswith("GW")); i = next(i for i, l in enumerate(t) if l.startswith("GE")); W, L = [], []
-            for p0, p1, d, ms in ws: n += 1; W.append("GW %d %d %s %.5f" % (n, math.ceil(d / (ms * r) - 1e-9), " ".join("%.5f" % v for v in (*p0, *p1)), ae)); L.append("LD 2 %d 0 0 0.0 %.5E 0.0" % (n, li))
+            for p0, p1, d, ms in ws: n += 1; W.append("GW %d %d %s %.5f" % (n, math.ceil(d / (ms * r) - 1e-9), " ".join("%.5f" % v for v in (*p0[:2], p0[2] + m.G["hr"], *p1[:2], p1[2] + m.G["hr"])), ae)); L.append("LD 2 %d 0 0 0.0 %.5E 0.0" % (n, li))
             j = next(i for i, l in enumerate(t) if l.startswith("GN")); k.append(pe.feed_z("\n".join(t[:i] + W + t[i:j] + L + t[j:]) + "\n"))
         print("NEC segments x%.1f: resonance (MHz, ohm)" % r, cross(f, k), flush=True)
 else:

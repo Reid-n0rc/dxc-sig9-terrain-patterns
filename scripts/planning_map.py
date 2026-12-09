@@ -94,6 +94,6 @@ def draw(W, fname, title, contour_int, label_streets, lw_parcel=2.4):
     print("wrote",fname)
 
 draw(170,"figs/plan_area.png",
-     "6362 Payne St (red) — streets, parcels, buildings on LiDAR relief\ncontours 2 m · ★ antenna · orange = 80 m L leg (%.0f°, unmeasured)"%B80,2,True)
+     "6362 Payne St (red) — streets, parcels, buildings on LiDAR relief\ncontours 2 m · ★ antenna · orange = 80 m L leg\n(%.0f° true, read by the owner with a phone compass)"%B80,2,True)
 draw(48,"figs/plan_parcel.png",
      "The lot up close — 1 m contours\n★ antenna · orange = 80 m L horizontal leg",1,False,lw_parcel=3.0)

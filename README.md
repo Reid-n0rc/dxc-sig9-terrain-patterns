@@ -1,15 +1,19 @@
 # DX Commander Signature 9 — Terrain Pattern Study (N0RC)
 
 NEC-2 + LiDAR terrain modeling of the DX Commander Signature 9 (with 80 m inverted-L)
-at 39.013654, -94.840761, 253 m ASL. 64×10 m radials. The decks put the 80 m leg on 345.6°
-(not yet confirmed by a compass sighting).
+at 39.013654, -94.840761, 253 m ASL. 64×10 m radials. The decks put the 80 m leg on 324° true
+(read by the owner with a phone compass).
 
 **Adapting this to another site, or maintaining it? Read [AGENTS.md](AGENTS.md) first.**
 
-**Status: provisional, don't act on these results yet.** The antenna model was corrected and re-solved on 2026-12-08 (radials on
-the earth, insulated wire, Signature 9 cut lengths and fold-backs). The bluff correction is still an approximation, waiting to be compared
-with a simulation of the radials on the real slope. That simulation ([openems/](openems/OPENEMS.md)) is still running and has no slope results yet. Open measurements are tracked in
+**Status: provisional, don't act on these results yet.** The bluff correction is an approximation, waiting to be compared
+with a simulation of the radials on the real slope. That simulation ([openems/](openems/OPENEMS.md)) has no slope results yet. Open measurements are tracked in
 [Issues](https://github.com/Reid-n0rc/dxc-sig9-terrain-patterns/issues).
+
+**Changed on 2026-12-09.** Two errors in the earlier results were corrected: the 80 m leg is at 324° true, not the assumed 345.6°, and
+the 64 radials are modelled as wires over lossy soil, not with NEC's radial-screen card. As-built gains at 10° toward Europe and Japan moved by
+2 dB or less on 80, 40, 20, 17, 12 and 6 m, fell by 3 to 11 dB on 15 and 10 m, and fell by 3 dB on 30 m toward Japan. Every result is now
+shown as nominal with its lowest and highest value.
 
 Live site: https://reid-n0rc.github.io/dxc-sig9-terrain-patterns/
 
@@ -23,7 +27,7 @@ The study is organized as a multi-page site with left-hand navigation:
 - **report.html** — everything on one page
 
 All gains are Average-Gain-Test normalized and terrain-corrected. The bluff correction follows the measured ground at
-every bearing; it is strongest from about 280° to 020°.
+every bearing.
 
 ## Layout
 - `report.html`     — the deliverable (self-contained)
@@ -40,7 +44,7 @@ every bearing; it is strongest from about 280° to 020°.
     python openems/check_repo.py          # check that the openEMS images and shared model are current
     python scripts/provenance.py          # check the installed files at any time
 
-A full run took 25 minutes with `NEC_JOBS=12` (the default is 8 parallel solves).
+A full run took 99 minutes with the default 8 parallel solves.
 Uses 4nec2's NEC-2 engine if it is installed on Windows, otherwise PyNEC. Rebuilding the terrain itself also needs
 laspy[lazrs], rasterio and the USGS downloads. Details are in [AGENTS.md](AGENTS.md#run-order).
 

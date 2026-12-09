@@ -2,8 +2,10 @@
 
 The antenna and its radials lie on the earth at the top of the bluff, so the currents are those of
 the ground-mounted solution. Only the reflection changes: low-angle rays bounce off ground DH m
-below the base. lower_ground() adds the direct ray from every segment to its Fresnel reflection
-from that lower plane. With no drop it must reproduce NEC's own pattern; verify() enforces that.
+below the base. lower_ground() adds the direct ray from every segment, radials included, to its Fresnel
+reflection from that lower plane. The radials lie on the local soil, so they alone keep reflecting from it.
+Lowering the ground under them too would hang them in the air; sensitivity.py shows what that changes.
+With no drop the sum must reproduce NEC's own pattern over Sommerfeld ground; verify() enforces that.
 (An earlier version raised the antenna DH m on eight wires hanging in the air, which is not the
 antenna that exists.)"""
 import json, re, numpy as np
@@ -40,8 +42,14 @@ def segments(deck, txt):
     if len(C) != len(P) or np.abs(C[:, :3] * lam - P).max() > 0.002: raise RuntimeError("current table does not match the deck")
     return P, V, C[:, 4] + 1j * C[:, 5], f, soil
 
-def lower_ground(deck, txt, drop=DH):
+def local(deck):
+    """1 for each segment that reflects from the lower ground, 0 for radials, which lie on local soil"""
+    r = re.search(r"^CM RADIALS (\d+) (\d+)", deck, re.M); a, b = map(int, r.groups()) if r else (0, -1)
+    return np.concatenate([np.full(int(l.split()[2]), 0. if a <= int(l.split()[1]) <= b else 1.) for l in deck.splitlines() if l.startswith("GW")])
+
+def lower_ground(deck, txt, drop=DH, radials_too=False):
     """raw [theta, phi] total gain with the reflecting ground `drop` m below the base"""
+    dz = drop * (1. if radials_too else local(deck)[:, None])
     P, V, I, f, (er, sig) = segments(deck, txt); k = 2 * np.pi * f / 299.792458; J = I[:, None] * V
     v, i, _ = feed(txt); pin = .5 * (v * i.conjugate()).real
     ec = er - 1j * sig / (2 * np.pi * f * 1e6 * 8.854e-12); ph = np.radians(np.arange(360)); c, s = np.cos(ph), np.sin(ph)
@@ -50,7 +58,7 @@ def lower_ground(deck, txt, drop=DH):
         st, ct = np.sin(np.radians(it)), np.cos(np.radians(it))
         rh = np.stack([st * c, st * s, ct * O]); tv = np.stack([ct * c, ct * s, -st * O]); pv = np.stack([-s, c, 0 * O])
         ti = np.stack([-ct * c, -ct * s, -st * O])            # image: vertical current kept, horizontal reversed
-        direct = np.exp(1j * k * P @ rh); bounce = direct * np.exp(-2j * k * (P[:, 2:] + drop) * ct)
+        direct = np.exp(1j * k * P @ rh); bounce = direct * np.exp(-2j * k * (P[:, 2:] + dz) * ct)
         q = np.sqrt(ec - st ** 2); Rv = (ec * ct - q) / (ec * ct + q); Rh = (ct - q) / (ct + q)
         Et = ((J @ tv) * direct).sum(0) + Rv * ((J @ ti) * bounce).sum(0)
         Ep = ((J @ pv) * direct).sum(0) + Rh * ((J @ pv) * bounce).sum(0)
@@ -65,8 +73,8 @@ def verify(deck, txt):
     if d > CHECK_DB: raise RuntimeError("reflection model is %.2f dB from NEC with no drop" % d)
     return d
 
-def bluff(deck, txt):
-    verify(deck, txt); return lower_ground(deck, txt)
+def bluff(deck, txt, radials_too=False):
+    verify(deck, txt); return lower_ground(deck, txt, radials_too=radials_too)
 
 def sources():
     """every deck behind mesa_grids.npz"""

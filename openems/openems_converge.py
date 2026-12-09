@@ -1,5 +1,6 @@
 """How far NEC-2's answers still move as segments shrink (stepped antenna, flat ground) -> nec_converge.json"""
-import paths, json, model2 as m, openems_nec as n, pynec_engine as pe
+import paths; paths.nec()
+import json, model2 as m, openems_nec as n, pynec_engine as pe
 O = {}
 for c in ("ab", "st"):
     for b, f in m.BANDS:

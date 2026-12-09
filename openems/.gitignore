@@ -3,3 +3,4 @@ nec_parts/
 check_passed
 terrain_profiles.npz
 *.log
+necout/

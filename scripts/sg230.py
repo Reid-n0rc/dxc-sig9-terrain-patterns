@@ -1,16 +1,16 @@
 """Stock-DXC alternative for low bands: SG-230 autotuner + wire, two candidates,
 80 m and 160 m CW, over local ground and over the lower bluff ground, spliced like the main patterns."""
 import math, re, json, numpy as np
-from model2 import run, getZ, segs, NFEED
+from model2 import run, getZ, segs, NFEED, G, radials, ground
 from mesa import bluff, parse_grid
 
 RW = 0.0008
 
 def wire_deck(f, path):
-    """path: list of (x,y,z) points; feed at first segment (ground wire 0->plate)."""
-    L = ["CM SG-230 end-fed wire @ %.3f MHz" % f, "CE"]
-    W = [((0, 0, 0), (0, 0, 0.35), 0.35, RW)]
-    prev = (0, 0, 0.35)
+    """path: list of (x,y,z) points; feed at first segment, from the tuner's own 8 radials."""
+    h = G["hr"]; R = radials(f, 0.0, 8, RW); L = ["CM SG-230 end-fed wire @ %.3f MHz" % f, "CM RADIALS %d %d" % (len(path) + 2, len(path) + 1 + len(R)), "CE"]
+    W = [((0, 0, h), (0, 0, 0.35 + h), 0.35, RW)]
+    prev = (0, 0, 0.35 + h)
     for p in path:
         d = math.dist(prev, p)
         W.append((prev, p, d, RW))
@@ -19,7 +19,8 @@ def wire_deck(f, path):
         ns = NFEED if i == 1 else segs(ln, f)
         L.append("GW %d %d %.4f %.4f %.4f %.4f %.4f %.4f %.5f" %
                  (i, ns, p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], rr))
-    L += ["GE 1", "EK 0", "GN 0 8 0 0 13.0 0.008 10.0 0.0008",
+    for i, (a, b, n, r) in enumerate(R, len(W) + 1): L.append("GW %d %d %.4f %.4f %.4f %.4f %.4f %.4f %.5f" % (i, n, a[0], a[1], h, b[0], b[1], h, r))
+    L += ground()[0] + [ground()[1],
           "EX 0 1 1 0 1.0 0.0", "FR 0 1 0 0 %.4f 0" % f,
           "RP 0 90 360 1000 0.0 0.0 1.0 1.0", "EN"]
     return "\n".join(L) + "\n"

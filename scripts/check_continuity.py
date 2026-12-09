@@ -10,6 +10,8 @@ are joined, but the junction is numerically poor. Exits 1 on any FAIL.
 Limits: understands GW/GE/GN/EX/FR only (LD loads are ignored). Decks using GM, GS, GX, GR, GA or SP are
 rejected rather than silently half-checked. A wire group that is meant to be
 isolated (a parasitic element) must be declared with --allow-groups N.
+Ground must be GN 2 (Sommerfeld) with every wire above it, or GN 1 for the average gain test. The GN 0
+radial-screen shortcut is rejected: it leaves out near-field ground loss.
 Two wires meant to run side by side within 10 mm (a fold-back) must be declared in the
 deck by tag and gap in metres, "CM GAP 12 14 0.0060"; a smaller actual gap still fails.
 """
@@ -22,7 +24,7 @@ NEAR_MISS = 0.01         # unjoined ends closer than this are treated as a mista
 
 
 def parse(path):
-    wires, ex, freq, bad, ground, gaps = [], [], None, set(), False, {}
+    wires, ex, freq, bad, ground, gaps = [], [], None, set(), None, {}
     for ln in open(path):
         p = ln.replace(",", " ").split()
         if not p:
@@ -36,7 +38,7 @@ def parse(path):
             c = [float(v) for v in p[3:10]]
             wires.append(dict(tag=int(p[1]), n=int(p[2]), a=tuple(c[:3]), b=tuple(c[3:6]), r=c[6]))
         elif k == "GN":
-            ground = int(p[1]) != -1
+            ground = None if int(p[1]) == -1 else int(p[1])
         elif k == "EX":
             ex.append((int(p[2]), int(p[3])))
         elif k == "FR":
@@ -87,13 +89,17 @@ def check(path, allow_groups=1):
         return i
 
     grounded = []
+    if ground == 0:
+        fails.append("GN 0 ground: use GN 2 and explicit radials")
     for w in wires:
         for z in (w["a"][2], w["b"][2]):
-            if ground and z < -1e-9:
+            if ground is not None and z < -1e-9:
                 fails.append("wire %d goes below ground" % w["tag"])
-            elif ground and 0 < abs(z) < max(w["r"], 0.01):
+            elif ground is not None and 0 < abs(z) < max(w["r"], 0.01) - 1e-9:
                 fails.append("wire %d stops %.4f m above ground: not connected" % (w["tag"], z))
-            elif ground and z == 0:
+            elif ground == 2 and z == 0:
+                fails.append("wire %d touches the GN 2 ground: raise it and use explicit radials" % w["tag"])
+            elif ground is not None and z == 0:
                 grounded.append(w["tag"])
 
     for i, u in enumerate(wires):

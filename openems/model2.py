@@ -6,7 +6,7 @@ NEC2DXS=os.path.exists(os.path.join(EXE,"nec2dxs5k0.exe"))   # else PyNEC
 OUT=r"C:\4nec2\out" if NEC2DXS else "necout"
 def bu(b): r=math.radians(b); return (math.sin(r),math.cos(r))
 RW=0.0008                       # bare wire of the SG-230, doublet and T models
-B80=345.6       # 80 m leg bearing, deg true. The ONLY place to set it. Not yet measured.
+B80=324.0       # 80 m leg bearing, measured by the owner 2026-12-08. Set it here and in scripts/model2.py.
 BANDS=[("80",3.525),("40",7.025),("30",10.110),("20",14.025),("17",18.080),
        ("15",21.025),("12",24.895),("10",28.025),("6",50.095)]
 

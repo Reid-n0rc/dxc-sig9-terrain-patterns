@@ -10,7 +10,7 @@ from concurrent.futures import ProcessPoolExecutor
 import model2
 from model2 import deck, JOBS, progress
 from nol import deck_nol
-from match import swr, GROUND_R
+from match import swr
 from pipeline import solve, combine
 from provenance import stamp
 NONE = {"ab_30", "ab_6", "st_6"}        # no element of their own, so no resonance to compare
@@ -19,7 +19,7 @@ def one(a):
     k, f, el = a; V = []; fn = deck if k[:2] == "ab" else deck_nol; alt = {}
     if k[3:] in ALT:
         fa = ALT[k[3:]]; gn, gm, z = solve("onf_%s_alt" % k, fn(fa, el)); g = combine(gn, gm, fa)
-        alt = dict(alt=dict(f=fa, swr=round(float(swr(z + GROUND_R)), 1), **{n: round(float(g[10, q]), 1) for n, q in AZ}))
+        alt = dict(alt=dict(f=fa, swr=round(float(swr(z)), 1), **{n: round(float(g[10, q]), 1) for n, q in AZ}))
     for r in (1.0, 0.5):            # second pass: half-length segments, to check convergence at resonance
         model2.REFINE = r; gn, gm, _ = solve("onf_%s_%g" % (k, r), fn(f, el)); g = combine(gn, gm, f); V.append([float(g[10, z]) for n, z in AZ])
     model2.REFINE = 1.0

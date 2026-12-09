@@ -19,7 +19,7 @@ OEMS = ["oems_section", "oems_ab", "oems_st", "oems_detail", "oems_mesh"]     # 
 FIGS = ["siting", "rigging", "tmode_diagram", "modeswitch"] + OEMS   # terrain only, or drawings: copied, not redrawn
 SOLVE = ["asbuilt", "parse2", "stock", "mesa", "sg230", "agt", "apply_agt", "analyze", "stock_an", "refine", "southfix",
          "sg230_refine", "ja_study", "match", "onfreq", "sensitivity", "export_csv"]
-PLOT = ["bluff_figs", "polar3d", "stock3d", "upgrades3d", "uaz_figs", "currents", "currents_geom", "ja_figs", "planning_map", "nec_models"]
+PLOT = ["bearing_figs", "bluff_figs", "polar3d", "stock3d", "upgrades3d", "uaz_figs", "currents", "currents_geom", "ja_figs", "planning_map", "nec_models"]
 HELPERS = ["model2", "pair2d", "nol", "pipeline", "pynec_engine", "provenance", "check_continuity", "terrain_w", "doublet", "write_decks"]
 TERRAIN = ["build_dem2", "profiles"]
 EMBED = ["final_el.json", "stock_el.json", "match.json", "onfreq.json", "agt.json", "efficiency.json", "sensitivity.json",

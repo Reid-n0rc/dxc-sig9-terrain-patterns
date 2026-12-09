@@ -2,7 +2,7 @@
 Differential mode (doublet) on 40/30/17/15/10 m; strapped T-mode (ladder line
 as 15 m vertical + flat-top hat) on 160/80 m. Full AGT + terrain + bluff pipeline."""
 import json, math, numpy as np
-from model2 import segs, NFEED
+from model2 import segs, NFEED, G, RW, radials, ground
 from pipeline import solve, combine
 
 B = math.radians(126.4); ux, uy = math.sin(B), math.cos(B)
@@ -12,20 +12,21 @@ def doublet_deck(f):
     h = LD/2; ns = segs(LD, f, per=21) | 1
     L = ["CM doublet 10.3m @15m","CE",
          "GW 1 %d %.4f %.4f %.4f %.4f %.4f %.4f 0.0008" % (ns,-h*ux,-h*uy,H,h*ux,h*uy,H),
-         "GE 1","EK 0","GN 0 0 0 0 13.0 0.008",
+         *ground()[0],ground()[1],
          "EX 0 1 %d 0 1.0 0.0" % ((ns+1)//2),
          "FR 0 1 0 0 %.4f 0" % f,"RP 0 90 360 1000 0.0 0.0 1.0 1.0","EN"]
     return "\n".join(L)+"\n"
 
 def tmode_deck(f):
     h = LD/2
-    nv = segs(H, f); nh = segs(h, f)
-    L = ["CM T-mode: ladder as 15m vertical + 10.3m hat","CE",
-         "GW 1 %d 0 0 0 0 0 0.35 0.0012" % NFEED,
-         "GW 2 %d 0 0 0.35 0 0 %.2f 0.0012" % (nv, H),
-         "GW 3 %d 0 0 %.2f %.4f %.4f %.2f 0.0008" % (nh, H, h*ux, h*uy, H),
-         "GW 4 %d 0 0 %.2f %.4f %.4f %.2f 0.0008" % (nh, H, -h*ux, -h*uy, H),
-         "GE 1","EK 0","GN 0 8 0 0 13.0 0.008 10.0 0.0008",
+    nv = segs(H, f); nh = segs(h, f); r = G["hr"]; R = radials(f, 0.0, 8, RW)     # the SG-230's own 8 radials
+    L = ["CM T-mode: ladder as 15m vertical + 10.3m hat","CM RADIALS 5 %d" % (4 + len(R)),"CE",
+         "GW 1 %d 0 0 %.4f 0 0 %.4f 0.0012" % (NFEED, r, .35 + r),
+         "GW 2 %d 0 0 %.4f 0 0 %.4f 0.0012" % (nv, .35 + r, H),
+         "GW 3 %d 0 0 %.4f %.4f %.4f %.4f 0.0008" % (nh, H, h*ux, h*uy, H),
+         "GW 4 %d 0 0 %.4f %.4f %.4f %.4f 0.0008" % (nh, H, -h*ux, -h*uy, H),
+         *["GW %d %d %.5f %.5f %.5f %.5f %.5f %.5f %.5f" % (i, n, a[0], a[1], r, b[0], b[1], r, w) for i, (a, b, n, w) in enumerate(R, 5)],
+         *ground()[0],ground()[1],
          "EX 0 1 1 0 1.0 0.0",
          "FR 0 1 0 0 %.4f 0" % f,"RP 0 90 360 1000 0.0 0.0 1.0 1.0","EN"]
     return "\n".join(L)+"\n"

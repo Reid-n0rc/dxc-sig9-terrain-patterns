@@ -20,18 +20,21 @@ def tocomp(g):
     o = np.full((90, 360), -99.); ip = np.arange(360)
     for it in range(90): o[min(90 - it, 89), (90 - ip) % 360] = g[it]
     return o
-def avg_gain(g):
-    th = np.radians(np.arange(90))
-    return float((10 ** (g / 10.0) * np.sin(th)[:, None]).sum() * np.radians(1) ** 2 / (4 * np.pi))
-def to_pec(t): return re.sub(r"^GN .*$", "GN 1", t, flags=re.M)
+def avg_gain(g, pec=False):
+    """average over the sphere. Over perfect ground the pattern doesn't fall to zero at the horizon, so add its half step there"""
+    th = np.radians(np.arange(90)); p = 10 ** (g / 10.0)
+    return float(((p * np.sin(th)[:, None]).sum() + (0.5 * p[89].sum() if pec else 0)) * np.radians(1) ** 2 / (4 * np.pi))
+def to_pec(t):
+    """the same deck, radials included, over perfect ground. The answer agrees within 0.01 with free space."""
+    return re.sub(r"^GN .*$", "GN 1", t, flags=re.M)
 def agt(name, dk):
-    a = avg_gain(parse_grid(run(name, to_pec(dk))))
+    a = avg_gain(parse_grid(run(name, to_pec(dk))), True)
     if not 0.9 <= a <= 1.1: raise RuntimeError("average gain %.3f out of range: %s" % (a, name))
     return a
-def solve(name, dk):
+def solve(name, dk, radials_too=False):
     """normalised compass grids (local ground, bluff ground) and feed impedance"""
     txt = run(name, dk); off = 10 * np.log10(agt(name + "_pec", dk))
-    return tocomp(parse_grid(txt) - off), tocomp(bluff(dk, txt) - off), feed(txt)[2]
+    return tocomp(parse_grid(txt) - off), tocomp(bluff(dk, txt, radials_too) - off), feed(txt)[2]
 def combine(gn, gm, f, h_eff=4.0):
     lam = 299.792458 / f; W = w_mesa(h_eff, lam)
     base = np.stack([np.interp(np.clip(els + shift[a], 0, 89), els, gn[:, a]) for a in range(360)], axis=1)

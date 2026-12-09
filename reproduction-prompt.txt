@@ -19,8 +19,8 @@ ANTENNA (as built)
   fold), 40m 11.55 (over the pole top and taped down the other side, 8.8 mm
   apart; also works on 15 m). Don't use the Classic chart.
 - As built, an 80 m wire replaces the 30 m element: 19.5 m total, bent at the
-  third spreader, horizontal leg on bearing 346 deg (NOT YET MEASURED - ask
-  the owner for a compass sighting along the wire).
+  third spreader, horizontal leg on bearing 324 deg true (read by the
+  owner with a phone compass).
 - MODEL THE FOLD-BACKS as two real wires, the 6 cm end loops included. Except
   on 40 m they lie against the wire, jackets touching. Solve the cross-section
   for the pair's capacitance and inductance, and stand in a slightly wider NEC
@@ -34,11 +34,26 @@ ANTENNA (as built)
   2e-7*(1-1/er)*ln(b/a) H/m on an LD 2 card.
 - DO NOT TUNE the lengths. Solve at chart lengths and compare the resonances
   with the bands: that is an independent test. Tuning first makes it circular.
-- 64 x 10 m radials ON the ground: NEC-2 GN 0 radial-screen approximation
-  (er=13, sigma=8 mS/m). Engine: PyNEC, or 4nec2's
-  nec2dxs5k0.exe on Windows.
-- The screen approximation leaves out near-field ground loss, so model feed R
-  reads low. Allow about 10 ohm before judging SWR.
+- FIRST, before the full antenna: one quarter-wave vertical with the same
+  radials, solved with the radial-screen card and with explicit radials at
+  10, 20 and 50 mm, at every band (scripts/ground_check.py). It shows how far
+  the ground model alone moves the gains.
+- 64 x 10 m radials ON the ground: model each one as a wire over Sommerfeld
+  ground (GN 2, er=13, sigma=8 mS/m; GE -1). NEC-2 can't put wire on soil, so
+  hold the radials and the whole antenna 20 mm above it, and try 10 and 50 mm
+  as a check. Grade the radial segments: about 0.1 m near the feed, then up to
+  0.6 m or 1/20 wavelength. Join all the radials at one point under the feed.
+  DO NOT use the radial-screen card (GN 0 64): it leaves out near-field ground
+  loss and the radials' own effect on the pattern. Engine: PyNEC. 4nec2's
+  nec2dxs5k0.exe has not been tested with 65 wires at one joint.
+- A band whose feed resistance is low (80 m here, about 15 ohm) never reaches a
+  low SWR once ground loss is in the model. Find its best match from the
+  resonance (reactance rising through zero) and report the SWR there.
+- Patterns of several close wires can change by dB within 1-3% of frequency.
+  Always give the gain at the model's best match beside the nominal one.
+- Check the average gain on the band and feed position most likely to fail,
+  not only the nominal case.
+- Rehearse the whole pipeline on one band before a long run.
 - Segments at a junction must be similar in length (within 5:1), including where
   radials meet the feed. Check that all wires really join.
 
@@ -96,7 +111,8 @@ TERRAIN CORRECTIONS
 - BLUFF: the antenna and its radials lie ON the earth at the top of the bluff.
   Never raise the model on wires hanging in the air. Take the segment currents
   from the ground-mounted solution and recompute the far field as direct ray
-  plus Fresnel reflection from a plane 8 m lower. With zero drop this must match
+  plus Fresnel reflection from a plane 8 m lower. Include the radial currents,
+  but reflect those from the local soil they lie on. With zero drop this must match
   NEC (0.2 dB limit). Blend the two per (az, el) cell with a reflection-zone
   tracking weight: the zone a ray uses sits at d = max(h_eff/tan(el),
   lam/(4 sin^2 el)) (specular point or Fresnel scale, whichever dominates);
@@ -122,14 +138,17 @@ ALSO PRODUCE
 - JA-path study (az 325, gain vs elevation 0-20 deg).
 - Sensitivity: every assumed or unmeasured quantity, one at a time: lengths,
   leg bearing, element order, insulation, plate and spreader sizes and heights,
-  fold-back gaps, pole height, soil, segment size. Report the whole range and
+  fold-back gaps, pole height, radial height (10 and 50 mm), radial wire size,
+  soil, segment size. Show every result as nominal with its lowest and highest
+  value; keep soil separate and say what the range covers. The leg bearing was
+  read with a phone compass: solve it at +-5 deg (and +-2 deg) and draw those
+  patterns as lighter lines beside the nominal one. Report the whole range and
   only rank configurations whose difference exceeds it.
 - Efficiency table and per-band current distributions (NEC segment currents -
   note the currents table prints segment lengths in WAVELENGTHS, not metres -
   grouped per element, dominant element by current moment), plus EZNEC-style
   current-on-geometry envelopes drawn in the plane of the L.
-- Loss ledger: far-field ground absorption, tuner loss on ATU bands, radial
-  near-field loss, and a 20 ft LMR-400 feed line (matched + SWR-multiplied;
+- Loss ledger: ground absorption, tuner loss on ATU bands, and a 20 ft LMR-400 feed line (matched + SWR-multiplied;
   it is negligible, 0.05-0.18 dB).
 - Property siting sweep: parcel polygon and building footprints from Johnson
   County AIMS (maps.jocogov.org Secure/Parcels, layer 152 Property2_PL and 11

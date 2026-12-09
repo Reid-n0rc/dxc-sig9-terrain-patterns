@@ -9,7 +9,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__))); name, = sys.argv[1:]; run,
 lock = open("runs/gpu.lock", "w")
 try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
 except BlockingIOError: print("BUSY: another GPU job is running", flush=True); sys.exit(75)
-if os.path.exists(run + "/done") and json.load(open(run + "/done"))["inputs"] == tag: print("DONE %s (already solved)" % name, flush=True); sys.exit(0)
+if os.path.exists(run + "/done") and paths.current(name, json.load(open(run + "/done"))["inputs"]): print("DONE %s (already solved)" % name, flush=True); sys.exit(0)
 if not os.path.exists("check_passed") or open("check_passed").read().strip() != tag: sys.exit("run machine_check.py first: no passed check for this model")
 bands, a, kw = kwargs(name)
 if os.path.isdir(run): shutil.rmtree(run)                  # left by a crash, or an older model

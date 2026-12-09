@@ -11,7 +11,7 @@ BANDS = [("80",3.525),("40",7.025),("30",10.110),("20",14.025),("17",18.080),
          ("15",21.025),("12",24.895),("10",28.025),("6",50.095)]
 
 def wire_element_map():
-    """element label of each wire, in deck order: feed, elements. Later tags are the plate."""
+    """element label of each wire, in deck order: feed, elements. Later tags are the plate and radials."""
     name = lambda k: "80m L" if k == "80" else k + "m"
     return ["feed"] + [name(k) for k, ws in asbuilt_elements(el) for w in ws]
 WMAP = wire_element_map()

@@ -1,5 +1,5 @@
 """EZNEC-style current-on-geometry plots: wire frame in the vertical plane
-containing the 80 m L (bearing 346), current envelope offset perpendicular."""
+containing the 80 m L (bearing B80), current envelope offset perpendicular."""
 import numpy as np, re, json, math, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -12,7 +12,7 @@ B = math.radians(B80)
 SB, CB = math.sin(B), math.cos(B)
 
 def wire_element_map():
-    """element label of each wire, in deck order: feed, elements. Later tags are the plate."""
+    """element label of each wire, in deck order: feed, elements. Later tags are the plate and radials."""
     name = lambda k: "80m L" if k == "80" else k + "m"
     return ["feed"] + [name(k) for k, ws in asbuilt_elements(el) for w in ws]
 WMAP = wire_element_map()

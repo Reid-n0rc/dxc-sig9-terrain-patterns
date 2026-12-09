@@ -1,7 +1,7 @@
 """Southern-rise correction (elevation-tapered): re-solve the flat-top at the
 reduced effective height (9.5 m) and blend in wherever the reflection zone lies above the base."""
 import json, math, numpy as np
-from model2 import run, segs
+from model2 import run, segs, ground
 from mesa import parse_grid
 from pipeline import agt, tocomp
 import doublet
@@ -13,7 +13,7 @@ def deck(f, H):
     h = LD/2; ns = segs(LD, f, per=21) | 1
     L = ["CM doublet south-variant", "CE",
          "GW 1 %d %.4f %.4f %.4f %.4f %.4f %.4f 0.0008" % (ns, -h*ux, -h*uy, H, h*ux, h*uy, H),
-         "GE 1", "EK 0", "GN 0 0 0 0 13.0 0.008",
+         *ground()[0], ground()[1],
          "EX 0 1 %d 0 1.0 0.0" % ((ns+1)//2),
          "FR 0 1 0 0 %.4f 0" % f, "RP 0 90 360 1000 0.0 0.0 1.0 1.0", "EN"]
     return "\n".join(L) + "\n"

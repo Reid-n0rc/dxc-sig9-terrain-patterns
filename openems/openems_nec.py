@@ -1,7 +1,9 @@
-"""The SAME stepped geometry as openEMS, solved by NEC-2 on flat ground -> nec_flat.npz / .json.
+"""The SAME stepped geometry as openEMS, solved by NEC-2 on flat ground with 64 explicit radials -> nec_flat.npz / .json.
 Average gain must be 0.9-1.1."""
-import paths, json, math, re, numpy as np
+import paths; paths.nec(); paths.terrain()
+import json, math, numpy as np
 import model2 as m, openems_geo as g, pynec_engine as pe
+from pipeline import avg_gain, to_pec
 Z40 = [(g.GAP + .25, .05), (g.GAP + .85, .12), (5.6, .12), (7.35, .08), (8.3, .03), (8.4, .012), (9.05, g.r3(m.G["s40"]))]   # (top of zone, longest segment)
 def stepped40():
     """openEMS's 40 m wire as NEC wires: short segments where the return wire (84, 31, then 9 mm away) is close"""
@@ -29,7 +31,7 @@ if __name__ == "__main__":
     for c in ("ab", "st"):
         for b, f in m.BANDS:
             if c == "st" and b == "80": continue
-            t = deck(f, c); q, z = pattern(t); h, _ = pattern(re.sub(r"^GN .*$", "GN 1", t, flags=re.M)); a = float((10**(h / 10) * np.sin(np.radians(np.arange(90)))[:, None]).sum() * math.radians(1)**2 / (4 * np.pi))
+            t = deck(f, c); q, z = pattern(t); a = avg_gain(pattern(to_pec(t))[0], True)
             if not .9 <= a <= 1.1: raise SystemExit("average gain %.3f: %s %s" % (a, c, b))
             z0 = pe.feed_z(m.deck(f, {k: v[0] for k, v in m.CHART.items()}) if c == "ab" else __import__("nol").deck_nol(f, {k: v[0] for k, v in m.CHART.items()}))
             P[c + b] = compass(q - 10 * math.log10(a)); J[c + b] = [z.real, z.imag, a, z0.real, z0.imag]; print("%s%-3s stepped %.0f%+.0fj   original %.0f%+.0fj   average gain %.3f" % (c, b, z.real, z.imag, z0.real, z0.imag, a), flush=True)

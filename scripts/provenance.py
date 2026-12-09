@@ -45,11 +45,11 @@ def results():
 
 def expected():
     """deck text behind each solved file, from the current generators and lengths"""
-    import mesa, sg230, doublet, southfix
+    import mesa, sg230, doublet, southfix, sensitivity
     me = mesa.sources(); sg = sg230.decks()
     ab, st = [{k[3:]: d for k, d in me.items() if k.startswith(c)} for c in ("ab_", "st_")]
     return {"patterns_final.npz": ab, "stock_grids.npz": st, "mesa_grids.npz": me, "sg230_grids.npz": sg,
-            "agt.json": dict(ab=ab, st=st, sg=sg),
+            "agt.json": dict(ab=ab, st=st, sg=sg), "bearing_grids.npz": sensitivity.bearing_decks(),
             "doublet_refined.npz": dict(db=doublet.decks(), south=southfix.decks())}
 
 def check():

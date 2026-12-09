@@ -15,7 +15,9 @@ def load(lines, pattern=True):
         elif k == "GE": c.geometry_complete(int(a[0]))
         elif k == "EK": c.set_extended_thin_wire_kernel(True)
         elif k == "LD": c.ld_card(*[int(v) for v in a[:4]], *a[4:7])
-        elif k == "GN": c.gn_card(int(a[0]), int(a[1]), a[4], a[5], a[6], a[7], a[8], a[9])
+        elif k == "GN":
+            if int(a[0]) == 0: raise ValueError("GN 0 is not used: it has no near-field ground loss. Use GN 2 and explicit radials")
+            c.gn_card(int(a[0]), int(a[1]), a[4], a[5], a[6], a[7], a[8], a[9])
         elif k == "EX": c.ex_card(int(a[0]), int(a[1]), int(a[2]), 0, a[4], a[5], 0, 0, 0, 0)
         elif k == "FR": c.fr_card(0, 1, a[4], 0)
         elif k == "RP":

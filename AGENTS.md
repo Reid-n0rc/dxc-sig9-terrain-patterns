@@ -7,26 +7,41 @@ transfer to any other site or antenna.
 
 ## Status: read before quoting any result
 
-**Provisional.** The antenna model was corrected and re-solved on 2026-12-08, and everything on the site comes from one
-`scripts/rebuild.py` run (`bluff.html` only redirects to the main page). Keep the warning on every
-page until the bluff approximation has been compared with a simulation of the radials on the real slope.
+**Provisional.** Everything on the site comes from one `scripts/rebuild.py` run of 2026-12-09 (`bluff.html` only redirects to the main
+page). Keep the warning on every page until the bluff approximation has been compared with a simulation of the radials on the real slope.
 
-- **The bluff method is an approximation.** It keeps flat-ground currents and lowers a flat reflecting plane by 8 m. It does
-  not model the sloping radials, and it supplies several dB toward Japan on 15, 12 and 10 m.
-- **The openEMS slope model has no results yet.** `openems/` holds the model, images and finished single-wire and fold-back checks. The
-  full-antenna runs are still going. Don't quote or predict a slope result.
-- **Only as-built 80, 40 and 20 m and stock 40 and 30 m are steady** (2 dB or less toward Europe and Japan) against the
-  unmeasured details, soil apart. Compare configurations only where the difference is larger than the ranges in
-  `data/sensitivity.json`. There are two: 30 m toward Japan, where stock
-  is about 3 dB better at 10°, and 40 m, where as built is better by less than 1 dB.
-- **The model is not on frequency.** At chart lengths its best matches are 0 to 2.8% from the CW frequencies, except as-built
-  40 m (4.0%) and 80 m (6.0%). The offsets are unexplained; don't tune them away. At the CW frequencies only as-built 15 m
-  and stock 40 m are below SWR 1.5. `data/onfreq.json` gives gains at the model's own best match. The owner says 10 m
-  works on the real antenna; no readings have been taken.
-- **Don't quote as-built 10 m toward Japan (+5.2 dBi) as an advantage.** The model's SWR there is about 16, and at its best
-  match the gain is -1.1.
-- **Convergence:** halving the segments moves gains toward Europe and Japan by 0.3 dB or less, except stock 10 m (0.6 dB).
-- **Not measured:** the 80 m leg bearing (345.6°, issue #1), spreader heights (#10), whether the wire order is seen from above
+**Changed on 2026-12-09.** Two errors in the earlier published results were corrected: the 80 m leg is at 324° true, not the assumed
+345.6°, and the 64 radials are wires over Sommerfeld ground, not NEC's radial-screen card. As-built gains at 10° toward Europe and Japan
+moved by 2 dB or less on 80, 40, 20, 17, 12 and 6 m, fell by 3 to 11 dB on 15 and 10 m, and fell by 3 dB on 30 m toward Japan.
+
+- **Quote every gain as nominal with its lowest and highest value** (`data/sensitivity.json`, group by group; the report tables add the
+  gain at the model's best match). Soil is separate. The ranges vary one input at a time and don't cover errors in the terrain method.
+- **Only as-built 80, 40 and 20 m and stock 40 and 30 m are steady** (2 dB or less toward Europe and Japan). At 10°, EU / JA in dBi:
+  as built 80 m -4.2 / -4.7, 40 m -2.0 / -2.5, 20 m -2.3 / -1.9; stock 40 m -2.9 / -2.9, 30 m -2.1 / -2.4.
+- **Only two differences between as built and stock exceed the ranges:** 30 m toward Japan, where stock is about 7 dB better at 10°
+  (as built -9.7, range -15.6 to -7.7), and 40 m, where as built is better by less than 1 dB.
+- **As built, 30 and 15 m have a notch toward Japan,** the way the leg points. The 15 m figure (-11.3) ranges from -17.8 to -2.3, so
+  it is not settled. Don't quote it as a firm loss.
+- **Soil matters most on 80 m:** dry to wet runs -8.4 to -0.7 dBi toward Europe. About 26% of the power leaves as sky wave there.
+- **The leg bearing is 324° true, read by the owner with a phone compass** (issue #1), with no back-sighting. The ±5° range is our
+  allowance, not a measured accuracy. It matters most on 10 m (Europe: -0.9 at 319°, -11.4 at 329°) and on 15 m toward Europe.
+- **The bluff method is an approximation.** It keeps flat-ground currents, radials included, and lowers a flat reflecting plane by 8 m
+  under everything except the radials. It does not model the sloping radials. In this run the whole terrain correction changes as-built
+  gains at 10° toward Japan by -1.4 to +1.5 dB; the earlier results gave it 3 to 6 dB on 15 to 10 m. Lowering the plane under the radials
+  too moves as-built 10 m toward Japan by 2.4 dB and other bands by about 1 dB or less.
+- **Radial height is a modelling choice** (20 mm). Between 10 and 50 mm the gains at 10° move by 0.3 dB or less, except 15 m (up to
+  1.0 dB), stock 10 m (0.9) and 6 m (0.7). On flat ground at 60° elevation the effect reached 1.7 dB, so NEC is not a firm reference at high angles.
+- **The openEMS slope model has no results yet.** `openems/` holds the model, images and finished single-wire and fold-back checks.
+  Don't quote or predict a slope result. It is solved at the nominal bearing only.
+- **The model is not on frequency.** At chart lengths its best matches are 0.4 to 2.8% from the CW frequencies, except as-built
+  40 m (4.4%) and 80 m (6.8%). The offsets are unexplained; don't tune them away. As-built 80 m never matches well: best SWR 3.3 at
+  3.76 MHz (about 15 Ω). At the CW frequencies only as-built 15 m is below SWR 1.5. `data/onfreq.json` gives gains at the model's own
+  best match. The owner says 10 m works on the real antenna; no readings have been taken.
+- **Don't quote 10 m either way.** At 28.025 MHz the model's SWR is about 30 and the gains are low (as built -4.6 / -5.6); at its best
+  match, 28.47 MHz, they are +0.7 / +1.6. Stock 10 m behaves the same way.
+- **Convergence:** halving the segments moves gains toward Europe and Japan by 0.3 dB or less, except as-built 10 m (0.5 dB) and
+  stock 10 m (1.7 dB toward Europe, in a deep notch). Average gains are 0.95 to 0.97.
+- **Not measured:** a second sighting of the leg (#1), spreader heights (#10), whether the wire order is seen from above
   (#9), analyzer readings (#3). Plate gap, attachment points and pole tip are the owner's estimates. Sizes are from the MK2
   listing, and that the kit is an MK2 is assumed. Each value in `model2.py` is labelled with its source.
 - Support positions are assumed (#4), so the flat-top, doublet, T and SG-230 results are provisional.
@@ -41,8 +56,9 @@ Work in a new repo or directory. Don't overwrite this site's data.
 |---|---|
 | Antenna coordinates, converted to the LiDAR's UTM zone | `SX, SY` in `build_dem2.py`, `profiles.py`, `siting.py`, `planning_map.py` and others; CRS `EPSG:26915` (zone 15N) |
 | Antenna geometry: cut lengths, spreader sizes and heights, plate, fold-backs, wire and its insulation | `CHART`, `SLOT`, `SPREADERS` and `G` in `model2.py`, each labelled with its source |
-| Bearing of any horizontal wire, from a compass sighting along the wire (apply declination) | `B80` in `model2.py`, the only place it is set |
-| Radials: count, length, wire, and whether they lie on the ground | `GN` card in `model2.py`, `sg230.py`, `doublet.py` |
+| Bearing of any horizontal wire: the instrument, and whether it read true or magnetic (convert to true). A back-sighting from the far end and where the wire ends against a known boundary are cheap checks | `B80` in `scripts/model2.py` and `openems/model2.py`; `check_repo.py` fails if they differ |
+| How sure that bearing is. ±5° is a reasonable allowance for a phone compass; a survey needs less | `BEARINGS` in `sensitivity.py`: the range shown with every result |
+| Radials: count, length, wire size, and whether they lie on the ground, are buried or are raised | `nr`, `lr`, `rr` in `G` in `model2.py`; `hr` there is the modelled height (a choice, not an input); `radials()` lays them out. The 8 radials of the extra wires are in `sg230.py` and `doublet.py` |
 | Support positions and usable heights, measured on the ground | `doublet.py`, `sg230.py` |
 | Bands and frequencies | `BANDS` in `model2.py`; repeated as `F`/`freqs` elsewhere |
 
@@ -56,6 +72,10 @@ Work in a new repo or directory. Don't overwrite this site's data.
 
 Run `grep -nE "340630|4319903|26915|345\.6|kc0id|4nec2" scripts/*.py` to find the site constants
 and any remaining Windows paths. Better: put them all in one config module in your copy.
+
+Before building anything, run `python scripts/ground_check.py` with the new site's radials, soil and bands. It solves one vertical
+with NEC's radial-screen card and with explicit radials at several heights, and runs the average gain test. It shows how far the
+ground model alone moves the answer on each band, and needs no other file from this repo.
 
 On flat ground, skip the bluff and rise models (`mesa.py`, `southfix.py`, the blend in `refine.py`).
 
@@ -76,15 +96,17 @@ before publishing them.
 
 `model2.run()` uses 4nec2's `nec2dxs5k0.exe` if it is installed, otherwise PyNEC (`pip install PyNEC`)
 through `pynec_engine.py`. The published results use PyNEC. It matched the Windows engine's earlier stock
-patterns to within 0.01 dB in shape; the current decks have not been run on 4nec2.
+patterns to within 0.01 dB in shape. The current decks have not been run on 4nec2. They join 65 wires at one point, which it may not
+accept, and with halved segments a 6 m deck may pass its 5000-segment limit.
 
 ## Run order
 
-    python scripts/rebuild.py            # solve, plot, build and validate in build/ (25 minutes with 12 workers)
+    python scripts/ground_check.py ...   # once per site: how much the ground model matters (see "Using this for another location")
+    python scripts/rebuild.py            # solve, plot, build and validate in build/
     python scripts/rebuild.py --install  # the same, then copy the results into the repo
 
 It needs numpy, scipy, matplotlib, pyproj and PyNEC. `NEC_JOBS` sets the number of parallel solves (default 8, about 300 MB
-each). It also sets `OPENBLAS_NUM_THREADS` and `OMP_NUM_THREADS` to 1 unless you set them: on Linux, numpy otherwise starts
+each, up to 1 GB for the halved-segment cases). The run of 2026-12-09 took 99 minutes with 8 workers. It also sets `OPENBLAS_NUM_THREADS` and `OMP_NUM_THREADS` to 1 unless you set them: on Linux, numpy otherwise starts
 one thread per CPU in every worker and the run all but stops. After a text change, `--pages` rebuilds only the pages.
 
 A full run starts from an empty `build/`, stops at the first error and keeps a log per step. The order is in `SOLVE` and
@@ -95,7 +117,12 @@ A full run starts from an empty `build/`, stops at the first error and keeps a l
 3. `agt`, `apply_agt`: average gain test, then normalise.
 4. `analyze`, `stock_an`, `refine`, `southfix`, `sg230_refine`: terrain corrections. `southfix` also solves the doublet and T.
 5. `ja_study`, `match`, `onfreq`, `sensitivity`, `export_csv`: variants, best-match check, gains at the best match, error ranges, CSVs.
-6. Figures, `write_decks`, `mkreport`, `mksite`, `validate`.
+   `sensitivity` also keeps the as-built patterns at the other leg bearings (`bearing_grids.npz`) and is by far the longest step.
+6. Figures (`bearing_figs` first: the as-built charts with the bearing spread), `write_decks`, `mkreport`, `mksite`, `validate`.
+
+Before a long run on a big machine, rehearse it on one band: copy the repo, limit the loops in `match.py`, `onfreq.py` and
+`sensitivity.py` to that band, fill the others with marked dummy values, and run `rebuild.py` there to the end. Never install from it.
+Check that `match.py` finds a match on every band first: without one, `onfreq.py` stops the build.
 
 Terrain is a separate, earlier stage because it needs the LiDAR downloads: `build_dem2.py`, then `profiles.py`,
 then `siting.py`. Copy their outputs into `data/` and `figs/` before rebuilding.
@@ -111,7 +138,7 @@ new script that writes a grid, and add the script to `SOLVE` or `PLOT`.
 
 Read [openems/OPENEMS.md](openems/OPENEMS.md) for the model, checks, run order and limits. It is separate from `rebuild.py`, which only
 copies its five images (`figs/oems_*.png`) and runs `openems/check_repo.py`. That check fails if an image is out of date, or if
-`openems/model2.py` and `scripts/model2.py` no longer write the same decks.
+`openems/model2.py` and `scripts/model2.py` no longer describe the same antenna, soil and radials. The way they model the ground differs on purpose.
 
 **Don't edit these while cases are running or their results are in use:** `openems_model.py`, `openems_geo.py`, `openems_run_cases.py`,
 `thinwire.py`, `pair2d.py`, `model2.py` and `terr.npz` in `openems/`. Every run is tied to their exact bytes, so any change means solving
@@ -128,12 +155,27 @@ yourself with:
 - **Reuse exact coordinates** at a joint. Never recompute an endpoint a second way.
 - **Break wires at every joint.** A wire landing mid-segment is not connected.
 - **No floating wires** unless they are meant to be parasitic.
+- **Never use NEC-2's radial-screen card (`GN 0 n`) for gain.** It gives the perfect-ground feed impedance, so near-field ground loss is
+  missing, and in the far field (`RP 0`) the radials do not count. It can agree at one frequency and be wrong by a few dB at another:
+  compare band by band (`ground_check.py`). The engine and the continuity check here refuse it. Model each radial as a wire over
+  Sommerfeld ground (`GN 2`, `GE -1`).
+- **NEC-2 can't put wire on or in soil.** Hold radials, and everything else, a little above it (`hr`, a few cm) and treat that height
+  as a modelling choice: solve 10 and 50 mm (or the range that suits the site) as sensitivity cases and report the spread. It grows
+  with frequency and is larger at high elevation angles than near the horizon, so state it as a limit of any NEC gain above about 30°,
+  and of NEC as a reference for another solver there.
+- **Join all radials at one point under the feed, and grade their segments:** short (about 0.1 m) where they meet the feed, longer
+  (up to 0.6 m or 1/20 wavelength) farther out, and similar to the feed segment at the joint. Ungraded radials made low-band gain depend
+  on the radial height. A joint moved off centre wrecked the average gain test.
+- **If a radial plate is modelled, end its thick inner piece where neighbouring radials are well apart** (here at 11 cm). Ending it
+  where they are millimetres apart reads as a bad joint.
 - **Keep radials on the earth if they lie on the earth.** The bluff was once modelled by raising the antenna 8 m on
   eight wires in the air. `mesa.py` now keeps the ground-mounted currents and lowers only the reflecting ground. With
   no drop it must match NEC within 0.2 dB, or it raises.
 - **Model plates and hubs.** Here six elements once left a single point at narrow angles. Adding a plate changed some
   bands by up to 8 dB. A solid plate is a wheel of spokes and rim. Too thin a feed wire beside it pulled the average
-  gain under 0.9.
+  gain under 0.9, twice: the second time when explicit radials were added at its foot. A feed much thicker than the wire it drives
+  fails the other way (a bare vertical over perfect ground read 1.5 with a 6:1 step). Check the average gain on the band and feed
+  position most likely to fail, not only the nominal case.
 - **Model fold-backs as two wires,** small end loops included: leaving out the 6 cm loops put 10 m 0.3 MHz high. Use
   segments about as long as the gap at both ends of the pair and on the wire just below it. One 5 cm segment there put
   20 m 1.4% low. Wires touching jacket to jacket need `fold()` in `model2.py`, because NEC leaves out the PVC between them. Declare each in the deck with `CM GAP tag tag metres`, or the continuity check rejects it.
@@ -149,6 +191,26 @@ yourself with:
 - **Convergence:** halve the segment length. If gains you care about move more than about 0.5 dB, refine.
 - **Same geometry everywhere.** Compute the average gain from the deck that made the pattern. Here it
   was once computed for a different leg bearing.
+
+## Process rules
+
+Learned on this project; they apply to any antenna, site or solver.
+
+- **Run the cheap test that can tell two explanations apart before the expensive run.** One vertical, one band, a few minutes.
+- **Get measured inputs before solving,** above all the bearing of any horizontal wire. Record the instrument and whether it reads true
+  or magnetic. Show results as nominal with lowest and highest, not as one number.
+- **Compare methods on every band, not one.** Two ground models agreed on one band here and differed by 2 dB on another.
+- **When two solvers disagree, suspect both.** Neither is the reference until each has passed its own checks on a simple case.
+- **Patterns of closely coupled wires can change by several dB within 1 to 3% of frequency.** Give the gain at the model's best match
+  beside the gain at the operating frequency, and include wire length in the ranges.
+- **A low feed resistance hides a resonance from an SWR test.** `match.py` accepts a dip near a reactance zero when nothing is below 3,
+  and reports the SWR. Sweep every band cheaply before a long run: a band with no match stops the build.
+- **When two copies of a model must agree but differ on purpose in one part,** compare the shared part exactly, compare the rest as
+  values, and print the intended differences (`openems/check_repo.py`). Then change each value once in a copy and confirm the check fails.
+- **Tie results to hashes of their inputs and code, not to file times.** Time checks fail on a loaded machine.
+- **Rehearse a long pipeline on one band,** with marked dummy values for the rest, and never install from the rehearsal.
+- **Parallel NEC workers need one BLAS thread each** (`OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`).
+- **Hold dependent jobs behind a gate** so nothing restarts by itself on a model known to be wrong.
 
 ## Errors and warnings
 

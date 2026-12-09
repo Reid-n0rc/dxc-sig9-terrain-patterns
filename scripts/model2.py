@@ -3,7 +3,7 @@ from check_continuity import check
 import pair2d, pynec_engine
 EXE=r"C:\4nec2\exe"
 NEC2DXS=os.path.exists(os.path.join(EXE,"nec2dxs5k0.exe"))   # else PyNEC
-JOBS=1 if NEC2DXS else int(os.environ.get("NEC_JOBS","8"))     # parallel solves, about 300 MB each
+JOBS=1 if NEC2DXS else int(os.environ.get("NEC_JOBS","8"))     # parallel solves, about 300 MB each (about 1 GB with halved segments)
 def progress(it,total,every=10):
     """pass results through, printing done/total so a long step can be watched"""
     for i,v in enumerate(it,1):
@@ -12,7 +12,7 @@ def progress(it,total,every=10):
 OUT=r"C:\4nec2\out" if NEC2DXS else "necout"
 def bu(b): r=math.radians(b); return (math.sin(r),math.cos(r))
 RW=0.0008                       # bare wire of the SG-230, doublet and T models
-B80=345.6       # 80 m leg bearing, deg true. The ONLY place to set it. Not yet measured.
+B80=324.0       # 80 m leg bearing, 324° true, read by the owner with a phone compass 2026-12-08. Set it here and in openems/model2.py.
 BANDS=[("80",3.525),("40",7.025),("30",10.110),("20",14.025),("17",18.080),
        ("15",21.025),("12",24.895),("10",28.025),("6",50.095)]
 
@@ -50,8 +50,14 @@ G=dict(
  a=0.00055,     # derived: radius of the DX10 bundle, 24 strands of 0.20 mm (0.75 mm2)
  b=0.00122,     # wire specification: 2.44 mm outside diameter
  er=3.5,        # assumed: permittivity of the PVC
- eps=13.0, sig=0.008)   # assumed: soil
-NSPOKE=12; RSPOKE=0.002; RFEED=0.004    # wires standing in for the solid aluminium plate and feed bolt
+ eps=13.0, sig=0.008,   # assumed: soil
+ hr=0.020,      # modelling choice: NEC-2 can't put wire on or in soil, so the radials and the whole antenna sit this far above it
+ nr=64, lr=10.0, rr=0.0005,   # radials: number and length from the owner; bare wire of this radius, straight and even, is assumed
+ rseg=0.6)      # longest radial segment (m); also limited to 1/20 wavelength
+NSPOKE=12; RSPOKE=0.002; RFEED=0.006    # wires standing in for the solid aluminium plate and feed bolt
+# RFEED was 4 mm. With 64 radials at its foot that failed the average gain test on 6 m when the feed is off centre (0.89, 0.88 for stock).
+# At 6 mm the worst plate case tested there is 0.91. The normalised gains at 10 degrees moved by less than 0.02 dB.
+RPLATE=0.11                     # edge of the radial plate: see radials()
 NFEED=4                         # segments in the 0.35 m feed wire of the SG-230 and T models
 MAXSEG=0.12                     # longest segment (m) where wires run side by side, 8 cm apart; 0.25 moved 12 m by 0.7 dB
 REFINE=1.0                      # multiply every antenna segment length (convergence test)
@@ -128,13 +134,34 @@ def element(key,L,b80=B80):
         p=pair(p,at(rz(zt),zt),s); p=add(p,at(rz(zt)-s,zt),s); pair(p,at(rz(zb)-s,zb),s)     # the real bend has no length to speak of
     return out
 
+def radials(f,b80=B80,n=None,wire=None):
+    """(p0,p1,segments,wire radius) of every radial, at height 0 and joined at the centre. NEC-2's radial-screen shortcut (GN 0 64) is not
+    used: it leaves out near-field ground loss and the radials' own effect on the pattern.
+    The inner RPLATE m, in thicker wire, stands in for the solid radial plate. It ends just past the real edge, where neighbours are over
+    10 mm apart and can't be mistaken for a bad joint. Fewer spokes that branch, or spokes with a rim, came within about 0.25 dB at 10 degrees
+    on 12 m, but the rim failed the average gain test on 80 m (1.65): loops that small defeat NEC-2. The joint must stay in the centre.
+    Moved 3 cm off it, the average gain reached 28.
+    Segments are graded toward the feed. Without that, a 15 m vertical on 3.5 MHz moved by 2 dB and seemed to depend on the height."""
+    ms=min(G["rseg"],299.792458/f/20); n=n or G["nr"]; wire=wire or G["rr"]; out=[]
+    for i in range(n):
+        x,y=bu(b80+330+i*360/n)
+        for a,b,m,r in ((0,RPLATE,RPLATE,max(wire,RFEED/4)),(RPLATE,0.56,0.15*REFINE,wire),(0.56,G["lr"],ms*REFINE,wire)):
+            out.append(((a*x,a*y,0),(b*x,b*y,0),max(1,math.ceil((b-a)/m-1e-6)),r))
+    return out
+
+def ground():
+    """Sommerfeld ground. GE -1: ground present, no wire touches it. Every wire must be G["hr"] or more above it."""
+    return ["GE -1","EK 0"],"GN 2 0 0 0 %.4g %.4g"%(G["eps"],G["sig"])
+
 def write_deck(title,f,elements,b80=B80):
-    """elements: list of (key, wires). Order: feed, element wires, then plate spokes and rim."""
+    """elements: list of (key, wires). Order: feed, element wires, plate spokes and rim, then radials.
+    Element heights are measured from the radial plate; every wire is raised by hr when written."""
     ae,li=insulation(); lam=299.792458/f; rim=plate(b80); hub=(0,0,G["gap"]); L=["CM "+title,"CM LD 4 cards (fold-back bends) hold only at the frequency on the FR card","CE"]; n=[0]; LD=[]
     def gw(p0,p1,ns,r):
+        p0,p1=[(q[0],q[1],q[2]+G["hr"]) for q in (p0,p1)]
         n[0]+=1; L.append("GW %d %d %.5f %.5f %.5f %.5f %.5f %.5f %.5f"%((n[0],ns)+tuple(p0)+tuple(p1)+(r,)))
     rf,(sx,sy)=G["rfeed"],bu(b80+330); tap=(rf*sx,rf*sy,G["gap"])
-    gw((tap[0],tap[1],0),tap,1,RFEED)
+    gw((0,0,0),tap,1,RFEED)                  # off centre, the feed leans: the radials must meet in the middle
     for k,ws in elements:
         gap=fgap(k)
         # declare the fold-back to check_continuity
@@ -152,8 +179,10 @@ def write_deck(title,f,elements,b80=B80):
         if rf and i==11*NSPOKE//12: gw(hub,tap,2,RSPOKE); gw(tap,rim[i],2,RSPOKE)
         else: gw(hub,rim[i],4,RSPOKE)
         gw(rim[i],rim[(i+1)%NSPOKE],2,RSPOKE)
-    L+=["GE 1","EK 0"]+LD
-    L+=["GN 0 64 0 0 %.4g %.4g 10.0 0.0005"%(G["eps"],G["sig"]),
+    t=n[0]+1
+    for q in radials(f,b80): gw(*q)
+    L.insert(1,"CM RADIALS %d %d"%(t,n[0])); ge,gn=ground()          # mesa.py reads this line
+    L+=ge+LD+[gn,
         "EX 0 1 1 0 1.0 0.0","FR 0 1 0 0 %.4f 0"%f,
         "RP 0 90 360 1000 0.0 0.0 1.0 1.0","EN"]
     return "\n".join(L)+"\n"

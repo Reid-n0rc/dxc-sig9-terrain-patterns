@@ -29,7 +29,7 @@ nothing is raised, and no separate solutions are blended.
 | 40 m pair at the pole top | 9 mm between centres | Owner's estimate (1/4 in between wires) |
 | Fold-backs on 20 and 30 m; 6 cm end loops on 10, 12, 17 and 80 m | Lying against their own wire, jackets touching: 2.44 mm between centres | Owner; wire specification. Lengths from the guide |
 | Spreader heights, 80 m turn at 4.9 m | As in `model2.py` | Assumed |
-| 80 m leg bearing | 345.6° | **Not measured** |
+| 80 m leg bearing | 324° true | Read by the owner with a phone compass |
 | Wire | 0.55 mm radius conductor, PVC to 1.22 mm, εr 3.5 | Derived; specification; assumed |
 | Radials | 64 of 10 m, bare metal on the soil surface | Assumed straight and evenly spaced |
 | Soil | εr 13, σ 0.008 S/m, uniform | Assumed |
@@ -112,7 +112,7 @@ The openEMS steps need its Python bindings, `h5py`, `numpy` and `scipy`, and use
     python machine_check.py                     # must pass on each computer before it runs any case
     python openems_run.py ab_slope_hf           # one case per call
     python openems_results.py                   # openEMS: gains from the saved fields
-    python openems_terrain.py                   # NEC: the same antenna with both terrain methods
+    python openems_terrain.py                   # NEC: the same antenna with the site's bluff method
     python openems_converge.py                  # NEC: segment-length check
     python openems_report.py                    # tables and comparison charts
 
@@ -131,20 +131,31 @@ with `data/lidar_dem.npz`. Make it again if the bearing or site changes.
 
 Each run stores a fingerprint of the files that define the model: `openems_model.py`, `openems_geo.py`, `openems_run_cases.py`,
 `thinwire.py`, `pair2d.py`, `model2.py` and `terr.npz`, all read from this folder. The running cases were started with these exact files
-(fingerprint `4a9cdc296ff31a92`), so editing even a comment would make their results look out of date. `scripts/model2.py` has since
-gained progress messages. `check_repo.py` confirms that both copies still write the same NEC decks. Other shared modules are
-imported from `../scripts` by `paths.py`.
+(fingerprint `bccdeab5445f0469`), so editing even a comment would make their results look out of date.
 
-For the same reason one wrong comment stays for now: the header of `openems_model.py` says about 3 cm at wire ends, but the code uses 1 cm.
+`scripts/model2.py` has since changed its ground: 64 explicit radials 20 mm above Sommerfeld ground, instead of NEC's radial-screen card. openEMS
+never used that card. It takes only the antenna from `model2.py` and lays its own radials on the soil. The NEC scripts here
+(`openems_nec.py`, `openems_terrain.py`, `openems_converge.py`, `singlewire.py nec`) use `scripts/model2.py` through `paths.nec()`.
+`check_repo.py` confirms that both copies describe the same wires, loads, feed and frequencies, and that the soil and the number and length of
+radials match what openEMS uses. Two things differ on purpose. openEMS radials are bare mesh edges with no wire radius, and the thickness
+of the NEC feed wire has no counterpart, because openEMS feeds through a port.
+
+openEMS is solved at the nominal leg bearing only (324° true). The ±5° range on the site comes from NEC.
+
+Flat cases solved earlier with the leg on 345.6° (`4a9cdc296ff31a92`) are still accepted. They are solved in the leg's own frame, so
+the bearing only matters when gains are read out. `paths.current()` holds this rule. Slope cases must match exactly.
+
+For the same reason two wrong comments stay for now. `model2.py` calls the bearing measured; it is a phone compass reading. The header of `openems_model.py` says about 3 cm at wire ends, but the code uses 1 cm.
 
 ## Checks on flat ground
 
 | One wire alone | NEC-2 | openEMS |
 |---|---|---|
 | Bare 10 m vertical at 7.025 MHz | 32.1 − j30.6 Ω | 31.1 − j33.1 Ω |
-| Insulated 10 m element, resonance | 28.15–28.18 MHz | 27.96–27.98 MHz |
+| Insulated 10 m element, resonance | 27.96–27.99 MHz | 27.96–27.98 MHz |
 
-The bare vertical was an early check and its script was not kept. The insulated element is `singlewire.py`.
+The NEC range covers three segment lengths, with 64 explicit radials. With NEC's radial-screen card, used until 8 December 2026, it was 28.15–28.18 MHz.
+The bare vertical was an early check with that card, and its script was not kept. The insulated element is `singlewire.py`.
 
 **NEC needs very short segments around a fold-back,** including on the wire just below its open end. With the fold 6 mm apart,
 one 5 cm segment there put the 20 m wire at 13.96 MHz, 1.4% low. The decks used here are graded to avoid this, and
@@ -168,5 +179,5 @@ antenna slightly off the real shape on 15 m.
 - Outside the 120 m wide box the ground is assumed flat, and the distant horizon is a separate knife-edge estimate.
 - Soil is uniform and its values are assumed. Radials are assumed straight and evenly spaced.
 - About 12% of the LiDAR cells within 12 m of the mast were gap-filled.
-- The 80 m leg bearing is not measured, and the 80 m end loop was not tested separately.
+- The 80 m leg bearing is 324° true, read by the owner with a phone compass; no second sighting has been taken. The 80 m end loop was not tested separately.
 - Agreement between two simulations is not a measurement of the real antenna.

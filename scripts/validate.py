@@ -8,12 +8,14 @@ Catches the silent-failure classes that actually bit this study:
   5. ground efficiency outside physical bounds (the 5x integral bug)
   6. zenith discontinuity in the polar cuts
   7. splice seams exceeding the raw patterns' own gradients
-  8. any published table row, summary or explorer grid disagreeing with the grids
+  8. any published table row, summary or explorer grid disagreeing with the grids,
+     including the lowest-to-highest ranges and the leg-bearing table
   9. unreplaced %PLACEHOLDER% tokens in the built pages
  10. figures older than the data they depict
  11. site pages missing
  12. results from other decks (provenance.json), or any result, figure or page edited, left over,
      or made by code that has since changed (manifest.json)
+ 13. an antenna deck without Sommerfeld ground and 64 explicit radials
 """
 import numpy as np, json, os, re, glob, sys, math
 
@@ -27,7 +29,7 @@ def ok(msg):   print("  ok    " + msg)
 print("1. GRID RESOLUTION & SHAPE")
 GRIDFILES = ["patterns_final.npz", "stock_grids.npz", "mesa_grids.npz", "refined.npz",
              "doublet_refined.npz", "sg230_refined.npz", "sg230_grids.npz",
-             "corrected.npz", "stock_corrected.npz"]
+             "corrected.npz", "stock_corrected.npz", "bearing_grids.npz"]
 for fn in GRIDFILES:
     if not os.path.exists(fn): fail("%s missing" % fn); continue
     z = np.load(fn)
@@ -43,7 +45,7 @@ if stale: fail("stale backup(s) at old resolution: %s (delete and re-run apply_a
 else: ok("no stale backups")
 
 print("3. MISSING CELLS / NaN")
-for fn in ["refined.npz", "doublet_refined.npz", "sg230_refined.npz"]:
+for fn in ["refined.npz", "doublet_refined.npz", "sg230_refined.npz", "bearing_grids.npz"]:
     z = np.load(fn)
     for k in z.files:
         g = np.asarray(z[k], dtype=float)
@@ -125,15 +127,15 @@ def table(page, heading):
     j = t.find("<h2", i + 5); t = t[i:j if j > 0 else None]
     return [[re.sub("<.*?>", "", c).strip() for c in re.findall(r"<td.*?>(.*?)</td>", r, re.S)] for r in re.findall(r"<tr>(.*?)</tr>", t, re.S) if "<td" in r]
 def rows_match(page, heading, want, col):
-    """want: {row label: list of numbers}; col: first numeric column"""
+    """want: {row label: list of numbers}; col: first numeric column, or a list of columns"""
     global nrow
     got = {}
     for r in table(page, heading):
         if r: got.setdefault(r[0], r)        # the main table comes first; later ones reuse the band names
     for lab, vals in want.items():
         if lab not in got: fail("%s: row '%s' missing under '%s'" % (page, lab, heading)); continue
-        try: shown = [num(c) for c in got[lab][col:col + len(vals)]]
-        except ValueError: fail("%s: row '%s' has a non-numeric gain" % (page, lab)); continue
+        try: shown = [num(got[lab][c]) for c in (col if isinstance(col, list) else range(col, col + len(vals)))]
+        except (ValueError, IndexError): fail("%s: row '%s' has a missing or non-numeric gain" % (page, lab)); continue
         nrow += 1
         if len(shown) != len(vals) or not all(close(a, float(b)) for a, b in zip(shown, vals)): fail("%s: row '%s' shows %s but the grids say %s" % (page, lab, shown, [round(float(v), 1) for v in vals]))
 for cfg, flat, pages, head, sm in (("ab", CF, ("report.html", "site_index.html"), "<h2>Band summary", "summary.json"),
@@ -145,7 +147,7 @@ for cfg, flat, pages, head, sm in (("ab", CF, ("report.html", "site_index.html")
         if any(not close(J[b][k], float(g[e, a])) for k, e, a in KEYS) or not close(J[b]["pk"], float(f[pk])) or J[b]["pkel"] != pk[0]: fail("%s: band %s disagrees with the grids" % (sm, b))
         for p in pages:
             if not any(r[0] == b + " m" and len(r) > 2 and r[2] == "%.1f @ %d\u00b0" % (f[pk], pk[0]) for r in table(p, head)): fail("%s: wrong or missing flat-ground peak for %s m" % (p, b))
-    for p in pages: rows_match(p, head, {b + " m": [R[cfg + "_" + b][e, a] for k, e, a in KEYS[:4]] for b in bs}, 3)
+    for p in pages: rows_match(p, head, {b + " m": [R[cfg + "_" + b][e, a] for k, e, a in KEYS[:4]] for b in bs}, [3, 5, 7, 8])
 six = lambda g: [g[10, 40], g[5, 40], g[10, 325], g[5, 325], g[10, 150], g[10, 250]]
 for p in ("report.html", "site_upgrades.html"):
     rows_match(p, "<h2>Lowering the 20", {"Vertical, as built": six(R["ab_20"]), "Vertical, stock": six(R["st_20"])}, 1)
@@ -171,7 +173,32 @@ for k in R.files:
     for n, a in (("EU", 40), ("JA", 325), ("SA", 150), ("VK", 250)):
         lo, hi = SN[k]["all"][n]
         if not lo - 0.1 <= R[k][10, a] <= hi + 0.1: fail("sensitivity range for %s %s does not contain the published gain" % (k, n))
-if len(FAIL) == nf: ok("%d table rows, both summaries, efficiencies, explorer data and sensitivity ranges agree with the grids" % nrow)
+# lowest to highest: every varied input except soil and segment size, plus the gain at the model's best match
+OF, BG = json.load(open("onfreq.json")), np.load("bearing_grids.npz"); from model2 import B80; import sensitivity
+def extremes(k, n):
+    miss = set(sensitivity.CASES) - set(SN[k])
+    if miss: fail("sensitivity.json: %s lacks %s" % (k, sorted(miss)))
+    v = [x for g in sensitivity.CASES if g not in ("soil", "mesh") and g in SN[k] for x in SN[k][g][n]] + ([OF[k][n]] if k in OF else []); return [min(v), max(v)]
+for cfg, pages, head in (("ab", ("report.html", "site_index.html"), "<h2>Band summary"), ("st", ("report.html", "site_stock.html"), "<h2>Stock 10")):
+    for p in pages:
+        T = {}
+        for r in table(p, head): T.setdefault(r[0], r)
+        for b in BN if cfg == "ab" else BN[1:]:
+            for n, c in (("EU", 4), ("JA", 6)):
+                want = extremes(cfg + "_" + b, n)
+                try: got = [num(x) for x in T[b + " m"][c].split(" to ")]
+                except (KeyError, IndexError, ValueError): fail("%s: no %s range for %s m" % (p, n, b)); continue
+                if len(got) != 2 or not (close(got[0], want[0]) and close(got[1], want[1])): fail("%s: %s range for %s m is %s but the data say %s" % (p, n, b, got, want))
+                if len(got) == 2 and not got[0] - 0.001 <= num(T[b + " m"][c - 1]) <= got[1] + 0.001: fail("%s: nominal %s gain for %s m is outside its own range" % (p, n, b))
+BQ = sorted(set(sensitivity.BEARINGS)); bear = lambda b, q: R["ab_" + b] if q == B80 else BG["ab_%s_%g" % (b, q)]
+if set(BG.files) != {"ab_%s_%g" % (b, q) for b in BN for q in BQ}: fail("bearing_grids.npz does not hold every band and bearing")
+for b in BN:
+    for n, a in (("EU", 40), ("JA", 325)):
+        v = [float(bear(b, q)[10, a]) for q in BQ + [B80]]; s = SN["ab_" + b]["bearing"][n]
+        if not (abs(min(v) - s[0]) <= 0.09 and abs(max(v) - s[1]) <= 0.09): fail("bearing range for %s m %s is %s but the grids give %.2f to %.2f" % (b, n, s, min(v), max(v)))
+for p in ("report.html", "site_index.html"):
+    rows_match(p, '<h3 class="srch">If the 80 m leg', {b + " m": [bear(b, q)[10, a] for a in (40, 325) for q in (BQ[0], B80, BQ[-1])] for b in BN}, 1)
+if len(FAIL) == nf: ok("%d table rows, the ranges, both summaries, efficiencies, explorer data and sensitivity ranges agree with the grids" % nrow)
 
 print("9. UNREPLACED PLACEHOLDERS IN BUILT PAGES")
 for f in ["report.html"] + glob.glob("site_*.html"):
@@ -193,7 +220,8 @@ for p in ("report.html", "site_method.html"):
 if os.path.exists("refined.npz"):
     dt = os.path.getmtime("refined.npz")
     SCHEMATIC = {"rigging.png", "tmode_diagram.png", "modeswitch.png",        # concept drawings
-                 "siting.png"} | {"oems_%s.png" % k for k in OEMS}              # terrain only; openEMS model (openems/check_repo.py)
+                 "siting.png", "horizon.png"} | {"oems_%s.png" % k for k in OEMS}   # terrain only (analyze.py draws horizon.png before
+                                                                                  # refine.py writes the grids); openEMS model (openems/check_repo.py)
     old = [os.path.basename(f) for f in glob.glob("figs/*.png")
            if os.path.getmtime(f) < dt - 5 and os.path.basename(f) not in SCHEMATIC]
     if old: fail("%d figure(s) older than refined.npz, e.g. %s" % (len(old), ", ".join(sorted(old)[:6])))
@@ -211,6 +239,19 @@ import provenance
 bad = provenance.check()
 for m in bad: fail(m)
 if not bad: ok("%d stamped results belong to the current decks; %d files match the build manifest" % (len(provenance.load()), len(json.load(open(provenance.MANIFEST)))))
+
+print("13. GROUND AND RADIALS IN THE DECKS")
+from model2 import G; import mesa; nf = len(FAIL)
+D13 = {**mesa.sources(), **{"bearing " + k: v for k, v in sensitivity.bearing_decks().items()}}
+for f in glob.glob("bundle/nec/*.inp"):
+    t = open(f).read(); gn = re.findall(r"^GN\s+(-?\d+)\s+(\d+)", t, re.M)
+    if gn != [("2", "0")]: fail("%s: ground card is %s, not Sommerfeld ground without a radial screen" % (f, gn))
+for k, t in D13.items():
+    m = re.search(r"^CM RADIALS (\d+) (\d+)$", t, re.M); a, b = map(int, m.groups()) if m else (0, -1)
+    W = [[float(v) for v in l.split()[3:9]] for l in t.splitlines() if l.startswith("GW") and a <= int(l.split()[1]) <= b]; tip = sum(abs(math.hypot(w[3], w[4]) - G["lr"]) < 1e-3 for w in W)
+    if tip != G["nr"] or G["nr"] != 64: fail("%s: %d radials reach %g m, not 64" % (k, tip, G["lr"]))
+    if re.findall(r"^GN\s+(-?\d+)\s+(\d+)", t, re.M) != [("2", "0")]: fail("%s: wrong ground card" % k)
+if len(FAIL) == nf: ok("%d antenna decks have 64 explicit radials; every published deck uses Sommerfeld ground" % len(D13))
 
 print()
 print("=" * 60)
