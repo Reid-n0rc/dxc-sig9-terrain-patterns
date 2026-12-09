@@ -16,7 +16,7 @@ def tocomp(g):
     o = np.full((90, 360), -99.); ip = np.arange(360)
     for it in range(90): o[min(90 - it, 89), (90 - ip) % 360] = g[it]
     return o
-TURN = {"80": None, "40": 0.51, "30": 0.54, "20": 0.20, "17": 0.20, "15": 0.17, "12": 0.18, "10": 0.18, "6": None}   # largest change at 10 deg when the mesh is turned on the real terrain (30 m: larger of its neighbours 8.1 and 11.9 MHz)
+TURN = {"80": 0.67, "40": 0.51, "30": 0.54, "20": 0.20, "17": 0.20, "15": 0.17, "12": 0.18, "10": 0.18, "6": 0.83}   # largest change at 10 deg when the mesh is turned on the real terrain (30 m: larger of its neighbours 8.1 and 11.9 MHz)
 E4 = (5, 10, 15, 20); rms = lambda v: float(np.sqrt(np.mean(np.square(v)))); out, md = {}, []
 def nec(b):
     K = kedge(299.792458 / F[b]); return {"flat": C[b + "_flat"], "bluff": RF["ab_" + b] + K, "plane": tocomp(M["ab_" + b])}

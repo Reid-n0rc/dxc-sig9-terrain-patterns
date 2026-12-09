@@ -436,7 +436,7 @@
  },
  "figs/oems_ring.png": {
   "code": null,
-  "content": "9d26071734a379a1",
+  "content": "c8cc533662cff543",
   "step": "source"
  },
  "figs/oems_section.png": {
@@ -451,7 +451,7 @@
  },
  "figs/oems_terrain.png": {
   "code": null,
-  "content": "98891733f996b321",
+  "content": "3960f2e8b9b00cca",
   "step": "source"
  },
  "figs/p3d_10.png": {
@@ -905,12 +905,12 @@
   "step": "refine"
  },
  "report.html": {
-  "code": "c303d0aae66b51a0",
-  "content": "4b871fe2943bc01d",
+  "code": "050e12a1f9bd4857",
+  "content": "594005352671e8b3",
   "step": "mkreport"
  },
  "reproduction-prompt.txt": {
-  "code": "c303d0aae66b51a0",
+  "code": "050e12a1f9bd4857",
   "content": "8832eca626b730d0",
   "step": "mkreport"
  },
@@ -951,7 +951,7 @@
  },
  "site_method.html": {
   "code": "2aad4aca98ec1501",
-  "content": "9c07bb412d2f787e",
+  "content": "35d142156aa31b9c",
   "step": "mksite"
  },
  "site_stock.html": {
@@ -981,7 +981,7 @@
  },
  "slope_compare.json": {
   "code": null,
-  "content": "f742db3586b914c3",
+  "content": "62ed6a5079efe1dc",
   "step": "source"
  },
  "south_rise.json": {

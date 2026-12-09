@@ -5,7 +5,7 @@
 
 **Read before quoting a number:**
 - Usable: **20, 17, 15, 12 and 10 m at 5° to 20° elevation.** 40 m and 30 m are outside the test limit (0.51 and up to 0.54 dB against 0.3).
-  80 m is not tested. 6 m fails it (0.83 dB at 50.1 MHz), so no 6 m case was solved. Nothing above 30° is reliable (1 to 4 dB).
+  80 m fails it (0.67 dB at 3.5 MHz). 6 m fails it (0.83 dB at 50.1 MHz), so no 6 m case was solved. Nothing above 30° is reliable (1 to 4 dB).
 - Quote the **terrain effect as slope minus flat inside openEMS**. On flat ground openEMS and NEC differ by 0.2 to 0.9 dB on most bands
   and by several dB on 15 m and 10 m.
 - No measurement on the real antenna confirms either model.
@@ -176,7 +176,7 @@ on 20, 17 and 12 m, so the swing is the terrain. NEC's bluff method shows the ga
 | Soil and far-field step are right at low angles on flat ground | Raised-radial vertical against NEC `GN 2`: +0.15 to +0.3 dB at 10° | One antenna, 21 to 29 MHz |
 | 64 radials on flat soil | Against NEC with explicit radials: +0.2 to +0.4 dB at 6 to 16 MHz, +0.2 to +0.7 dB at 21 to 29 MHz | NEC holds its radials 10 to 50 mm up; its high angles move 0.3 to 1.7 dB with that height |
 | Box, soil cells and radial cells are fine enough on flat ground | Each changed alone: 0.1 dB or less at 10° | 21 to 29 MHz |
-| Gain does not depend on how the mesh lies on the real terrain, at 5° to 20° | Mesh turned 0°, 22.5°, 45°: 0.16 to 0.25 dB on 20, 17, 15, 12, 10 m | **Fails on 40 m (0.51 dB), near 30 m (0.35, 0.54 dB) and on 6 m (0.83 dB at 50.1 MHz; 0.33 at 42.6, 0.70 at 57.6). 80 m not tested** |
+| Gain does not depend on how the mesh lies on the real terrain, at 5° to 20° | Mesh turned 0°, 22.5°, 45°: 0.16 to 0.25 dB on 20, 17, 15, 12, 10 m | **Fails on 40 m (0.51 dB), near 30 m (0.35, 0.54 dB) and on 6 m (0.83 dB at 50.1 MHz; 0.33 at 42.6, 0.70 at 57.6) and on 80 m (0.67 dB at 3.5 MHz; 0.47 at 3.0, 0.52 at 4.1)** |
 | Gain above 30° elevation | **Not proven: 1 to 4 dB with mesh orientation**, mostly toward the downhill side | Far-field step assumes flat ground outside the box |
 | Stepped radials | No test measures an error common to all 64 | Four sloping radials in air: fixed by cell factors except 21 MHz (0.4 to 1.3 dB, open) |
 | Full antenna on flat ground against NEC with explicit radials | Pattern shape within 0.4 dB RMS at 10° on 80, 40, 30, 20, 17 and 12 m; openEMS +0.2 to +1.2 dB | **15 m: +3.2 dB, 1.6 RMS. 10 m: +1.6 dB, 3.1 RMS, 12.6 dB at worst. 10 m is unexplained (open)** |
@@ -281,7 +281,7 @@ Each is a record of a test that was run; `tests/README.md` gives one line per sc
 
 ## Known limits
 
-- **Usable range:** 5° to 20° on 20, 17, 15, 12 and 10 m. 40 and 30 m are outside the mesh-turn limit, and so is 6 m (0.83 dB); 80 m is untested; above 30° the gains change by 1 to 4 dB with mesh orientation.
+- **Usable range:** 5° to 20° on 20, 17, 15, 12 and 10 m. 40 and 30 m are outside the mesh-turn limit, and so are 6 m (0.83 dB) and 80 m (0.67 dB); above 30° the gains change by 1 to 4 dB with mesh orientation.
 - **Open: 10 m on flat ground differs from NEC by up to 12.6 dB at single bearings** (3.1 dB RMS at 10°). Both models are far off resonance there (7 − j79 Ω) with deep nulls. Not investigated.
 - **Open: four sloping radials in air differ from NEC by 0.4 to 1.3 dB at 21 MHz.** No test measures an error common to all 64 stepped radials on soil.
 - Radials are bare mesh edges and act about 70 mm thick: about +0.2 to +0.4 dB at 10° (NEC estimate, rough). This cancels in slope minus flat.

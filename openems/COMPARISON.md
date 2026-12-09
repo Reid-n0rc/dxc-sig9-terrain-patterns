@@ -10,8 +10,8 @@
   loss, and it gives less toward Japan than the direct model on 20, 17, 12 and 10 m (-0.1 to +0.9 dB against +1.9 to +3.6 dB at 10°).
 - **On flat ground the two engines agree on 80, 40, 20 and 17 m** (pattern shape within 0.3 dB RMS at 10°; openEMS 0.2 to 0.8 dB higher).
   **They do not agree on 15 m and 10 m** (several dB), so NEC and openEMS gains on those two bands should not be compared directly.
-- **Trust limits.** These openEMS results hold at 5° to 20° on 20, 17, 15, 12 and 10 m. 40 m and 30 m are outside the test limit, 80 m is
-  untested, and nothing above 30° is reliable. No measurement on the real antenna confirms either model.
+- **Trust limits.** These openEMS results hold at 5° to 20° on 20, 17, 15, 12 and 10 m. 40 m, 30 m and 80 m are outside the test limit
+  (80 m by 0.4 dB), 6 m failed it and was not solved, and nothing above 30° is reliable. No measurement on the real antenna confirms either model.
 
 ## What was compared
 | | |
@@ -34,7 +34,7 @@ far-field power below the power leaving the box on every band. No guard failed a
 | 20, 17, 15, 12, 10 m | 0.17 to 0.20 dB | 5° to 20° |
 | 40 m | 0.51 dB: **outside by 0.2 dB** | shown, not reliable to better than 0.5 dB |
 | 30 m | 0.35 and 0.54 dB at its nearest tests: **outside by up to 0.24 dB** | shown, not reliable to better than 0.5 dB |
-| 80 m | **not tested** | shown for information only |
+| 80 m | **outside** (0.67 dB at 3.5 MHz) | shown for information only |
 | 6 m | **outside** (0.83 dB at 50.1 MHz) | no 6 m case was solved; the mesh would need to be finer first |
 | All | above 30°: 1 to 4 dB with mesh orientation | **not usable** |
 
@@ -55,7 +55,7 @@ Tables below are written by `slope_compare.py` (`slope_compare.md`, `data/slope_
 
 | Band | Mesh-turn test at 10° | openEMS (modelled directly) | NEC bluff method | NEC lowered plane |
 |---|---|---|---|---|
-| 80 m | not tested | +0.6 / +0.7 / +0.8 / +0.8 | +0.7 / +0.3 / +0.4 / +0.5 | -0.1 / +0.2 / +0.5 / +0.8 |
+| 80 m | OUTSIDE 0.3 dB (0.67) | +0.6 / +0.7 / +0.8 / +0.8 | +0.7 / +0.3 / +0.4 / +0.5 | -0.1 / +0.2 / +0.5 / +0.8 |
 | 40 m | OUTSIDE 0.3 dB (0.51) | -0.1 / -0.2 / -0.3 / -0.4 | +1.2 / -0.2 / -0.2 / -0.1 | -0.3 / -0.4 / -0.6 / -0.9 |
 | 30 m | OUTSIDE 0.3 dB (0.54) | +3.3 / +3.2 / +3.1 / +2.9 | +2.2 / +3.8 / +2.5 / +0.9 | +5.6 / +6.0 / +6.0 / +5.7 |
 | 20 m | within 0.3 dB (0.20) | +0.8 / +0.6 / +0.3 / +0.0 | +0.9 / +0.2 / +0.1 / -0.1 | +0.6 / -0.1 / -1.0 / -2.2 |
@@ -68,7 +68,7 @@ Tables below are written by `slope_compare.py` (`slope_compare.md`, `data/slope_
 
 | Band | Mesh-turn test at 10° | openEMS (modelled directly) | NEC bluff method | NEC lowered plane |
 |---|---|---|---|---|
-| 80 m | not tested | +0.9 / +0.8 / +0.7 / +0.5 | +1.1 / +0.3 / -0.5 / -0.6 | -0.6 / -0.6 / -0.6 / -0.6 |
+| 80 m | OUTSIDE 0.3 dB (0.67) | +0.9 / +0.8 / +0.7 / +0.5 | +1.1 / +0.3 / -0.5 / -0.6 | -0.6 / -0.6 / -0.6 / -0.6 |
 | 40 m | OUTSIDE 0.3 dB (0.51) | +1.1 / +0.7 / +0.1 / -0.6 | +1.2 / -0.5 / -1.4 / -2.1 | -0.4 / -0.8 / -1.4 / -2.1 |
 | 30 m | OUTSIDE 0.3 dB (0.54) | +3.6 / +3.4 / +3.2 / +2.9 | +1.3 / -1.4 / -1.7 / -1.7 | -1.4 / -1.5 / -1.7 / -1.8 |
 | 20 m | within 0.3 dB (0.20) | +2.4 / +1.9 / +1.1 / +0.4 | +1.2 / -0.1 / -1.0 / -1.3 | +0.5 / -0.1 / -1.0 / -2.0 |
@@ -120,7 +120,7 @@ Tables below are written by `slope_compare.py` (`slope_compare.md`, `data/slope_
 
 | Band | Mesh-turn test at 10° | openEMS slope | openEMS flat | NEC flat | NEC bluff method | NEC lowered plane |
 |---|---|---|---|---|---|---|
-| 80 m | not tested | -6.3 / -3.0 / -1.6 / -0.8 | -7.0 / -3.7 / -2.3 / -1.7 | -7.7 / -4.4 / -3.1 / -2.4 | -7.0 / -4.2 / -2.7 / -2.0 | -7.8 / -4.2 / -2.6 / -1.6 |
+| 80 m | OUTSIDE 0.3 dB (0.67) | -6.3 / -3.0 / -1.6 / -0.8 | -7.0 / -3.7 / -2.3 / -1.7 | -7.7 / -4.4 / -3.1 / -2.4 | -7.0 / -4.2 / -2.7 / -2.0 | -7.8 / -4.2 / -2.6 / -1.6 |
 | 40 m | OUTSIDE 0.3 dB (0.51) | -5.3 / -1.7 / -0.4 / +0.2 | -5.2 / -1.6 / -0.1 / +0.6 | -5.4 / -1.8 / -0.3 / +0.4 | -4.3 / -2.0 / -0.5 / +0.3 | -5.7 / -2.2 / -0.9 / -0.5 |
 | 30 m | OUTSIDE 0.3 dB (0.54) | -6.2 / -1.5 / +1.0 / +2.5 | -9.5 / -4.7 / -2.1 / -0.4 | -10.2 / -5.3 / -2.6 / -0.8 | -8.0 / -1.5 / -0.1 / +0.1 | -4.6 / +0.6 / +3.3 / +4.9 |
 | 20 m | within 0.3 dB (0.20) | -5.0 / -1.2 / +0.2 / +0.9 | -5.8 / -1.8 / -0.1 / +0.8 | -6.4 / -2.5 / -0.7 / +0.3 | -5.5 / -2.3 / -0.6 / +0.2 | -5.8 / -2.5 / -1.7 / -1.9 |
@@ -133,7 +133,7 @@ Tables below are written by `slope_compare.py` (`slope_compare.md`, `data/slope_
 
 | Band | Mesh-turn test at 10° | openEMS slope | openEMS flat | NEC flat | NEC bluff method | NEC lowered plane |
 |---|---|---|---|---|---|---|
-| 80 m | not tested | -6.4 / -3.3 / -2.1 / -1.7 | -7.4 / -4.1 / -2.8 / -2.1 | -8.2 / -4.9 / -3.6 / -3.0 | -7.1 / -4.7 / -4.1 / -3.5 | -8.8 / -5.5 / -4.2 / -3.5 |
+| 80 m | OUTSIDE 0.3 dB (0.67) | -6.4 / -3.3 / -2.1 / -1.7 | -7.4 / -4.1 / -2.8 / -2.1 | -8.2 / -4.9 / -3.6 / -3.0 | -7.1 / -4.7 / -4.1 / -3.5 | -8.8 / -5.5 / -4.2 / -3.5 |
 | 40 m | OUTSIDE 0.3 dB (0.51) | -4.3 / -1.1 / -0.3 / -0.5 | -5.4 / -1.8 / -0.4 / +0.1 | -5.5 / -2.0 / -0.6 / -0.0 | -4.4 / -2.5 / -1.9 / -2.1 | -6.0 / -2.8 / -1.9 / -2.1 |
 | 30 m | OUTSIDE 0.3 dB (0.54) | -7.1 / -3.3 / -1.6 / -0.5 | -10.8 / -6.7 / -4.7 / -3.4 | -12.3 / -8.3 / -6.3 / -4.9 | -11.1 / -9.7 / -7.9 / -6.6 | -13.8 / -9.8 / -7.9 / -6.7 |
 | 20 m | within 0.3 dB (0.20) | -2.9 / +0.5 / +1.5 / +1.7 | -5.3 / -1.4 / +0.3 / +1.3 | -5.7 / -1.8 / -0.0 / +0.9 | -4.6 / -1.9 / -1.0 / -0.4 | -5.2 / -1.9 / -1.0 / -1.1 |
