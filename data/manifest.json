@@ -905,12 +905,12 @@
   "step": "refine"
  },
  "report.html": {
-  "code": "c1301226b89a8c0d",
-  "content": "671c5cb8f4f72e45",
+  "code": "08f28955bea9c007",
+  "content": "aaaccc316287c5e3",
   "step": "mkreport"
  },
  "reproduction-prompt.txt": {
-  "code": "c1301226b89a8c0d",
+  "code": "08f28955bea9c007",
   "content": "8832eca626b730d0",
   "step": "mkreport"
  },
@@ -951,7 +951,7 @@
  },
  "site_method.html": {
   "code": "2aad4aca98ec1501",
-  "content": "e2d5dff1deef3080",
+  "content": "c7c40bef2e9f3abe",
   "step": "mksite"
  },
  "site_stock.html": {
@@ -981,7 +981,7 @@
  },
  "slope_compare.json": {
   "code": null,
-  "content": "62ed6a5079efe1dc",
+  "content": "3b4cf42e3d17e11b",
   "step": "source"
  },
  "south_rise.json": {

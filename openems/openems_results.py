@@ -17,7 +17,7 @@ LIMITS = [  # measured 2026-12-08 on the real terrain with one vertical and 64 r
     "Radials are bare mesh edges and act about 70 mm thick. NEC puts thick against 0.5 mm wire at +0.2 to +0.4 dB at 10 deg (rough).",
     "Radials follow mesh edges in steps (1.4 times the true length on the slope). No test measures an error common to all 64 stepped radials on soil.",
     "Open error: four sloping radials in air differ from straight-wire NEC by 0.4 to 1.3 dB at 21 MHz, unexplained.",
-    "The 40 m wire is stepped in at 7.6 and 8.4 m, which puts its 15 m resonance about 1.5% higher than NEC's slanted wire. 15 m patterns change by several dB over 2% in frequency, so compare 15 m only at matched resonance.",
+    "openEMS puts the 15 m resonance about 1.5% higher than NEC (cause unknown; the stepped 40 m wire accounts for 0.09%). 15 m patterns change by several dB over 2% in frequency, so compare 15 m only at matched resonance.",
     "Loss over the distant horizon is not included. Trees, houses, feedline current and tuner loss are not modelled. Soil is uniform (13, 0.008 S/m, assumed).",
     "On flat ground openEMS and NEC differ by several dB on 15 m and 10 m (resonance offset; deep nulls off resonance). Compare slope with flat inside openEMS, not openEMS with NEC, on those bands."]
 def one(a):

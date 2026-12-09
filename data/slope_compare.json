@@ -2,7 +2,7 @@
  "bearing": 324.0,
  "inputs": "cfa4e3ae8cac2b26",
  "made_from": {
-  "openems_results.json": "cf8bc863af137ac4f76bb34c72569ac792dbdeef1f34b85b3bf3c09a3975286f",
+  "openems_results.json": "f62255303b19fb95cac85ae9d501af347e4ac80d8532cb5f13c63b784e82c242",
   "../data/corrected.npz": "e27d68bd2e1731e34294f61bc1173e935d7f85f52aa71c1f2edba000aeae6cc9",
   "../data/refined.npz": "1eda2fcce1506ab84b43b17c9b02f81527e385745941d4ec1d85d5fac5f0879c",
   "../data/mesa_grids.npz": "0b3c268b3b452139d3c0795dd50d59413235cb73a6454295bc60e37678a2c2c2",
@@ -22,7 +22,7 @@
   "Radials are bare mesh edges and act about 70 mm thick. NEC puts thick against 0.5 mm wire at +0.2 to +0.4 dB at 10 deg (rough).",
   "Radials follow mesh edges in steps (1.4 times the true length on the slope). No test measures an error common to all 64 stepped radials on soil.",
   "Open error: four sloping radials in air differ from straight-wire NEC by 0.4 to 1.3 dB at 21 MHz, unexplained.",
-  "The 40 m wire is stepped in at 7.6 and 8.4 m, which puts its 15 m resonance about 1.5% higher than NEC's slanted wire. 15 m patterns change by several dB over 2% in frequency, so compare 15 m only at matched resonance.",
+  "openEMS puts the 15 m resonance about 1.5% higher than NEC (cause unknown; the stepped 40 m wire accounts for 0.09%). 15 m patterns change by several dB over 2% in frequency, so compare 15 m only at matched resonance.",
   "Loss over the distant horizon is not included. Trees, houses, feedline current and tuner loss are not modelled. Soil is uniform (13, 0.008 S/m, assumed).",
   "On flat ground openEMS and NEC differ by several dB on 15 m and 10 m (resonance offset; deep nulls off resonance). Compare slope with flat inside openEMS, not openEMS with NEC, on those bands."
  ],

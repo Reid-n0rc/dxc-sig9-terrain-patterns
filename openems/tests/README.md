@@ -31,3 +31,4 @@ The sweep and `res10` JSONs were solved in a scratch folder on 9 December 2026 w
 20° rings, dropped here); from this folder only `offset.py` has been run.
 
 Limits were set before the results were read: 0.3 dB at 10° for the turning tests, 0.1 dB for convergence.
+- `taper40.py`: the 40 m wire's taper drawn as the true slant, as openEMS's two steps and as five steps, solved in NEC on flat ground -> `taper40.json`. The two steps move the 15 m resonance 0.09%. Finer staircases fail the deck check and are left out.

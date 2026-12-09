@@ -185,7 +185,8 @@ on 20, 17 and 12 m, so the swing is the terrain. NEC's bluff method shows the ga
 | Full antenna on flat ground against NEC with explicit radials | Pattern shape within 0.4 dB RMS at 10° on 80, 40, 30, 20, 17 and 12 m; openEMS +0.2 to +1.2 dB | **15 m: +3.2 dB, 1.6 RMS. 10 m: +1.6 dB, 3.1 RMS, 12.6 dB at worst. Both are resonance offsets (1.5% and 0.4%); with NEC shifted 0.45% the 10 m shape agrees to 0.43 dB RMS. The offsets themselves, and a remaining +1.9 dB on 10 m, are unexplained** |
 
 Radials are bare mesh edges and act about 70 mm thick (NEC: +0.2 to +0.4 dB at 10° against 0.5 mm wire, rough). The 40 m wire is stepped in at
-7.6 and 8.4 m, which puts the 15 m resonance about 1.5% above NEC's; 15 m patterns change by several dB over 2% in frequency.
+7.6 and 8.4 m instead of tapering. In NEC that shape moves the 15 m resonance only 0.09% (`tests/taper40.py`), so it is not why openEMS puts
+15 m about 1.5% above NEC; 15 m patterns change by several dB over 2% in frequency.
 
 ## Validation ladder: run before any production case
 
@@ -224,7 +225,9 @@ The NEC range covers three segment lengths, with 64 explicit radials. The bare v
 one 5 cm segment there put the 20 m wire at 13.96 MHz, 1.4% low. The decks used here are graded to avoid this, and
 `openems_converge.py` checks them with shorter segments.
 
-**The stepped 40 m wire matters on 15 m.** openEMS puts the 15 m resonance at 21.32 MHz, NEC near 21.0. NEC's 15 m pattern at 0.98 times
+**15 m is a frequency offset between the engines.** openEMS puts the 15 m resonance at 21.32 MHz, NEC near 21.0. The cause is not known. It is
+not the stepped 40 m wire: solved in NEC, the two steps instead of the taper move the 15 m resonance 0.09% (21.018 to 21.037 MHz) and the 15 m
+gain at 10° by +0.18 dB on average (`tests/taper40.py`). NEC's 15 m pattern at 0.98 times
 the frequency matches openEMS's to 0.25 dB RMS, and its mean gain at 10° moves 3.4 dB over 2% (`tests/sweep15.py`). So 15 m differences between
 the engines are a frequency offset, not a terrain result.
 
@@ -301,7 +304,8 @@ Each is a record of a test that was run; `tests/README.md` gives one line per sc
 - **Open: four sloping radials in air differ from NEC by 0.4 to 1.3 dB at 21 MHz.** No test measures an error common to all 64 stepped radials on soil.
 - Radials are bare mesh edges and act about 70 mm thick: about +0.2 to +0.4 dB at 10° (NEC estimate, rough). This cancels in slope minus flat.
 - The soil surface and the radials are fine staircases. A stepped radial's path is 1.27 times its length on flat ground and 1.42 times on the slope.
-- The 40 m wire is stepped, which moves the 15 m resonance (see above).
+- The 40 m wire is stepped where the real one tapers. Solved in NEC this changes 15 m by +0.18 dB on average at 10° (0.66 dB at most), 10 m by up to
+  1.05 dB in one null, and other bands by 0.01 dB or less. NEC cannot judge finer staircases: steps of 4 to 8 mm are only a few wire radii long.
 - Outside the 120 m wide box the ground is assumed flat at the mean terrain height 60 to 150 m out. Moving it 2 m changes the 10° gain by 0.2 dB downhill and up to 0.8 dB uphill. Loss over the distant horizon is not included.
 - Soil is uniform and its values are assumed. Radials are assumed straight and evenly spaced.
 - About 12% of the LiDAR cells within 12 m of the mast were gap-filled.

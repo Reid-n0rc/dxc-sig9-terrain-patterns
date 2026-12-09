@@ -610,7 +610,7 @@ html = ("""<title>Signature 9 Terrain Patterns</title>
 <h3 class="srch">Known limits</h3>
 <ul>
 <li>The soil surface and radials are fine staircases, not smooth slopes.</li>
-<li>The 40 m wire steps in toward the pole instead of slanting. openEMS puts the 15 m resonance at 21.32 MHz and NEC near 21.0.</li>
+<li>openEMS puts the 15 m resonance at 21.32 MHz and NEC near 21.0. The cause is not known. openEMS draws the 40 m wire's taper as two steps, but solved in NEC that shape moves 15 m only 0.09%.</li>
 <li>On 10 m openEMS puts the resonance at 28.34 MHz and NEC at 28.45. The stepped 40 m wire is not the cause, and the cause is not known.</li>
 <li>The ground is assumed flat outside a 120 m wide box. Loss over the distant horizon is not included.</li>
 <li>Only the as-built antenna on 80 to 10 m is solved. Stock and 6 m are not.</li>
